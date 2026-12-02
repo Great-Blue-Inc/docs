@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HubSpot Audit Skills Plan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128203;</text></svg>">
+<style>
+  :root {
+    --paper:#f6f7f4; --surface:#ffffff; --surface-2:#eef1ec;
+    --ink:#16201d; --ink-soft:#3c4a45; --ink-faint:#6d7b75;
+    --line:#d7ddd4; --line-soft:#e5e9e1;
+    --accent:#0d7a6e; --accent-2:#0a5f56; --accent-wash:#e2efeb;
+    --amber:#a35a12; --amber-wash:#f4e9d9; --rose:#a3323f; --rose-wash:#f3e0e1;
+    --code-bg:#f0f3ee;
+    --shadow:0 1px 2px rgba(22,32,29,.05), 0 8px 28px -18px rgba(22,32,29,.35);
+    --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","SFMono-Regular","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){ :root{
+    --paper:#101614; --surface:#161e1b; --surface-2:#1c2723;
+    --ink:#e7ede9; --ink-soft:#b3c0ba; --ink-faint:#7f8f88;
+    --line:#2a3631; --line-soft:#222d29;
+    --accent:#4fd0be; --accent-2:#6fdccb; --accent-wash:#16302b;
+    --amber:#d89a4e; --amber-wash:#322414; --rose:#e08893; --rose-wash:#331b1e;
+    --code-bg:#131b18;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px -20px rgba(0,0,0,.8);
+  }}
+  :root[data-theme="light"]{
+    --paper:#f6f7f4; --surface:#ffffff; --surface-2:#eef1ec; --ink:#16201d; --ink-soft:#3c4a45;
+    --ink-faint:#6d7b75; --line:#d7ddd4; --line-soft:#e5e9e1; --accent:#0d7a6e; --accent-2:#0a5f56;
+    --accent-wash:#e2efeb; --amber:#a35a12; --amber-wash:#f4e9d9; --rose:#a3323f; --rose-wash:#f3e0e1;
+    --code-bg:#f0f3ee; --shadow:0 1px 2px rgba(22,32,29,.05), 0 8px 28px -18px rgba(22,32,29,.35);
+  }
+  :root[data-theme="dark"]{
+    --paper:#101614; --surface:#161e1b; --surface-2:#1c2723; --ink:#e7ede9; --ink-soft:#b3c0ba;
+    --ink-faint:#7f8f88; --line:#2a3631; --line-soft:#222d29; --accent:#4fd0be; --accent-2:#6fdccb;
+    --accent-wash:#16302b; --amber:#d89a4e; --amber-wash:#322414; --rose:#e08893; --rose-wash:#331b1e;
+    --code-bg:#131b18; --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px -20px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{transition:none !important;} }
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;}
+  .wrap{max-width:960px; margin:0 auto; padding:0 28px;}
+
+  /* masthead */
+  header.mast{border-bottom:1px solid var(--line);
+    background:radial-gradient(120% 140% at 88% -20%, var(--accent-wash) 0%, transparent 55%), var(--surface);}
+  .mast-inner{padding:48px 0 38px;}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent-2); margin:0 0 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--accent);}
+  .eyebrow .spacer{flex:1;}
+  .gb-mark{display:inline-flex; align-items:center; gap:10px; color:var(--ink-faint); font-weight:500;}
+  .gb-mark img{width:40px; height:40px; display:block; padding:6px; background:#ffffff; border-radius:10px;
+    box-shadow:0 1px 2px rgba(0,0,0,.18), 0 8px 20px -12px rgba(0,0,0,.5);}
+  h1.title{font-family:var(--serif); font-weight:600; font-size:clamp(2.1rem,5vw,3.1rem);
+    line-height:1.06; letter-spacing:-.015em; margin:0 0 16px; text-wrap:balance;}
+  h1.title span{color:var(--accent-2);}
+  .mast-mini h1.title{font-size:clamp(1.7rem,4vw,2.4rem); margin-bottom:12px;}
+  .mast-mini .mast-inner{padding:36px 0 32px;}
+  .lede{font-size:1.08rem; color:var(--ink-soft); max-width:62ch; margin:0 0 28px; line-height:1.6;}
+  .mast-mini .lede{margin-bottom:0; margin-top:16px;}
+  .pill-row{display:flex; gap:8px; flex-wrap:wrap;}
+
+  /* slim nav bar (toc pattern) */
+  nav.toc{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .toc-inner{display:flex; gap:4px; flex-wrap:wrap; padding:10px 0; align-items:center;}
+  .toc a{font-size:.82rem; color:var(--ink-soft); text-decoration:none; padding:6px 12px;
+    border-radius:999px; font-weight:500; transition:background .15s,color .15s; white-space:nowrap;}
+  .toc a:hover{background:var(--surface-2); color:var(--ink);}
+  .toc a .num{font-family:var(--mono); font-size:.72rem; color:var(--accent-2); margin-right:6px;}
+  .toc .spacer{flex:1;}
+  #themeToggle{font-family:var(--sans); font-size:.82rem; font-weight:600;
+    background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer;}
+  #themeToggle:hover{color:var(--ink); border-color:var(--accent);}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
+
+  /* sections */
+  section.stream{padding:44px 0 12px; border-bottom:1px solid var(--line-soft);}
+  section.stream:last-of-type{border-bottom:none;}
+  .sec-head{display:flex; align-items:baseline; gap:16px; margin-bottom:8px; flex-wrap:wrap;}
+  h2.sec-title{font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3.2vw,1.9rem);
+    letter-spacing:-.01em; margin:0; line-height:1.1; text-wrap:balance;}
+  .sec-sub{color:var(--ink-faint); font-size:.95rem; margin:6px 0 20px; max-width:66ch;}
+
+  /* status pills (severity vocabulary: clean / watch / risk / limited) */
+  .pill{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px;
+    letter-spacing:.05em; text-transform:uppercase; font-weight:600; padding:4px 10px; border-radius:999px;
+    border:1px solid transparent; white-space:nowrap;}
+  .pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor;}
+  .pill.clean{color:var(--accent-2); background:var(--accent-wash); border-color:color-mix(in srgb, var(--accent) 30%, transparent);}
+  .pill.watch{color:var(--amber); background:var(--amber-wash); border-color:color-mix(in srgb, var(--amber) 30%, transparent);}
+  .pill.risk{color:var(--rose); background:var(--rose-wash); border-color:color-mix(in srgb, var(--rose) 30%, transparent);}
+  .pill.limited{color:var(--ink-faint); background:var(--surface-2); border-color:var(--line);}
+
+  p{margin:0 0 14px;} p,li{color:var(--ink-soft);}
+  strong{color:var(--ink); font-weight:650;}
+  code{font-family:var(--mono); font-size:.84em; background:var(--code-bg); padding:1.5px 6px; border-radius:5px; color:var(--ink); border:1px solid var(--line-soft);}
+
+  /* metric tiles as stat cards (homepage polish pass 2026-09-08): one radius,
+     one gap, one shadow recipe; gradient fill + top hairline highlight. The
+     --card-* tokens default to the theme's own surfaces (dark mode keeps
+     them); a branded light run overrides them via brand_style(). */
+  :root{--card-radius:14px; --card-gap:20px;
+    --card-bg:linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%); --card-line:var(--line);
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.35), 0 12px 28px -18px rgba(0,0,0,.8);
+    --card-num:var(--ink); --card-cap:var(--ink-faint);}
+  @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px -18px rgba(0,0,0,.25);} }
+  :root[data-theme="light"]{
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px -18px rgba(0,0,0,.25);}
+  .metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:var(--card-gap); margin:18px 0;}
+  .metric{background:var(--card-bg); border:1px solid var(--card-line); border-radius:var(--card-radius); box-shadow:var(--card-shadow); padding:20px 18px 18px;}
+  .metric .val{font-family:var(--serif); font-size:2rem; font-weight:600; color:var(--card-num); line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums;}
+  .metric .cap{font-size:.86rem; color:var(--card-cap); margin-top:6px; line-height:1.4;}
+
+  /* finding rows */
+  .finding{display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:20px; align-items:start;
+    padding:22px 0; border-bottom:1px solid var(--line-soft);}
+  .finding:last-of-type{border-bottom:none;}
+  .f-num{font-family:var(--mono); font-size:.88rem; color:var(--accent-2); font-weight:600; padding-top:5px;}
+  .f-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .f-title{font-family:var(--serif); font-weight:600; font-size:1.15rem; color:var(--ink); letter-spacing:-.005em;}
+  .f-body{font-size:.9rem; color:var(--ink-soft); line-height:1.6; max-width:58ch; margin:0;}
+  .f-link{display:inline-block; margin-top:8px; font-family:var(--mono); font-size:.74rem; letter-spacing:.04em;
+    color:var(--accent-2); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--accent) 40%, transparent);}
+  .f-link:hover{border-bottom-color:var(--accent);}
+  .tbl-link{color:inherit; text-decoration:none; border-bottom:1px dotted var(--accent-2);}
+  .tbl-link:hover{color:var(--accent); border-bottom:1px solid var(--accent);}
+  .f-metric{text-align:right; padding-top:2px;}
+  .f-metric b{display:block; font-family:var(--mono); font-size:1.35rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .f-metric span{display:block; font-size:.74rem; color:var(--ink-faint); margin-top:3px; max-width:16ch; margin-left:auto; line-height:1.4;}
+  @media (max-width:640px){
+    .finding{grid-template-columns:30px minmax(0,1fr);}
+    .f-metric{grid-column:1 / -1; text-align:left; padding-top:8px;}
+    .f-metric span{margin-left:0;}
+  }
+
+  /* field-population chart */
+  .pop-row{display:grid; grid-template-columns:170px minmax(0,1fr) 46px 58px; align-items:center; gap:14px; padding:8px 0;}
+  .pop-row .label{font-family:var(--mono); font-size:.74rem; color:var(--ink-soft);}
+  .pop-track{height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--line-soft); overflow:hidden;}
+  .pop-fill{height:100%; border-radius:3px;}
+  .pop-fill.clean{background:var(--accent);}
+  .pop-fill.watch{background:var(--amber);}
+  .pop-fill.risk{background:var(--rose);}
+  .pop-fill.limited{background:var(--ink-faint);}
+  .pop-row .count,.pop-row .pct{font-family:var(--mono); font-size:.74rem; color:var(--ink); text-align:right; font-variant-numeric:tabular-nums;}
+  .pop-row .count{color:var(--ink-faint);}
+  @media (max-width:560px){
+    .pop-row{grid-template-columns:minmax(0,1fr) 46px 58px;}
+    .pop-row .label{grid-column:1 / -1; padding-bottom:2px;}
+  }
+
+  /* legend */
+  .legend{margin-top:26px; display:flex; flex-wrap:wrap; gap:18px;}
+  .legend span{display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:.7rem;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint);}
+  .legend span::before{content:""; width:6px; height:6px; border-radius:50%;}
+  .legend .clean::before{background:var(--accent);}
+  .legend .watch::before{background:var(--amber);}
+  .legend .risk::before{background:var(--rose);}
+  .legend .limited::before{background:var(--ink-faint);}
+
+  /* footnote */
+  .note{margin-top:28px; padding-left:16px; border-left:2px solid var(--line);
+    font-size:.84rem; color:var(--ink-faint); line-height:1.6; max-width:62ch;}
+
+  /* callouts */
+  .callout{border-left:3px solid var(--ink-faint); background:var(--surface-2); padding:14px 18px; border-radius:0 10px 10px 0; margin:18px 0;}
+  .callout .lbl{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; margin-bottom:6px; color:var(--ink);}
+  .callout p{margin:0; font-size:.92rem; color:var(--ink-soft); max-width:70ch;}
+
+  /* kicker labels */
+  .kicker{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); font-weight:600; margin:32px 0 2px;}
+  .kicker-hd{font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3.2vw,1.9rem);
+    letter-spacing:-.01em; color:var(--ink); line-height:1.1; text-wrap:balance; margin:36px 0 8px;}
+
+  /* prose block (drill-down) */
+  .prose{font-size:1rem; color:var(--ink-soft); max-width:68ch; line-height:1.65; margin:18px 0;}
+  /* consecutive prose lines inside a drill body read as a tight list (the
+     email-alert card's Template / Object / Sender lines, owner decision
+     2026-11-17); the kicker above keeps its own 2px bottom margin */
+  .drill-body p.prose{margin:4px 0;}
+
+  /* tables */
+  .tbl-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:var(--card-radius); margin:16px 0; background:var(--surface); box-shadow:var(--shadow);}
+  table{width:100%; border-collapse:collapse; font-size:.88rem; min-width:460px;}
+  thead th{font-family:var(--mono); font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint);
+    text-align:left; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--surface-2); font-weight:600;}
+  tbody td{padding:11px 16px; border-bottom:1px solid var(--line-soft); color:var(--ink-soft); vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  td.mono{font-family:var(--mono); font-size:.8rem; color:var(--ink); font-variant-numeric:tabular-nums;}
+  td.name{color:var(--ink); font-weight:600;}
+  tbody tr:hover td{background:color-mix(in srgb, var(--accent-wash) 40%, transparent);}
+
+  /* click-to-sort headers (table() 'sortable', owner request 2026-09-08):
+     the indicator is a ::after glyph driven by aria-sort, ink tokens only. */
+  thead th.sortable{cursor:pointer; user-select:none; -webkit-user-select:none; white-space:nowrap;}
+  thead th.sortable::after{display:inline-block; margin-left:6px; font-family:var(--sans); letter-spacing:0;}
+  thead th.sortable[aria-sort="none"]::after{content:"↕"; color:var(--ink-faint); opacity:.55;}
+  thead th.sortable[aria-sort="ascending"]::after{content:"▲"; color:var(--ink);}
+  thead th.sortable[aria-sort="descending"]::after{content:"▼"; color:var(--ink);}
+  thead th.sortable:hover, thead th.sortable:focus-visible{color:var(--ink);}
+
+  /* stacked prose sub-row (KICKBACK recurrence, 2026-07-17): table()'s
+     'stack_cols' pulls a long prose/list column (e.g. Permission Sets) OUT of
+     the <td> grid and renders it as full-width wrapped "Label: value" lines
+     under the row instead, so the table never widens past its .tbl-scroll
+     container -- that container-level overflow used to clip the column at
+     the frame's right edge with zero visible scroll affordance on macOS. */
+  tr.tbl-mainstack td{border-bottom:none;}
+  tr.tbl-substack td{padding:0 16px 10px; border-bottom:2px solid var(--line);}
+  tr.tbl-substack:last-child td{border-bottom:none;}
+  tr.tbl-substack:hover td{background:none;}
+  /* each stacked column is its own collapsible section (owner feedback,
+     2026-08-04): closed by default so rows stay scannable, caret affordance,
+     NO surface-2 fill -- that background read as a second header band. */
+  details.tbl-stack-drill+details.tbl-stack-drill{border-top:1px solid var(--line-soft);}
+  details.tbl-stack-drill>summary{cursor:pointer; list-style:none; display:flex; align-items:baseline; gap:8px; padding:7px 0;}
+  details.tbl-stack-drill>summary::-webkit-details-marker{display:none;}
+  details.tbl-stack-drill>summary::before{content:"▸"; font-size:9px; color:var(--ink-faint); line-height:1;}
+  details.tbl-stack-drill[open]>summary::before{content:"▾";}
+  .tbl-stack-lbl{flex:0 0 auto; font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint); white-space:nowrap;}
+  .tbl-stack-val{color:var(--ink-soft); font-size:.86rem; padding:0 0 8px 17px;
+    line-height:1.55; overflow-wrap:anywhere;}
+  /* inside a drill card the .tbl-scroll frame doubled up (border-in-border,
+     20px inset each side): bleed it to the card edges and drop the inner
+     frame so the table uses the full card width (owner feedback, 2026-08-04).
+     details.drill has overflow:hidden, so the card's rounded corners clip
+     the full-bleed table cleanly. */
+  .drill-body .tbl-scroll{border:none; border-radius:0; box-shadow:none; margin:10px -20px 0;}
+  .drill-body .tbl-scroll:last-child{margin-bottom:-16px;}
+  /* collapsible block (details.blk-sub, owner decision 2026-11-17): the flow
+     catalog's .fc-sub expander family (render_flow_catalog.py) ported as a
+     shared block so any page can nest a collapsed section inside a card or
+     drill body: chevron ::before, mono show/hide ::after hint, hover wash */
+  .blk-sub{margin-top:12px;}
+  .blk-sub+.blk-sub{margin-top:8px;}
+  .blk-sub>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; background:var(--surface-2); border:1px solid var(--line-soft);
+    border-radius:8px; padding:8px 12px; font-size:.84rem; font-weight:600; color:var(--ink);}
+  .blk-sub>summary::-webkit-details-marker{display:none;}
+  .blk-sub>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .blk-sub[open]>summary::before{content:"\25be";}
+  .blk-sub>summary::after{content:"show"; margin-left:auto; font-family:var(--mono);
+    font-size:.68rem; font-weight:400; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint);}
+  .blk-sub[open]>summary::after{content:"hide";}
+  .blk-sub-count{font-family:var(--mono); font-size:.72rem; font-weight:400; color:var(--ink-faint); margin-left:8px;}
+  .blk-sub>summary:hover{background:color-mix(in srgb, var(--accent-wash) 60%, var(--surface-2));
+    border-color:color-mix(in srgb, var(--accent) 40%, var(--line-soft));}
+  .blk-sub-body{padding:4px 12px 4px 26px;}
+  /* a table nested in a collapsible inside a drill body keeps normal margins
+     (the .drill-body .tbl-scroll negative margins would bleed it past the
+     collapsible's border) */
+  .drill-body .blk-sub .tbl-scroll{margin:8px 0 0; border:1px solid var(--line); border-radius:var(--card-radius);}
+  .drill-body .blk-sub .tbl-scroll:last-child{margin-bottom:0;}
+
+  /* start-conditions breakdown under the Trigger one-liner (owner request
+     2026-11-10; shared since 2026-11-18 with the workflows page's rules and
+     processes): rendered from a structural `start` object; quiet, .82rem,
+     inline small-caps labels, conditions list bordered --blue, the schedule
+     block --cyan, scheduled paths --indigo (same four-way tokens as .fc-cat) */
+  .fc-start{margin-top:6px; font-size:.82rem; line-height:1.55; color:var(--ink-soft);
+    max-width:90ch;}
+  .fc-start-grp{margin-top:6px;}
+  .fc-start-lbl{font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint);}
+  .fc-start-sched{border-left:3px solid var(--cyan); padding-left:10px;}
+  .fc-start-list{margin:4px 0 0 2px; padding-left:24px; border-left:3px solid var(--blue);}
+  .fc-start-list li{color:var(--ink-soft); margin-bottom:2px;}
+  ol.fc-start-list{list-style:decimal;}
+  ul.fc-start-list{list-style:disc;}
+  ul.fc-paths{border-left-color:var(--indigo);}
+  .fc-start-note{margin-top:4px; font-style:italic;}
+  pre.fc-formula{font-family:var(--mono); font-size:.78rem; line-height:1.5; margin:4px 0 0 2px;
+    padding:8px 10px; white-space:pre-wrap; overflow-wrap:anywhere; max-width:90ch;
+    border-left:3px solid var(--blue); background:var(--surface-2); border-radius:0 6px 6px 0;
+    color:var(--ink-soft);}
+  /* flow-catalog expander family (fc-sub / fc-tier / fc-cat / fc-items / fc-cnt),
+     moved here 2026-11-18 so the installed-packages page can render Flags in
+     the flow catalog's structure. Class names unchanged. */
+  .fc-sub{margin-top:12px;}
+  .fc-sub+.fc-sub{margin-top:8px;}
+  .fc-sub>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; background:var(--surface-2); border:1px solid var(--line-soft);
+    border-radius:8px; padding:8px 12px; font-size:.84rem; font-weight:600; color:var(--ink);}
+  .fc-sub>summary::-webkit-details-marker{display:none;}
+  .fc-sub>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-sub[open]>summary::before{content:"\25be";}
+  .fc-sub>summary::after{content:"show"; margin-left:auto; font-family:var(--mono);
+    font-size:.68rem; font-weight:400; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint);}
+  .fc-sub[open]>summary::after{content:"hide";}
+  .fc-sub>summary:hover{background:color-mix(in srgb, var(--accent-wash) 60%, var(--surface-2));
+    border-color:color-mix(in srgb, var(--accent) 40%, var(--line-soft));}
+  .fc-sub>.fc-val{padding:10px 12px 4px 26px;}
+
+  /* flag tier counts on the second facts row (owner decision 2026-10-29) */
+  .fc-cnt.high{color:var(--rose); font-weight:700;}
+  .fc-cnt.medium{color:var(--amber); font-weight:700;}
+  .fc-cnt.low{color:var(--ink-soft); font-weight:700;}
+
+  /* one collapsible per non-empty tier inside the Flags expander: like
+     .fc-sub but lighter (chevron only, no show/hide hint, 6px radius, nested
+     indent), bullet items inside */
+  .fc-tier{margin:8px 0 0 14px;}
+  .fc-tier>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; border:1px solid var(--line-soft); border-radius:6px; padding:6px 10px;
+    font-size:.82rem; font-weight:600; color:var(--ink);}
+  .fc-tier>summary::-webkit-details-marker{display:none;}
+  .fc-tier>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-tier[open]>summary::before{content:"\25be";}
+  .fc-tier>summary:hover{background:var(--surface-2);}
+  .fc-tier-n{font-family:var(--mono); font-size:.72rem; font-weight:500; color:var(--ink-soft);}
+  .fc-tier-high>summary{border-left:3px solid var(--rose);}
+  .fc-tier-medium>summary{border-left:3px solid var(--amber);}
+  .fc-tier-low>summary{border-left:3px solid var(--ink-faint);}
+
+  /* one collapsible per non-empty Logic category inside the Logic expander
+     (owner decision 2026-11-02): the .fc-tier rules with a cool left-border
+     palette, Updates blue / Creates cyan / Actions indigo / Emails violet */
+  .fc-cat{margin:8px 0 0 14px;}
+  .fc-cat>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; border:1px solid var(--line-soft); border-radius:6px; padding:6px 10px;
+    font-size:.82rem; font-weight:600; color:var(--ink);}
+  .fc-cat>summary::-webkit-details-marker{display:none;}
+  .fc-cat>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-cat[open]>summary::before{content:"\25be";}
+  .fc-cat>summary:hover{background:var(--surface-2);}
+  .fc-cat-n{font-family:var(--mono); font-size:.72rem; font-weight:500; color:var(--ink-soft);}
+  .fc-cat-updates>summary{border-left:3px solid var(--blue);}
+  .fc-cat-creates>summary{border-left:3px solid var(--cyan);}
+  .fc-cat-actions>summary{border-left:3px solid var(--indigo);}
+  .fc-cat-emails>summary{border-left:3px solid var(--violet);}
+  .fc-cat-updates .fc-cat-n{color:var(--blue);}
+  .fc-cat-creates .fc-cat-n{color:var(--cyan);}
+  .fc-cat-actions .fc-cat-n{color:var(--indigo);}
+  .fc-cat-emails .fc-cat-n{color:var(--violet);}
+  ul.fc-items{margin:6px 0 4px; padding-left:34px;}
+  ul.fc-items li{color:var(--ink-soft); font-size:.86rem; line-height:1.6; max-width:88ch;
+    margin-bottom:6px;}
+
+  /* formula block -- verbatim errorConditionFormula in a scrollable code frame.
+     Shares the .tbl-scroll frame; pre.formula keeps whitespace, wraps long lines only via
+     horizontal scroll so the page body never scrolls sideways. */
+  pre.formula{margin:0; padding:14px 18px; font-family:var(--mono); font-size:.82rem; line-height:1.55;
+    color:var(--ink); background:var(--surface); white-space:pre; tab-size:4; min-width:460px; white-space:pre-wrap; overflow-wrap:anywhere;}
+
+  /* drill-down table -- collapsible roll-up with aligned numeric columns (native details/summary, no JS).
+     .drill-head labels the columns even when every group is collapsed. Fixed-width right-aligned
+     .dnums .c/.v keep numbers in one straight column at every depth; left-padding steps (20 -> 34 -> 46)
+     signal hierarchy while right padding stays 20 so the number columns line up across all levels.
+     Inherits every dossier token, so it themes light/dark for free. Ported from the /dossier skill
+     (claude-skills/dossier.md §7/§8), do not restyle without re-checking that source. */
+  .drill-head{display:flex; justify-content:flex-end; gap:22px; padding:2px 20px 8px; color:var(--ink-faint);
+    font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;}
+  .drill-head .lhead{margin-right:auto; text-align:left;}
+  .dnums{font-family:var(--mono); font-variant-numeric:tabular-nums; display:inline-flex; gap:22px;}
+  .dnums .c,.drill-head .c{width:56px; text-align:right;} .dnums .v,.drill-head .v{width:132px; text-align:right;}
+  .dnums .p,.drill-head .p{width:88px; text-align:right;}
+  details.drill{border:1px solid var(--line); border-radius:var(--card-radius); margin:12px 0; background:var(--surface); box-shadow:var(--shadow); overflow:hidden;}
+  details.drill>summary{cursor:pointer; padding:14px 20px; font-family:var(--serif); font-size:1.15rem; font-weight:600;
+    color:var(--ink); list-style:none; display:flex; justify-content:space-between; gap:16px; align-items:baseline; background:var(--surface-2);}
+  details.drill>summary::-webkit-details-marker{display:none;} details.drill>summary .dnums{color:var(--ink-soft);}
+  .drill-sub{font-family:var(--mono); font-size:.72rem; font-weight:400; color:var(--ink-faint); margin-left:10px; letter-spacing:.02em; vertical-align:middle;}
+  details.drill-2>summary{cursor:pointer; padding:10px 20px 10px 34px; font-weight:600; color:var(--ink-soft);
+    list-style:none; display:flex; justify-content:space-between; gap:16px; border-top:1px solid var(--line-soft);}
+  details.drill-2>summary::-webkit-details-marker{display:none;} details.drill-2[open]>summary{color:var(--ink);}
+  .drill-leaf{display:flex; justify-content:space-between; gap:16px; padding:8px 20px 8px 46px;
+    border-top:1px solid var(--line-soft); color:var(--ink-soft); font-size:.9rem;}
+
+  /* KICKBACK I (owner, 2026-07-17 run copy review): a drill group's optional
+     `body` (nested detail blocks shown when the group expands, e.g. a
+     process-automation object's plain-language "what this fires on" prose --
+     the Case card was the reported case) was spliced straight into
+     details.drill with no inset of its own. details.drill only pads its
+     >summary; .prose/.tbl-scroll/.callout each bring their own vertical
+     margin but NONE bring horizontal padding, so bare prose text ran flush
+     against the drill's rounded border. .drill-body wraps every group body
+     (whatever block types it holds) in the same 20px horizontal inset the
+     summary/leaf rows already use, so it reads as part of the card instead
+     of bleeding to its edge. Gated in verify_render_conformance.py
+     (check_drill_body_padding): every group body must be wrapped, and the
+     CSS rule itself must carry non-zero horizontal padding. */
+  .drill-body{padding:4px 20px 16px; border-top:1px solid var(--line-soft);}
+  .drill-body>:first-child{margin-top:14px;}
+  .drill-body>:last-child{margin-bottom:2px;}
+
+  /* single inline count+label badge (e.g. a per-flow "Inefficiencies (N)" line)
+     that is NOT part of an aligned drill-head/leaf column set -- the plain
+     .dnums .c/.v fixed widths (tuned for those aligned columns) leave a dead
+     gap ("7        finding(s)"). Ported here from render_flow_detail.py's
+     local KICKBACK 2 fix (2026-07-17) so every renderer shares one definition
+     instead of drifting copies (KICKBACK E sweep, 2026-07-17). */
+  .dnums-solo{gap:6px;}
+  .dnums-solo .c,.dnums-solo .v{width:auto; text-align:left;}
+
+  /* KICKBACK D/E (owner 2026-07-17): a drill leaf's second value sometimes
+     carries PROSE (a sentence -- "wired into 6 page layouts...") instead of a
+     short number/word. The shared .dnums .c/.v fixed widths (56px/132px,
+     right-aligned) squeezed that prose to ~1 word/line, right-aligned,
+     unreadable. Opt in per drill block with "value_style":"prose" (drill()
+     below); REFS-style short values stay in the tight .c column either way.
+     Label column is FIXED width (not shrink-to-content) so the .c/.v columns
+     land at the same x on every row regardless of label length -- the same
+     alignment requirement drill-head labels must satisfy (KICKBACK E: header
+     labels must sit exactly over their value columns). Left padding matches
+     drill-head/group-summary (20px), trading the leaf's usual extra 26px
+     indent step for that alignment guarantee -- the bordered details.drill
+     box already signals nesting. */
+  /* group/sub-group summary rows (details.drill>summary, details.drill-2>summary)
+     stay display:flex, not the leaf-prose grid -- but a group can ALSO carry a
+     prose second value (e.g. a repeated short status word wrapping ugly at
+     132px, "safe to / delete"). This minimal fallback just frees the width
+     and left-aligns; it does not attempt full cross-row column alignment
+     (group rows are headline text, not a data column a reader scans down). */
+  .dnums .v.prose{width:auto; text-align:left; white-space:normal; font-family:var(--sans);
+    font-variant-numeric:normal; font-weight:400;}
+  .drill-leaf.leaf-prose{display:flex; align-items:baseline; gap:16px; padding:10px 20px;}
+  .drill-leaf.leaf-prose>span:first-child{flex:0 0 190px; max-width:190px; overflow-wrap:anywhere;}
+  .drill-leaf.leaf-prose .dnums{flex:1 1 auto; display:flex; align-items:baseline; gap:16px; min-width:0;}
+  .drill-leaf.leaf-prose .dnums .c{flex:0 0 44px; width:44px; text-align:right;}
+  .drill-leaf.leaf-prose .dnums .v.prose{flex:1 1 auto; min-width:0; width:auto; text-align:left;
+    white-space:normal; font-family:var(--sans); font-variant-numeric:normal; font-weight:400;
+    color:var(--ink-soft); font-size:.92rem;}
+  .drill-head.head-prose{display:flex; align-items:baseline; gap:16px; padding:2px 20px 8px;}
+  .drill-head.head-prose .lhead{flex:0 0 190px; margin-right:0; text-align:left;}
+  .drill-head.head-prose .c{flex:0 0 44px; width:44px; text-align:right;}
+  .drill-head.head-prose .v.prose{flex:1 1 auto; width:auto; text-align:left;}
+
+  /* KICKBACK H (owner 2026-07-17): a narrative that names an exemption or
+     soft-flag field (recognized convention, not a genuine violation) but
+     doesn't ALSO show it as a row reads as a bug when a reader drills in and
+     can't find it. .noncounted marks a leaf that is shown for transparency
+     but does NOT count toward its group's header total -- muted + an
+     explicit "Not counted" tag so the count/row mismatch is self-explanatory
+     rather than silent. */
+  .drill-leaf.noncounted{opacity:.7;}
+  .tag-noncounted{display:inline-block; font-family:var(--mono); font-size:9.5px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--surface-2);
+    border:1px solid var(--line); border-radius:5px; padding:1px 6px; margin-right:8px; white-space:nowrap;}
+
+  /* KICKBACK B/C/F (owner 2026-07-17): the field-level population bar +
+     classification badge, shared by render_field_usage.py's object pages
+     AND this file's field_object_drill() so both render targets carry
+     identical field rows without a parallel template. */
+  .pct-wrap{display:inline-flex; align-items:center; gap:10px;}
+  .pct-bar{width:60px; height:6px; border-radius:3px; background:var(--surface-2);
+    border:1px solid var(--line-soft); overflow:hidden; flex:none;}
+  .pct-fill{display:block; height:100%; border-radius:3px;}
+  .pct-fill.clean{background:var(--accent);}
+  .pct-fill.watch{background:var(--amber);}
+  .pct-fill.risk{background:var(--rose);}
+  .pct-num{font-family:var(--mono); font-size:.8rem; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pct-na,.cell-na{color:var(--ink-faint); font-family:var(--mono); font-size:.8rem;}
+  /* KICKBACK F fix-up: white-space:nowrap on a classification badge ("Referenced,
+     unused", ~136px) beat table.field-tbl's fixed ~90px Classification column,
+     bleeding cell content past the column boundary (38 overflowing cells,
+     measured) even with table-layout:fixed + overflow-wrap:anywhere on the
+     cell -- nowrap always wins over wrapping. Let the badge wrap. */
+  .cls-badge{display:inline-block; font-family:var(--mono); font-size:.66rem; letter-spacing:.03em;
+    text-transform:uppercase; padding:2px 8px; border-radius:20px; white-space:normal;
+    line-height:1.3; font-weight:700;}
+  .cls-badge.safe{background:var(--accent-wash); color:var(--accent-2);}
+  .cls-badge.referenced{background:var(--amber-wash); color:var(--amber);}
+  .cls-badge.managed{background:var(--surface-2); color:var(--ink-faint); font-weight:600;}
+  .cls-badge.inuse{background:var(--surface-2); color:var(--ink-soft);}
+  .cls-badge.tier-unref{background:var(--amber-wash); color:var(--amber);}
+  .cls-badge.tier-ref{background:var(--surface-2); color:var(--ink-soft);}
+  .cls-badge.consistent{background:var(--accent-wash); color:var(--accent-2);}
+  .cls-badge.na{background:transparent; color:var(--ink-faint); font-weight:500; padding-left:0;}
+
+  /* KICKBACK F (owner 2026-07-17): a field table (up to 9 columns) sized
+     itself to content (table-layout:auto, the default) and overflowed its
+     .tbl-scroll container by ~300px at 902px content width -- Populated /
+     Created / Created By / References / Classification needed a silent
+     horizontal scroll with no visible affordance (no scrollbar on macOS
+     until you touch the trackpad), reading as "the table is broken" / field
+     names clipped. table-layout:fixed + a percentage <colgroup> makes the
+     table strictly respect its container width (content width is constant at
+     BOTH 1440x900 and 1920x1080, because .wrap caps by max-width regardless of
+     viewport: 902px here, and 1184px on render_field_usage.py's object pages,
+     which widen .wrap to 1240px in their own EXTRA_CSS as of 2026-07-25);
+     overflow-wrap:anywhere lets any cell wrap
+     (even one unbroken token, e.g. a long API name) instead of forcing the
+     table wider. Field Label / API Name / Type / % Populated / Populated
+     get the first, widest, guaranteed-visible-without-scroll columns;
+     Created / Created By / References / Classification take the remainder.
+     table-layout:fixed also then removes the generic table{min-width:460px}
+     floor for this table -- no min-width mismatch with the fixed columns. */
+  table.field-tbl{table-layout:fixed; min-width:0;}
+  table.field-tbl td,table.field-tbl th{overflow-wrap:anywhere; word-break:break-word;}
+  table.field-tbl td,table.field-tbl th{padding:10px 8px;}
+  /* 9-column shape: object pages (render_field_usage.py) -- Field/API/Type/
+     %Populated/Populated guaranteed visible without scroll; Created/Created
+     By/References/Classification fill the remainder. */
+  table.field-tbl.cols-9 col.col-label{width:19%;} table.field-tbl.cols-9 col.col-api{width:15%;}
+  table.field-tbl.cols-9 col.col-type{width:7%;} table.field-tbl.cols-9 col.col-pct{width:15%;}
+  table.field-tbl.cols-9 col.col-populated{width:9%;} table.field-tbl.cols-9 col.col-created{width:9%;}
+  table.field-tbl.cols-9 col.col-createdby{width:10%;} table.field-tbl.cols-9 col.col-refs{width:6%;}
+  table.field-tbl.cols-9 col.col-class{width:10%;}
+  /* 7-column shape: the field-usage drilldown's field_object_drill (KICKBACK
+     B) -- no Created/Created By, that detail stays on the object page. */
+  table.field-tbl.cols-7 col.col-label{width:24%;} table.field-tbl.cols-7 col.col-api{width:18%;}
+  table.field-tbl.cols-7 col.col-type{width:8%;} table.field-tbl.cols-7 col.col-pct{width:18%;}
+  table.field-tbl.cols-7 col.col-populated{width:12%;} table.field-tbl.cols-7 col.col-refs{width:8%;}
+  table.field-tbl.cols-7 col.col-class{width:12%;}
+
+  /* rule_catalog -- the validation-rule browser. Two category rows
+     (details.drill.vr-cat) -> a rule list, each rule a nested
+     details.drill-2.vr-rule. Owner decision 2026-11-18: the category row and
+     the rule row share one collapsible header idiom (chevron ::before, label
+     left, count badge right) because the old 3-column grid row gave no sign
+     a rule could expand. The rule header is the mono rule name (the Setup
+     link) and the badge; the body opens with the what-it-enforces and
+     error-message lines, then the
+     collapsed "Fields referenced" list and the collapsed "Formula" section
+     (both the shared .blk-sub idiom; the formula block inside is unchanged)
+     ; the rule name in the header is the Setup deep-link. Native details/summary, zero
+     JS, inherits every dossier token so it themes for free. */
+  details.vr-cat>summary{font-family:var(--serif);}
+  .vr-cat>summary .dnums{gap:.45em;}
+  .vr-cat>summary .dnums .c,.vr-cat>summary .dnums .v{width:auto; text-align:left;}
+  .vr-cat>summary .dnums .c{font-weight:700;}
+  details.vr-cat>summary::before,details.drill-2.vr-rule>summary::before{content:"\25b8"; font-size:10px;
+    color:var(--ink-soft); line-height:1; flex:0 0 auto; align-self:center;}
+  details.vr-cat[open]>summary::before,details.drill-2.vr-rule[open]>summary::before{content:"\25be";}
+  details.vr-cat>summary>span:first-of-type{margin-right:auto;}
+  /* (0,2,2) so it keeps beating details.drill-2>summary (0,1,2), the cascade
+     trap the owner caught live on 2026-07-15 */
+  details.drill-2.vr-rule>summary{display:flex; align-items:center; gap:12px; font-weight:400;
+    cursor:pointer; padding:12px 20px 12px 20px; list-style:none; border-top:1px solid var(--line-soft);
+    color:var(--ink-soft); font-size:.9rem;}
+  details.vr-rule>summary::-webkit-details-marker{display:none;}
+  details.vr-rule>summary:hover{background:color-mix(in srgb, var(--accent-wash) 45%, var(--surface));}
+  details.vr-rule[open]>summary{color:var(--ink); background:var(--surface-2);}
+  .vr-rule .vr-name{min-width:0; flex:1 1 auto; overflow-wrap:anywhere; font-family:var(--mono); font-weight:600; color:var(--ink); font-size:.92rem;}
+  .vr-rule>summary .dnums{flex:0 0 auto; gap:.45em; color:var(--ink-soft); align-self:center;}
+  .vr-rule>summary .dnums .c,.vr-rule>summary .dnums .v{width:auto; text-align:left;}
+  .vr-rule-body{padding:12px 20px 16px 20px; border-top:1px solid var(--line-soft); background:var(--surface);}
+  .vr-line{display:flex; gap:14px; align-items:baseline; font-size:.9rem;}
+  .vr-line+.vr-line{margin-top:8px;}
+  .vr-line .vr-k{min-width:11ch;}
+  .vr-line .vr-k{flex:0 0 auto; font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink-faint); padding-top:2px;}
+  .vr-rule .vr-sum,.vr-rule .vr-err{min-width:0; overflow-wrap:anywhere; color:var(--ink-soft); font-size:.88rem; line-height:1.5;}
+  .vr-rule .vr-sum{color:var(--ink); font-weight:500;}
+  .vr-fields.blk-sub{margin-top:12px;}
+  .vr-formula.blk-sub{margin-top:8px;}
+  .vr-formula .blk-sub-body{padding-right:0;}
+  ul.vr-field-list{list-style:none; margin:4px 0 2px; padding:0; display:flex; flex-wrap:wrap; gap:6px 8px;}
+  li.vr-field{display:inline-flex; align-items:baseline; gap:8px; font-size:.8rem; color:var(--ink); background:var(--surface-2);
+    border:1px solid var(--line-soft); border-radius:6px; padding:3px 8px; overflow-wrap:anywhere;}
+  li.vr-field .vr-fl{font-family:var(--sans); font-weight:600; color:var(--ink);}
+  li.vr-field .vr-fa{font-family:var(--mono); color:var(--ink-soft);}
+  a.vr-link{color:inherit; text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--accent) 55%, transparent);
+    text-underline-offset:3px;}
+  a.vr-link:hover{color:var(--accent); text-decoration-color:var(--accent);}
+  @media (max-width:640px){ details.drill-2.vr-rule>summary{flex-wrap:wrap;}
+    .vr-rule>summary .dnums{margin-left:22px;} .vr-line{flex-direction:column; gap:4px;} }
+
+  /* pure-CSS tabs (radio inputs; keyboard: focus a label's radio, arrow keys switch). Structural
+     rules only -- the per-instance ":checked" selectors that light the active label and reveal its
+     panel are emitted next to each tabs block (see tabs() in the template), so any number of tab
+     sets can coexist on one page without pre-registered ids. Ported from render_field_usage.py. */
+  .tabs{margin:14px 0 4px; position:relative;}
+  .tabs>input[type=radio]{position:absolute; opacity:0; pointer-events:none;}
+  .tab-labels{display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:10px;}
+  .tab-labels label{font-family:var(--mono); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase;
+    font-weight:600; color:var(--ink-faint); padding:8px 14px; cursor:pointer; border:1px solid transparent;
+    border-bottom:none; border-radius:10px 10px 0 0; position:relative; top:1px;}
+  .tab-labels label:hover{color:var(--ink);}
+  .tab-labels label .tcount{color:var(--accent-2); margin-left:6px; font-variant-numeric:tabular-nums;}
+  .tab-panel{display:none;}
+  .tabs>input[type=radio]:focus-visible + * {outline:2px solid var(--accent); outline-offset:2px;}
+
+  footer{padding:38px 0 56px; color:var(--ink-faint); font-size:.84rem;}
+  footer .fmono{font-family:var(--mono); font-size:.78rem; margin:0;}
+  hr.soft{border:none; border-top:1px solid var(--line-soft); margin:32px 0;}
+
+  @media print{
+    body{background:#fff;}
+    nav.toc{display:none;}
+    .finding,.tbl-scroll,.metrics{break-inside:avoid; page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap mast-inner">
+  <p class="eyebrow"><span class="dot"></span> Great Blue &middot; Audit Skills &middot; Plan &middot; 2026-12-02</p>
+  <h1 class="title">HubSpot <span>Audit Skills</span></h1>
+  <p class="lede">Port the Salesforce audit suite to HubSpot. Same reports, same read-only rule, same depth of detail. Where HubSpot has no match, the skill covers the closest HubSpot risk instead.</p>
+  <div class="metrics" style="margin-bottom:0"><div class="metric"><div class="val">11</div><div class="cap">HubSpot skills</div></div><div class="metric"><div class="val">3</div><div class="cap">direct ports</div></div><div class="metric"><div class="val">4</div><div class="cap">re-scoped</div></div><div class="metric"><div class="val">2</div><div class="cap">browser gaps</div></div><div class="metric"><div class="val">27-37</div><div class="cap">session hours</div></div></div>
+</div></header>
+
+<nav class="toc"><div class="wrap toc-inner">
+  <a href="#skills"><span class="num">01</span>Skills</a>
+  <a href="#testing"><span class="num">02</span>Testing</a>
+  <a href="#build"><span class="num">03</span>Build</a>
+  <a href="#decisions"><span class="num">04</span>Decided</a>
+  <span class="spacer"></span>
+  <button id="themeToggle" aria-label="Toggle colour theme">Theme</button>
+</div></nav>
+
+<main class="wrap">
+  <section class="stream" id="skills">
+    <div class="sec-head"><h2 class="sec-title">Skills</h2></div>
+    <p class="sec-sub">Each Salesforce skill and its HubSpot version.</p>
+    
+  <div class="finding">
+    <div class="f-num">01</div>
+    <div>
+      <div class="f-head"><span class="f-title">Workflow catalog</span><span class="pill clean">Direct port</span></div>
+      <p class="f-body">From Flow Catalog. Every HubSpot workflow scored and flagged High / Medium / Low: hardcoded owner IDs, webhooks or custom code with no error path, two workflows writing the same property, entry rules that can never match. Deep dive and AI Context download per active workflow.</p>
+    </div>
+    <div class="f-metric"><b>1:1</b><span>translation</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">02</div>
+    <div>
+      <div class="f-head"><span class="f-title">Property usage</span><span class="pill clean">Direct port</span></div>
+      <p class="f-body">From Field Usage. Fill rate for every property on every object, references from workflows, lists and forms, and the same buckets: safe to delete, unused but referenced, app-owned, calculated.</p>
+    </div>
+    <div class="f-metric"><b>1:1</b><span>translation</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">03</div>
+    <div>
+      <div class="f-head"><span class="f-title">Users and teams</span><span class="pill clean">Direct port</span></div>
+      <p class="f-body">From User Inventory. Seats, super admins, roles, teams, stale users, and records still owned by deactivated users.</p>
+    </div>
+    <div class="f-metric"><b>1:1</b><span>translation</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">04</div>
+    <div>
+      <div class="f-head"><span class="f-title">Data rules and pipelines</span><span class="pill watch">Re-scoped</span></div>
+      <p class="f-body">From Validation Rules. HubSpot has no formula rules, so this covers property rules, required form fields, and a deal and ticket stage matrix in place of the Opportunity stage matrix.</p>
+    </div>
+    <div class="f-metric"><b>Closest</b><span>equivalent</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">05</div>
+    <div>
+      <div class="f-head"><span class="f-title">Notifications</span><span class="pill watch">Re-scoped</span></div>
+      <p class="f-body">From Email Alerts. Workflow notifications and sender addresses that point at deactivated users or empty teams.</p>
+    </div>
+    <div class="f-metric"><b>Closest</b><span>equivalent</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">06</div>
+    <div>
+      <div class="f-head"><span class="f-title">Legacy assets</span><span class="pill watch">Re-scoped</span></div>
+      <p class="f-body">From Workflows and Process Builder. The HubSpot version of the migration list: legacy forms, classic emails, old list types.</p>
+    </div>
+    <div class="f-metric"><b>Closest</b><span>equivalent</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">07</div>
+    <div>
+      <div class="f-head"><span class="f-title">Records and limits</span><span class="pill watch">Re-scoped</span></div>
+      <p class="f-body">From Storage Trend. HubSpot bills on contacts, not storage: record counts by year, marketing contacts against the tier, custom object limits, file size by year.</p>
+    </div>
+    <div class="f-metric"><b>Closest</b><span>equivalent</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">08</div>
+    <div>
+      <div class="f-head"><span class="f-title">Apps and API usage</span><span class="pill risk">Partial gap</span></div>
+      <p class="f-body">From Installed Packages. API usage and private apps come from the API. Installed marketplace apps have no public API, so they come from a browser capture.</p>
+    </div>
+    <div class="f-metric"><b>Browser</b><span>step needed</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">09</div>
+    <div>
+      <div class="f-head"><span class="f-title">Reports and dashboards</span><span class="pill risk">Gap</span></div>
+      <p class="f-body">From Report Hygiene. No public reports API. The list is captured in the browser, then the same stale-report logic runs.</p>
+    </div>
+    <div class="f-metric"><b>Browser</b><span>step needed</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">10</div>
+    <div>
+      <div class="f-head"><span class="f-title">Duplicates</span><span class="pill clean">New</span></div>
+      <p class="f-body">Descoped in Salesforce, cheap in HubSpot: companies by domain, contacts by name and company, deals by name and company.</p>
+    </div>
+    <div class="f-metric"><b>v1</b><span>add</span></div>
+  </div>
+  <div class="finding">
+    <div class="f-num">11</div>
+    <div>
+      <div class="f-head"><span class="f-title">Associations and lifecycle</span><span class="pill clean">New</span></div>
+      <p class="f-body">HubSpot-only checks: contacts with no company, deals with no contact, records stuck or moving backwards in lifecycle stage, unused lists.</p>
+    </div>
+    <div class="f-metric"><b>v1</b><span>add</span></div>
+  </div>
+    <div class="legend">
+      <span class="clean">Direct port or new</span>
+      <span class="watch">Re-scoped to the closest HubSpot risk</span>
+      <span class="risk">No public API, browser step needed</span>
+    </div>
+  </section>
+
+  <section class="stream" id="testing">
+    <div class="sec-head"><h2 class="sec-title">Testing without client portals</h2></div>
+    <p class="sec-sub">A seeded portal with planted issues and a blind answer key.</p>
+    <div class="tbl-scroll"><table><thead><tr><th scope="col">Step</th><th scope="col">What happens</th></tr></thead><tbody><tr data-i="0"><td class="name">Seed</td><td>A free HubSpot developer test account, filled with realistic contacts, companies, deals, workflows and properties by a script.</td></tr><tr data-i="1"><td class="name">Plant</td><td>Issues copied from real findings in our Salesforce runs: hardcoded owner IDs, automation with no error path, a workflow that can never fire, alerts to inactive users, unused fields still in reports, duplicates, stale users.</td></tr><tr data-i="2"><td class="name">Decoys</td><td>Clean look-alikes that must NOT be flagged, to catch false positives.</td></tr><tr data-i="3"><td class="name">Blind key</td><td>The answer key lives in a separate private repo. The skills and the agent running them never see it.</td></tr><tr data-i="4"><td class="name">Score</td><td>Found, missed, false positives per skill. Bar: every High planted issue found, 90% or better overall.</td></tr><tr data-i="5"><td class="name">Second seed</td><td>A second portal seeded by a different person, so the skills are not tuned to one data set.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="stream" id="build">
+    <div class="sec-head"><h2 class="sec-title">What changes, what stays</h2></div>
+    <div class="tbl-scroll"><table><thead><tr><th scope="col">Salesforce today</th><th scope="col">HubSpot</th></tr></thead><tbody><tr data-i="0"><td>sf CLI and org alias</td><td>HubSpot CLI for login, plus a read-only private app token for the REST APIs</td></tr><tr data-i="1"><td>Sandbox check on the org</td><td>Account details check, stop on a live portal without approval</td></tr><tr data-i="2"><td>SOQL, Tooling, Metadata API</td><td>CRM objects, Search, Properties, Pipelines, Workflows, Users, Lists, Files APIs</td></tr><tr data-i="3"><td>Theme, renderers, gates, orchestrator, run index</td><td>Reused as they are</td></tr></tbody></table></div>
+    <div class="sec-head" style="margin-top:2rem"><h2 class="sec-title">Build order</h2></div>
+    <p class="sec-sub">About 27-37 session hours. Not counted: test-portal setup on HubSpot's side and team review of each report.</p>
+    <div class="tbl-scroll"><table><thead><tr><th scope="col">Step</th><th scope="col">Work</th><th scope="col">Session hours</th></tr></thead><tbody><tr data-i="0"><td class="mono">0</td><td>Test portal, read-only token, try every unconfirmed endpoint</td><td class="mono">2-3</td></tr><tr data-i="1"><td class="mono">1</td><td>Shared HubSpot client (auth, rate limits, paging), org check, link patterns</td><td class="mono">3-4</td></tr><tr data-i="2"><td class="mono">2</td><td>Direct ports: workflows, properties, users</td><td class="mono">8-12</td></tr><tr data-i="3"><td class="mono">3</td><td>Re-scoped and new skills</td><td class="mono">8-10</td></tr><tr data-i="4"><td class="mono">4</td><td>Browser-capture skills: reports, installed apps</td><td class="mono">3-4</td></tr><tr data-i="5"><td class="mono">5</td><td>Orchestrator, run index, full blind-test run</td><td class="mono">3-4</td></tr></tbody></table></div>
+  </section>
+
+  <section class="stream" id="decisions">
+    <div class="sec-head"><h2 class="sec-title">Decided</h2></div>
+    <div class="tbl-scroll"><table><thead><tr><th scope="col">Topic</th><th scope="col">Decision</th></tr></thead><tbody><tr data-i="0"><td class="name">Repo</td><td>New Great Blue repo that imports the shared Salesforce report theme.</td></tr><tr data-i="1"><td class="name">Tier</td><td>Pro is the baseline, since most clients are SMB and mid-market. Enterprise-only checks (login history, custom objects, sandboxes) run when present and are marked Limited Data when not. Starter gets a reduced report.</td></tr><tr data-i="2"><td class="name">Ownership</td><td>We own the HubSpot build start to finish. Dan owns the Salesforce suite it is based on.</td></tr><tr data-i="3"><td class="name">Open</td><td>Pass bar for the blind test before a first real client run. Proposed: every High planted issue found, 90% or better overall.</td></tr></tbody></table></div>
+  </section>
+
+  <footer><p class="fmono">Compiled 2026-12-02</p></footer>
+</main>
+<script>
+  (function(){
+    var btn=document.getElementById('themeToggle'), root=document.documentElement;
+    btn.addEventListener('click', function(){
+      var cur=root.getAttribute('data-theme');
+      if(!cur) cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+      var next=cur==='dark'?'light':'dark';
+      root.setAttribute('data-theme', next);
+      btn.textContent=next==='dark'?'Light':'Dark';
+    });
+  })();
+</script>
+</body>
+</html>
