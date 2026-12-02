@@ -1,11 +1,7 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>HubSpot Audit Skills Plan</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128203;</text></svg>">
 <style>
   :root {
     --paper:#f6f7f4; --surface:#ffffff; --surface-2:#eef1ec;
@@ -592,157 +588,142 @@
     nav.toc{display:none;}
     .finding,.tbl-scroll,.metrics{break-inside:avoid; page-break-inside:avoid;}
   }
+
+  /* Index layout (owner decisions 2026-09-08): a centered two-column grid —
+     area cards on the left, a sticky sidebar (download notice + run panel)
+     on the right — replaces the single left-anchored column. Dark mode stays
+     the theme's dark surfaces by design; the brand background applies in
+     light mode only, same as the area pages. */
+  /* Index surface tokens. Dark mode keeps the theme's dark surfaces (owner
+     decision 2026-09-08). Light mode (owner decision 2026-09-08): the masthead
+     and the cards take the brand PRIMARY as their background with white text,
+     because the brand SECONDARY (the theme's --accent-2, used for links and
+     the accent word) does not carry on white paper. */
+  :root{--idx-surface:var(--surface); --idx-ink:var(--ink); --idx-ink-soft:var(--ink-soft);
+    --idx-link:var(--accent-2); --idx-line:var(--line); --idx-line-soft:var(--line-soft);
+    --idx-mast-bg:transparent; --idx-mast-pad:0; --idx-pill-bg:transparent; --idx-side-accent:var(--accent-2);
+    /* depth (owner decision 2026-09-08): gradient fill, top hairline highlight,
+       layered shadow, hover lift, secondary on the metric number. Dark mode
+       gets the gentle version of what the theme already does. */
+    --idx-card-bg:linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%);
+    --idx-card-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.35), 0 12px 28px -18px rgba(0,0,0,.8);
+    --idx-card-shadow-hover:inset 0 1px 0 rgba(255,255,255,.08), 0 2px 4px rgba(0,0,0,.4), 0 18px 36px -18px rgba(0,0,0,.9);
+    --idx-mast-shadow:none; --idx-metric:var(--ink); --idx-eyebrow:var(--accent-2);
+    --idx-btn-fill-bg:var(--accent); --idx-btn-fill-ink:#ffffff; --idx-btn-fill-hover:color-mix(in srgb, var(--accent) 80%, #fff);
+    --idx-btn-line-ink:var(--ink); --idx-btn-line-bd:var(--line); --idx-btn-line-hover:var(--surface-2);}
+  @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+    --idx-surface:var(--accent); --idx-ink:#ffffff; --idx-ink-soft:rgba(255,255,255,.82);
+    --idx-link:var(--brand-secondary, var(--accent-2)); --idx-line:color-mix(in srgb, var(--accent) 80%, #000); --idx-line-soft:rgba(255,255,255,.28);
+    --idx-mast-bg:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, var(--brand-secondary, var(--accent-2)) 30%, transparent) 0%, transparent 60%), linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 86%, #000) 100%);
+    --idx-mast-pad:22px 26px; --idx-pill-bg:#ffffff; --idx-side-accent:var(--accent);
+    --idx-card-bg:linear-gradient(160deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 86%, #000) 100%);
+    --idx-card-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, var(--accent) 65%, transparent);
+    --idx-card-shadow-hover:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 5px rgba(0,0,0,.3), 0 24px 44px -16px color-mix(in srgb, var(--accent) 75%, transparent);
+    --idx-mast-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 18px 40px -18px color-mix(in srgb, var(--accent) 70%, transparent);
+    --idx-metric:var(--brand-secondary, var(--accent-2)); --idx-eyebrow:rgba(255,255,255,.7);
+    --idx-btn-fill-bg:#ffffff; --idx-btn-fill-ink:var(--accent); --idx-btn-fill-hover:#f1f5f2;
+    --idx-btn-line-ink:#ffffff; --idx-btn-line-bd:rgba(255,255,255,.55); --idx-btn-line-hover:rgba(255,255,255,.12);} }
+  :root[data-theme="light"]{
+    --idx-surface:var(--accent); --idx-ink:#ffffff; --idx-ink-soft:rgba(255,255,255,.82);
+    --idx-link:var(--brand-secondary, var(--accent-2)); --idx-line:color-mix(in srgb, var(--accent) 80%, #000); --idx-line-soft:rgba(255,255,255,.28);
+    --idx-mast-bg:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, var(--brand-secondary, var(--accent-2)) 30%, transparent) 0%, transparent 60%), linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 86%, #000) 100%);
+    --idx-mast-pad:22px 26px; --idx-pill-bg:#ffffff; --idx-side-accent:var(--accent);
+    --idx-card-bg:linear-gradient(160deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 86%, #000) 100%);
+    --idx-card-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, var(--accent) 65%, transparent);
+    --idx-card-shadow-hover:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 5px rgba(0,0,0,.3), 0 24px 44px -16px color-mix(in srgb, var(--accent) 75%, transparent);
+    --idx-mast-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 18px 40px -18px color-mix(in srgb, var(--accent) 70%, transparent);
+    --idx-metric:var(--brand-secondary, var(--accent-2)); --idx-eyebrow:rgba(255,255,255,.7);
+    --idx-btn-fill-bg:#ffffff; --idx-btn-fill-ink:var(--accent); --idx-btn-fill-hover:#f1f5f2;
+    --idx-btn-line-ink:#ffffff; --idx-btn-line-bd:rgba(255,255,255,.55); --idx-btn-line-hover:rgba(255,255,255,.12);}
+  .page{max-width:1380px; margin:0 auto; padding:40px 40px 56px; display:grid;
+    grid-template-columns:minmax(0,1fr) 300px; gap:36px; align-items:start;}
+  @media (max-width:900px){ .page{grid-template-columns:1fr; padding:28px 20px 44px;} .idx-side{position:static;} }
+  /* One radius, one gap, one shadow recipe across masthead, cards, sidebar
+     (owner polish pass 2026-09-08). */
+  .page{--idx-radius:14px; --idx-gap:20px;}
+  .idx-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--idx-gap);}
+  .idx-side{gap:var(--idx-gap);}
+  .idx-mast{display:flex; align-items:center; gap:22px; margin:0 0 var(--idx-gap); background:var(--idx-mast-bg); padding:var(--idx-mast-pad); border-radius:var(--idx-radius); color:var(--idx-ink); box-shadow:var(--idx-mast-shadow);}
+  .idx-mast .badge{flex:none; width:88px; height:88px; border-radius:16px; background:#ffffff; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 2px rgba(0,0,0,.18), 0 8px 20px -12px rgba(0,0,0,.5);}
+  .idx-mast .badge img{height:64px; width:auto; border-radius:8px; display:block;}
+  .idx-mast .eyebrow{color:var(--idx-eyebrow); margin:0 0 6px;}
+  .idx-mast .eyebrow .dot{background:var(--idx-link);}
+  .idx-mast h1.title{color:var(--idx-ink); margin:0 0 8px;}
+  .idx-mast h1.title span{color:var(--idx-link);}
+  .idx-mast .lede{color:var(--idx-ink-soft); margin:0;}
+  .idx-card{background:var(--idx-card-bg); border:1px solid var(--idx-line); border-radius:var(--idx-radius); padding:20px 20px 18px;
+    box-shadow:var(--idx-card-shadow); display:flex; flex-direction:column; gap:12px; min-height:200px;
+    transition:transform .15s ease, box-shadow .15s ease;}
+  .idx-card:hover{transform:translateY(-2px); box-shadow:var(--idx-card-shadow-hover);}
+  @media (prefers-reduced-motion: reduce){ .idx-card:hover{transform:none;} }
+  .idx-card-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px;}
+  .idx-card-title{font-family:var(--serif); font-weight:600; font-size:1.2rem; line-height:1.2; margin:0; color:var(--idx-ink); text-wrap:balance;}
+  .idx-card .pill{flex:none; margin-top:2px; background:var(--idx-pill-bg, transparent);}
+  /* The stat: number large on its own line, caption beneath. Same structure
+     on every card so the grid reads as a dashboard. */
+  .idx-stat{margin:0; display:flex; flex-direction:column; gap:2px;}
+  .idx-stat .num{font-family:var(--serif); font-size:2rem; font-weight:600; line-height:1; letter-spacing:-.02em; color:var(--idx-metric); font-variant-numeric:tabular-nums;}
+  .idx-stat .cap{font-size:.88rem; color:var(--idx-ink-soft); line-height:1.4;}
+  .idx-stat.quiet .cap{font-style:italic;}
+  .idx-extra{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; font-size:.82rem;}
+  .idx-extra a{color:var(--idx-ink-soft); text-decoration:none; border-bottom:1px solid var(--idx-line-soft);}
+  .idx-extra a:hover{color:var(--idx-ink);}
+  .idx-failed{margin:0; color:var(--idx-ink-soft); font-style:italic; font-size:.92rem;}
+  /* Identical footer on every card: filled "Open report" + outlined "AI context". */
+  .idx-foot{margin-top:auto; padding-top:14px; border-top:1px solid var(--idx-line-soft); display:flex; gap:10px; flex-wrap:wrap;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; font-family:var(--sans); font-size:.86rem; font-weight:600; line-height:1;
+    padding:9px 14px; border-radius:8px; text-decoration:none; border:1px solid transparent; cursor:pointer; white-space:nowrap;
+    transition:background .15s, color .15s, border-color .15s;}
+  .btn-fill{background:var(--idx-btn-fill-bg); color:var(--idx-btn-fill-ink); border-color:var(--idx-btn-fill-bg);}
+  .btn-fill:hover{background:var(--idx-btn-fill-hover);}
+  .btn-line{background:transparent; color:var(--idx-btn-line-ink); border-color:var(--idx-btn-line-bd);}
+  .btn-line:hover{background:var(--idx-btn-line-hover);}
+  .btn-quiet{background:transparent; color:var(--idx-side-accent); border:0; padding:9px 4px; text-decoration:underline; text-underline-offset:3px;}
+  .btn-quiet:hover{color:var(--ink);}
+  .btn .size{font-family:var(--mono); font-size:11px; font-weight:400; opacity:.75;}
+  /* Sidebar buttons sit on the white panel, so the filled button is the primary. */
+  .idx-panel .btn-fill{background:var(--accent); color:#ffffff; border-color:var(--accent);}
+  .idx-panel .btn-fill:hover{background:color-mix(in srgb, var(--accent) 85%, #000);}
+  /* Sidebar: notice and run panel share one card style; the notice keeps a
+     small warning glyph instead of the amber fill. */
+  .idx-side{position:sticky; top:24px; display:flex; flex-direction:column;}
+  .idx-panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--idx-radius); padding:16px 18px; box-shadow:var(--shadow);}
+  .idx-panel .kicker{margin:0 0 10px; color:var(--idx-side-accent);}
+  .idx-panel dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-size:.92rem;}
+  .idx-panel dt{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); padding-top:3px;}
+  .idx-panel dd{margin:0; color:var(--ink);}
+  .idx-panel .pill-row{margin-top:8px;}
+  .ctx-warn{display:flex; gap:12px; align-items:flex-start; margin:0 0 14px; font-size:.9rem; line-height:1.5; color:var(--ink-soft);}
+  .ctx-warn .glyph{flex:none; width:22px; height:22px; border-radius:50%; background:var(--amber-wash); color:var(--amber); font-family:var(--mono); font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+  .ctx-warn p{margin:0;}
+  .ctx-actions{display:flex; flex-direction:column; gap:8px; align-items:flex-start;}
+:root,[data-theme]{--serif:var(--sans);} .idx-panel .pill.clean{background:#e8f1fc;color:#1d4b93;}</style>
+<style>/* client brand palette override (audit-run-all styling parameters) */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--accent:#1d4b93;--accent-2:#7cc0ff;--brand-primary:#1d4b93;--brand-secondary:#7cc0ff;}
+@media (prefers-color-scheme: dark){:root{--accent:#1d4b93;--accent-2:#7cc0ff;--brand-primary:#1d4b93;--brand-secondary:#7cc0ff;}}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--accent-wash:#2f6fd6;--paper:#edf3fa;--accent-2:#1d4b93;}:root:not([data-theme="dark"]) header.mast{background:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, #7cc0ff 30%, transparent) 0%, transparent 60%),linear-gradient(135deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-bottom-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 30px -18px color-mix(in srgb, #1d4b93 70%, transparent);}:root:not([data-theme="dark"]) header.mast .eyebrow{color:rgba(255,255,255,.7);}:root:not([data-theme="dark"]) header.mast .eyebrow .dot{background:#7cc0ff;}:root:not([data-theme="dark"]) .metrics .metric{background:linear-gradient(160deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, #1d4b93 65%, transparent);}:root:not([data-theme="dark"]) .metrics .metric .val{color:#7cc0ff;}:root:not([data-theme="dark"]) .metrics .metric .cap{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast h1.title{color:#ffffff;}:root:not([data-theme="dark"]) header.mast h1.title span{color:#7cc0ff;}:root:not([data-theme="dark"]) header.mast .lede{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast .gb-mark{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast .pill{background:#ffffff;}:root:not([data-theme="dark"]) header.mast .pill.clean{color:#1d4b93;border-color:#1d4b93;}:root:not([data-theme="dark"]) .pill.clean{color:#1d4b93;}}
+:root[data-theme="light"]{--accent-wash:#2f6fd6;--paper:#edf3fa;--accent-2:#1d4b93;}
+:root[data-theme="light"] header.mast{background:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, #7cc0ff 30%, transparent) 0%, transparent 60%),linear-gradient(135deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-bottom-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 30px -18px color-mix(in srgb, #1d4b93 70%, transparent);}:root[data-theme="light"] header.mast .eyebrow{color:rgba(255,255,255,.7);}:root[data-theme="light"] header.mast .eyebrow .dot{background:#7cc0ff;}:root[data-theme="light"] .metrics .metric{background:linear-gradient(160deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, #1d4b93 65%, transparent);}:root[data-theme="light"] .metrics .metric .val{color:#7cc0ff;}:root[data-theme="light"] .metrics .metric .cap{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast h1.title{color:#ffffff;}:root[data-theme="light"] header.mast h1.title span{color:#7cc0ff;}:root[data-theme="light"] header.mast .lede{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast .gb-mark{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast .pill{background:#ffffff;}:root[data-theme="light"] header.mast .pill.clean{color:#1d4b93;border-color:#1d4b93;}:root[data-theme="light"] .pill.clean{color:#1d4b93;}
 </style>
-</head>
-<body>
-<header class="mast"><div class="wrap mast-inner">
-  <p class="eyebrow"><span class="dot"></span> Great Blue &middot; Audit Skills &middot; Plan &middot; 2026-12-02</p>
-  <h1 class="title">HubSpot <span>Audit Skills</span></h1>
-  <p class="lede">Port the Salesforce audit suite to HubSpot. Same reports, same read-only rule, same depth of detail. Where HubSpot has no match, the skill covers the closest HubSpot risk instead.</p>
-  <div class="metrics" style="margin-bottom:0"><div class="metric"><div class="val">11</div><div class="cap">HubSpot skills</div></div><div class="metric"><div class="val">3</div><div class="cap">direct ports</div></div><div class="metric"><div class="val">4</div><div class="cap">re-scoped</div></div><div class="metric"><div class="val">2</div><div class="cap">browser gaps</div></div><div class="metric"><div class="val">27-37</div><div class="cap">session hours</div></div></div>
+</head><body><div class="page">
+<main>
+<header class="idx-mast"><div class="badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAhWklEQVR4nO19e5hdVZXnb+29z7mveqcqT8gLAiSheYgQUIRK2wja6KetVT09045029rTDoqAzNj98c2tms/pVhEE5UMHP6Tt0ba7Cls/BQRRkqAIiQGCJMUjJIFKUnlW6nlf5+y91/xx7rlVlVSlblXdW6nE+/u+S7j31j17n71+e62111p7H6CCCiqooIIKKqigggoqqKCCCiqooIIKKqigggoqOJNBp7oDpxgEZjCCgTj+XxAh//aMxR8GAZgpCRA2bhRAM7qOgNfsaOP29nY72U+TyaToWttGa5pAwEagudm2AwyiM4IYZyoBKMlM2AiBZth2ovEFTYRP/+LN2oboPDEwMADUAhgAamtrcSzbax9837kD4PHlnGQWo67POE01xRlFgEAoG0X7+vV69Od3/OZItefbc4QVa2D1WhZYxZYXA5gHtvMAUswMAoHBICIArEGiF0AvCeohi50QaocVtst1xK67rm4aGtP2hg0Kzc0Tk22O4gwgAFNLB0RHCyzl1TIz060bj14mGH9sWTez5UuEEIucWBWICMwW1hiwMbDWYNxZTgQhJEhKCClBJMDM8DPDsNYeIEHbBKmNlvD015sbXxjddmsnRGcrLDD3zcTpSwBm6gBEK5EJP7pt4+FL2fDHANwIoovcWALWGGgvC6t9MLMBwACBCMRgAgeu3mhJFd4TmEAc+InBJ0QkhXKg3CiElPAyKYD59wAeJUmP3NM8/6XwOh3MshWwc9lfOC0J0MEsQ8Ent293hw4vaAHjU5bNNZFENWkvC53NgAFNBGKGoECvlwTMzESwzGAClIrGoNwocqkhFiSfAeE71fMPdbZfeKF3fH/nGk4rAiSZRRvARMR3/OTVal3b9Eli+2kVia221sDPpMDMGoAgIjFb/WJmC8ASkXJiCQghoXOZV5nEg2rgyEN3fXj1EDNTG0BzzUeYtUGaEZgpuWGDaieyRMS3/fLQTbpm3ktuNP51EmJ1dnjA+JlhAwBEpGZT+Pk2BREpAPAzwyY7PGBIiNVuNP51XTPvpdt+eegmIuJ2IpvcsEGBec5MvDnTkYmQZBbhrLnlqX1XCRn5shuLXeNnM9BeToMgCLMr8GLAYAuGVW5EOdEYvEzmGWtyX7zvurOeA8be16nEnCZAcsMG1b5+vf7Ew3uiDUsT7US4QzgueekhAyIqRvCEMKAXgEd9XviMy7eID4jA7MarpfU9ZsZdx7pTye/91YpseH9laroozFUCUHLDBtm+fr2++Ym9Fztu9J/deOKS7MAxBsECJCe9AAU3py3gGYZlhiBA5NlgmMEcvHclQYmABBPEfUoANmCIaG0DeenUNt/L3nT/DWe/nCdBfnUy+5h7BGCmZBuovZ3sLU/t+2upot8UUsa99LAmIdRkPw9nfFYzDDPmxRSW17pYXuugKa6QcAQYQMq3OJzSeHvQw55+D30ZAyUJEUnl1QjWajdepawxaaOzn73vurO+m0yyaG87NeHlOUWAZDIp2tvaGER8yy8P3hVNVH0hlxqCNcYQTT7rBQG+YfiWcW59BFefncCFTVFUuSe3FIM5i1eOZPBMdwpv9XuIKgEpAFsmcTCzEVLKSKIa2dTw1+77k4V3BMRvo2LyE6XEnCFAMsmivZ1sS8d296yGpn+OVNf+Rbq/VwMsi1nDCwpm9fy4wgdX1eCKxfHCdyeb0aN9BGMZm/am8NjOQWQ0I6qonCRggEy8bp7KDQ38cN+xIzd1tl7oheNQnlZPxJwgQHjTn/7p/ng8IR+NJGrWZwf6fBCcYn5PBKQ8i3VL4vjz1XWFGW95xBc4GULbL/J/2DPs47vb+rBvyEPcEWUjQb5xP1pb7+RSgxvSKXPjgx9akp5NEpzy5VMymRRtbeDbnzyQiCfkY5F49frswLEpCT/tW3zovBp88uIGVLkjAhNFCB8I/iYUvmFgcZWDW9c1YmVdBBnfFr4rCwhOduCYH4lXr48n5GO3P3kg0dYGTiaTsyKbU0sAZupa20YEQEs8Eq2qbc4M9vkgKkr4Ii/8j11QixvPrYHNq/qZCExSoDkSjsDfXTYP8xMOPMMoXSB5HBA5mcE+P1pV26wlHiEAXWvbaDYCRqeUAMmNkJ2tZG55qufhaFXtDZn+Xp+mIPxhz+L6ldW4bkU1LBc/44u5tmWg2hW46aJ6AOMvD4Nl5YntEk383UQgIifT3+tHq2pvuOWpnoc7W8kkN2JSx3emOGUESG5g1b6e9M2PdydjtQ2fyE5x5mc0Y01jFB85v7Zg60uJkAQr6lxcs7QK6VGmQFCgadI+Y9izyPgMbYPSMstATjNSvi18Z7hIMhA52cE+P1bb8ImbH+9Otq8nndzAky59Z4JT4gR2dLBsbSVz88/f+tNYdf2jXjqlASuLFWNYs/f375qPBQkFLgMBgPysJ+BYxuBLzx5CmBRO+xbVrsA59RGsaohgUZVCjSvhyMCHyPgWx7IGB4c1ugc97B/y0Z+1YDAiUgRBpwlXJsyAMG48oTJDfTfe//7lj4XjVfo7PAUESCZZtLWBP/Pk/rOirvMSiOqN76HYeP5o1f/RC2oLqr9cCMn1rRd78cKBDKpdgfcsTeDqsxOYHy9ucg55Frv6PGw7lEHX0Sz6swYRRXDE+MtMBlvpuABzX9bzL33g+iX72vLBsRLf3uybgLVtICJil+hhJxqfZ7wcTyT80Dsf/QKAhCtwzdLESPVuGRHKZ0FCoS4q8fkrGvFn59difjzQPDb/4lEvO/pzBL7EJQuiuOmievz9u+bjI+fXotqVGPYCeR6vvQgkjJdjJxqf5xI9TES8tq08tzqrBOjoCAojbn68+zPR2vr3ZgcHNJE4wdEJha2Zkc7b0pRvkdWMvqzBkuogrAuUR/WPRnj5s2sc3LauEctqXZi8YEc7ezTqdbwDGPoGloH6qMT7z6nGF6+aj+tWVkNbhm/4BC1GJGR2cEBHa+vfe/OT3Z9pJTIdHVxyp3DWTECo+m/7Ve9ikO5iUJXVPo2O8oWOV1ZbEAiNcYmlNS7OqnEwLyYRdwR8w2iISSyrdWdFAxyPmfobxwed3jiWww+29+FQSiPhCJhRJoGZWSiHiXmYnewFX79m2cFSm4KyepijsXYtiIjsZ3++96vxuoaazGCfDosogBHPXhFw6YIYrjorgVUNLmJqYiU168LHzDVOGHoOiXBeQwRfuHI+Htp2DK8ezaLKHSEBEZHVno3V1NekB7yvEtHHWzq4pFp7VsawpYNlZyuZm3/ZfYUr45uNzhlwsMalcNb7FmvnR3HjuTVYWecWfjuet3x8jv90RujE+pbxf1/sxStHskgcH34mMspxZU6n193/J0u3hONZivZnxQdY0xLIUGjxFek44HxUJczegYG/WFuHz72zESvr3IIjdbydHW1vzxQICkjuCMKnL52HlXUusnqsT8BsIZQDocVXgJHxLEn7pbrQROjoYNlOZG99uudaN55ozqWGLIGkICBnGFWuwOcub0TzsqqC4ImKCJqcQQi1oCsJn7y4AXFHQNuR+yeQzKWGrBtPNN/6dM+17US2VA5h2QnQiU4AgPHM7UIpAGQFBVU6tRGJz1/RhHPqA886FPwfIkIHuDGu8NELagNHeMxYkBVKwXjmdmBkXGeKsg53mNa8bcP+C9iqV6zRkgAYZlKCcNu6JpxV7cBwkISpYEQD3rP5CHb1eYgoCvMQgRmVypDQf3TP+iWvlSJtXF4N0LxRAIDx8DduoloxswGBfAP81z+qrwh/AhCAG1ZWw47NQBEzGzdRrYyHvwFQGN+ZtlUmMIGIb322O2aG6HXlRs9m7dlhz4o/Xl6F/7SmrugwbjgOnPd9KOz2GeonhEvErzx3GPuGfLgjdYpWOa7QXnavrObzv/7upZkgZTz9WsKyaYCODggwwEPyPZF4zdnay1nfsmiKK3xoVc1JAyrMDGODFzA6wkYQRCNRNwQDFf5t+Sp6ZxdhoOjShTH4hkc5gxDay9lIvOZsHpLvAefHeQYoWyBoR9NGAgAr6GNCKZZENuNb8b4LqgtlVsf33FoO7pJojFkYzmgMZzU8HSx9I45E1JWIOgIRR0KOYpKxXCDJ6Y41jVE8JgePIzZZoSRZQR8D8ItwnKeLcg0TAeCW7dvdRfvr3nAi0WXZbNbWx6S4890L4OalGzZu83vzQ6HtO5rGljd68dLuY9hzKIWjQ1mkcwbaBP6OIwUijkDUVWiqieD8JTVYd/48XL5qHuKRgNPGMoSg09pE+Jbxpd8cRm9GwxEUmAawVW5U6Fz27QNL+s/rDDaghimHKaMsGqClo0N0traaJT3VFwknssx6WfYMi8sXxRGRNMb2G8uQ+Te/fe0IOn7Tja07e9Gf8gAAjhJQQkAIIEwbZH2DjGdghzx0H0nh+TeO4vsb92BpUwLvv2wxPvbupVhQFwWA/IaQ048GYXBoYZXCoZSGK/N5CJDQuSwrJ7JsSU/1RQC2huM9nXbKQoA1TS0EAAx1tROLIzuYMxFF6h0LYwBGzfy88HcdHMZ9P30Nz+w4DGsZ8YhCXSIIBwfODxeKMYD87h4BQBIiec3BAA72Z/DA42/gR7/txl82r8DH16+Ao8QYkp0uCBNdTXGVXw2MKTozTiyuskPe1QC2huM9HZTFCVzbHMiKGVcBDM8GlbaLq/IVX5SfmYLw4+f24uP3PIsNrxxCIqpQE3dANOLY2fwWrtH6LfSSg8hh/u8sw1UCDVUuUlmNr/3kVXzi3uew/e1+SEGBk1iOmy0zaiPjB/yYbX58R8Z7OigHAaiVyCSTSUHAhdb34Fsrlte5hWiXzTtq9z/6Ou78/sswllEbd2BHef7TATOgLUNKwrxqF117B/DX33ge//6btwMNwOXc+1cexJ1xJjexCKqocGEymQxPSZmWFig5AcJEz5Hmm+YDvNz4HohBS2uC2R+q428++jruf+wN1Fe5hRlauj4A2jCqogpSENp/+Aq+/MiOIG5ApxcJnPFMF4OM7wHg5cE4j4z7VFFyArR2Btd0ss4K6Ubj1mhWUtCCREAARxJ+9NtufOvxnWisicCWcf1ubFDP31Dl4ntP78Yd330Rfj7GfrqQYLx5QURkjWEZicadrLMCGBn3qaLkBFiTX5cKgWUqEoFlMhFJqMqrsh3dA/jyI12oTTiBfS91B45DGChqrIng8a09uPWhF+DlU22nAwk8M1EnySgnAiGwDBgZ96miDD5AMwDAEJYIIWCZ4UhC3JEwhvF/OrbDNxZS0KwKQBvGvBoXT798CP/j4RcDzYO5Hz0cyE20umOQEDCEJcH75mldv2yhYAbmF/wSBmoiAj/dsg8v7e5DdUyV1OYXi5AET750AG0//D1E/qivuYyDKT1xvoQoP87TRxkIsDH/Ly3IH7AHRxIGsho/2LQH8YiclvCJ6ITXdPxebQJz8Miz3Xjg8TdK7oCWCmGZ2P4hH2pcbUkAWwC0IHi/cXrtzKCPJ0U+NgO2jGhEYdOOI9jVM4yoK6ekdsPon/YNfE+PeVljC4mhqUAbRkN1BA88vhNPvNgz50gQlsO9PeDjcErDkXSy8w1m1PGyVwUTATlt8bPf90xZUEQE7WtIJVE/vwbVdXE4EQW2jEwqh6G+FIYHMyAAUskpLYWYGYmoxP/+t1ewanENzllYNafCxgRg64E0tGVEMTEBZoqyEoCZoaTAQMrDa939cB0RZPyKhPYNGhfXY+mqhYjXxCCOM4baN+g/OoR9bx7CQO8wlFN8mRxzkFQazmr8rx+8jIdvuQoqn3c/lRwIC2H7cwZbD2QQU+U9oKJ8JiB/4JEQApmhLPysjyJOeinAGIsVa5ZgzeUrEa+JwegTTQAAzFtYh4vetQrLVy+GLWzZKbINy6iOKby0qw8PPrFzTjiFQcIH+MXuYQzmDOQkEqIZHixVvlUAswQDJAipoQyMsUURgIhgtMHyCxZj6XkL4XsaRtvxnUAA2tewlrH8gsU4/x3LgsTRFKrktGHUVTl4+Fe7saN7AFLQlLRUKRFmSd/q9/BM93BRx9Mwz6w6uGxxAGbuC2dieihb1C8Dm29QP78WZ69aCC/n54V98t8AgJf1seDseTjvkmWwdmp1kkSB0P+pczu0sWU+L3B8hKo/Zxj/b3tfEbuQAlXHzH3B++ZptVs+EyDoIBGBrUUu401J/S9a3oipOrckCF4uIMGKtWdB+6boNq1lJGIKL+3uw7efeHPWVwUh4QjAv7zSh31DfuG8wpOCCFLRwZm0XbY4gLB8gDlI0wYzeaSocyJYaxGNu6iuS8AanhJpgGAmezkfZ50zH0tWzoef00VfwxhGXcLBd558E5u2H4KSBD1hGLZ04Px/BAH/1tWP3/WkT9waNi6CyZU+ljkQvN84rfZLToCuI80MAIa522oPxhhRmI0nualQDccSkcJSbzoIzciKtUtQv6AG2i+eBAwg6gj8w7+8jB3d/WUnQb4EEkTAv+7ox9NvDY855WzCfjJDuVIc6j6EzU9t7waArgeOTKujpU8G7QjE7Gq5W2czPlsSVlsuxjNny3BjLoSgSbXFSa8TFM/h/EuXIVYVhdHFmQNmQEmBnDb479/eim17+qAkFQpTSonQ4Uv7Ft96sRcb3y5W+ICUgrMpT7z50pu+UGo3AHSu2TE3CNDeHixLhvb39BBhPwkJa5mLLc9UauZb3ogCc+JGHKy+bAWUI/NRw8n7YJkRcSRSWR9/98AW/HTzPkgRlKOXggijzzDc1efhruePYNuh4OiZYpReXpHym6/0IJfx919+8Z/2AADa2+cGAQBwS0eHfPBv3+kziS6hXNjgkVyzCiKC1gaJ2jhWv3MlSFDxJLAMV0lYBu78/sv44ve24e3DqQIRgHFK1vIhiMLruJK10KkMN8X+dOcg7v3dERxOn3gwxERgZihHYvf2fTzQl4ETVV0P/i35aOmQmGZIuCyrgLBIUQjaQkIyT2FhrXXpjs8PQ8l1TdVYc/lKCCmKNgeWGVIA1XEHj23dj7+851n8Y8d2vPJWf6CGBRUIMXqjSuE1ajNL+LcM4IUDGXz1ucN4dOcgZP6o+mJGh5nhRBT27z6M/XsOsxuJMFtsAYBr1zRNe3qVJRTcdSRgoyPlr3PpXFEPdgDyXnzWh7WMUlX0ExF8T6OuqQYXXnkuXnvxLWSGs3BcBUxSDxDM4qBe0deMf33mLfz4+b1YtbgG7zinARcuq8Xy+VWYVx1BIirhKBFEEy3DMxaZnEFfykPP4RT6DLBbK7zem4UjCNX5k0CKsShsA+Ef3d+P3dv3QSkprPbIsvk1AMzvmp4DCJRpYwgzExHxfUe5ZsemXXt2/O7tBu17PNmp36ETeMnV50EqUdJgDDNDKQkv52PX9n04sr8PQhBk3ueYLJFEAIQIQsUZz8DzLYQgRF2JqohCPCoRcWQhnJzJaQynfeQ0o25RHRafuxCJuBOs71F8oImZ4TgK/b1D2LF5F9halo5LWnvHUIUVW9o/MAgO9mFOZ1zKogGIiFs6OuQtjTT4qf/YtcmJxT/se54hOnl7JAi5jIf0cBY1DVWwJ+yRn1GfoLWBchRWX7YCjYvqsO/NQxgeSAMAhBQQYrSiGqsdGCM1hvGIQlU0EKS1jIxvMJzVMMYGUUgGIjEHjQvrsGRlE+oaqmCNDb6fgpgCm68w1J/Cq7/bA7YMEsKQikjSetPm9hsGW1o6ZOcMHklXtmzg4R1NBIC8jPcjEuIj+V2sJ/0NEcEag/4jQ6hrrIYp8TlgwVNDGVozmpY0oGFBLY4dHMCRnj4M9qXg5zSYOW+/AyN+PAFDswBmcN4BJAqWj/F4BFW1cdQ31aCuqRrRRARsGbnc1BJhQTuB8IcH0tixZRe0NpBSwFpLRETE9kcA6PAM7D9Qzt3VebV049e2NvYeOvomQ9aC9aTJVmstYokoLr76vCkP2tS6F0QapQr2XGXTHoYH00gNZJBJ5ZDLeNB+kIgaLWgigpQC0pFwIw4iMRexqigS1VHEqiJwo06Q0DIW1lgAU9+oysxwXIXBYyl0bdkF3w+Ez9YySUVszIDP3rkv3POhozNR/0A56wGIOH+a1dF1tz/5qBOL/Wc/MzSpGZBSIjWYwdED/Vi0rBG+V3wkb2rdG8kmAgQ35qAxUY+mxfXB8i0vQGttkB3MKyMhCCQEpBT5/w+uw/ndSdo3hetPp9+h8PuODOHVrbthtA2EH5TXGeXGpJ9NPfrC3R862tLBM1L/QNkrgoJzbEiY71ij/wsVsexkMIQU2L/rMBoX1ZVVCwAjRGDL0EaP+ZwkQUk1Vk8y8tXEgSkZWX7TiOmYJpgZbkTh0N5jeGNbN8BcEH7QAoQ1mojMd4JfzPycoPKHZ5JJgbY2XveFJ7YoN3aZ9rOWcPJz8MOl29mrFmLlhWcFxSSn2ebOqYCZQYKglET3Gwfx1ms9kEKAxOjTUWCUExXay7yw+Ws3XIG2NkIJHjBV9lPCrkWzABGToHtJOkVtBggjXvt3HUJvT9+MkkNzHeHyFBZ47cW3sKdrP6QUJ25cYQZJh0jQvSDia9FcEtnNxrQiMGNNW6dTM1y9XTjRc62fY1AR5oAZUklceOW5qKqNQ3v6jNEEQf6foVyFof40dm57G0P9aTiuOjEmwbDCiZD1s28OVg1d2NXW4uc9yxnPitk4KZRbOjtFV3urB+BOkg4Vux9HCAHta3T9bjdSg5kzRhMwBzuYpZLYv/swfv/bN4L7G0/4CCISJB0CcGdXe6vX0tkpUALhA7N4yFZ4pt2623/+nIrEr9S5jCGa/Jk4YY2gE3FwwTuWo25+Dfyczn9X9m6XFOHSUznBSmdPVw96D/ZDKQkSNL7wGUZFYlJnU89tvucD7yr1I+Vm7XkBXV2deXGJz7M1TEWqsNAMaE9j++Zd2L/rEJQjIOX4AzYXEcYRHCdYdO3deRC/f/YNHDvUH+QkaMJQNAfBMc1w5WeB0eNYGszqHGrp6JCdra1m3W2Pf9NJ1N3sp/s10eTPAwZG9vVr36BxUR2Wr16MRE0MRgdr9XIvF6eD0cEmZkbvgX7s3XkQQ/3pk876kd9b7cTrlJ/qv3/zPR/4bDh+pezj7I4aM7W0dorDaxDLpeteFlKtNH7OEhWXLQRGUrzKVVi8vAmLljciEnMLsfbwb04Z8nECIoJ0JNhY9B0Zwv5dh9F/dAhExe1iYmYrnYiwRu+JxPsvmt+FTGdHi51J1G88zO4zg/Kd39TeOixgbgLAJITFFByaMEbOhvH26wew7dev461Xe5BNe1COhHJUIebPxx8uVCYU8gMAhBIFZ+7w3mN45fk3sWPLLvQfHYJyZD7LObnlC8dFwHxiU3vrMACUWvjAbGuAPK5NblCb2tfrdbc9+kU3Me+f/Ey/DxT3zMDRCApJLYy2cCIK9U01aFxUh5p5VXAjwWFT1jCstWMGnWZ4xuyYaxHlM4lB/D89mEHvwQEcPdCP9FAGIIJSAvka/mJb8J1YneOlev9+8z03fjkcr+n3eGKcKl1J1yY3yE3t6/W625/4Dyde8xE/1a9JFOcPnHAxIrBlGBOYx2g8gpqGKtQ2VqG6Lo5oPAKpZMGPYMtjNEQxBaihWSFBQQ6AKO+TaKSHshjoHUbf4UEMD6ShfQMhg3zBZEUnx4Ot1U6iTvnpwR9vvvuGP8sL36BMuuzUGUtmQhvoMvws6qZjzwgncpnODRftFI6HUEjWWJh8Xl45ErFEBPHqKOLVMcSroojGXTgRBakkhBST7j4KSBNoGt/TyKY9pIcyGB5IY3ggg2w6F2xfE0GmMDRBUx8Sq1WkSlk/94IXz1zzAj6YRRu4HKo/xKl1nZNJgfZ2e9nnf7TIdWufFdJZob20IaIZlwYXkjzMYzJ6oZCUq+C4Cm4k+Fc5EkIFFT3hKdRhdk/7Bn7Oh5fT8HM+tG+CsjUCSIiCRpjqbB8NZjbKjUtr/D2eN/DuF+796IFwfGY6FifDKV87tbR0yM7OVnPF7T9ZI1XVr4jkQuNnS0KCAgijagy54LSx5TEO3IQ/z1d5FjamipHrlSIWwcxGOlHJbA4aPfzeLXd/uCsclxlffBKccgIAI/GBkARCOgt1LjUjc1AUxhBjMpTnQKlA7SeUNf6I8Muw3p8Ic4IAwKiVwed+tkrE4j+RTmSNzgwV/UTx0xLMvopVO8bPddlM+sObv/HBneX0+MfDKXt8/PHY1L5et7R0yM3f+OBO6P71xs9uUvE6h5n1aRPzLRbMzMxaxesc42c3Qfev3/yND+5saemQsyl8YA5pgBCh7VvT0uHWrmy4XzrRT5lcGtaa0voFpwjMbISQUkbiMH72OwO7j93c1dnqzZbNPx5zjgAAMNr7vfL2Jz9JjnOfECqhcylNgJyTgf/JwMwMGBVJKGt1in3/lufvvv4hAJgNb38izBkTMAbt7RZgaunokM/fff1DnMtcZY2/yYnXKhKSmHlW1eRMwcyahCQnXqus8TdxLnPV83df/1BLR4cEuCSlXdPFnJ9Jo5wiuvKOpz5PRHdKN9ags0PMzHYumwVmNkQkVLSajJc5xsxfev6u6+4FwLPt7E2EOU8AAECSRRgRe+dtT5ztOE4SzH8lnIgwuVQwwwhybpSIMDPDEJGSkQSsn7Mgetj3/fat99ywN4yAooRFHTPBHBiw4jF61qy7/cl1wlF3wNqPSDcmjJeGNcaACPny89m8N2bAghlCSindOIyXsRDix9bXd22++/rNx/d/ruC0IgCAoKags7PwkKR3feHJS1iK/8YWrSoSr2erYbwsmK0GERGzKIvTyMxMZIOdsEJJNwoSCjqX7iOBDjL227/92vXbgHygq6X0ufxS4PQjQB7JJAsACOvj3vMPmxYZoz/MbP+cma9SkYTL1sBqD2x8ZqCwZYcYBCrsVTzZGOTThcRM+d0gwQ8kSYeEckFCQudSHhE9RyT+XUr1k1//47UHxuvjXMRpS4ACkixa1nbS6NDpujs3rpK+ucEyvw9s3ymEWiicCACArQYbDbYGzBZgWMbYA0yCXWAEEASRAAkJkgphZNr6OVirD4LEVkH0C+PIJzZ/qXln+PuWjg7ZuaOF54qdPxlOfwKEYKZr2zbKTW3NZrSqvex/PlXrslgLtpcw8cWwvJoJS8HcQECVUO7451ewhdUeMzAMomPE6IagV4npZZDY5pHd8cJXrhuYrP25jjOHAKORTIpr0Sya0WzHU783fPbxSF+VWyc11bHNLAAcZTDim0koAL4mETtkFPfXD3v9T3zzA7kTm2GxERvFJmy0p3ItPxOcmQQYA6aWlk4R7qOftrDypAKCI1k6O1ssZvDU7rmCPwACjAcOjvdoa6OWrrUTjkHnmh2Mtra8g3D6C7uCCiqooIIKKqigggoqqKCCCiqooIIKKqigggoqqKCCCiqooIIKKqigggoqqKCCCio4c/H/AXLJEtJqp29aAAAAAElFTkSuQmCC" alt="Great Blue"></div><div>
+<p class="eyebrow"><span class="dot"></span> Great Blue &middot; HubSpot Audit &middot; Plan &middot; 2026-12-02</p>
+<h1 class="title">HubSpot Audit <span>Plan</span></h1>
+<p class="lede">Port the Salesforce audit suite to HubSpot. Same reports, same read-only rule, same depth. Where HubSpot has no match, the skill covers the closest HubSpot risk instead.</p>
 </div></header>
-
-<nav class="toc"><div class="wrap toc-inner">
-  <a href="#skills"><span class="num">01</span>Skills</a>
-  <a href="#testing"><span class="num">02</span>Testing</a>
-  <a href="#build"><span class="num">03</span>Build</a>
-  <a href="#decisions"><span class="num">04</span>Decided</a>
-  <span class="spacer"></span>
-  <button id="themeToggle" aria-label="Toggle colour theme">Theme</button>
-</div></nav>
-
-<main class="wrap">
-  <section class="stream" id="skills">
-    <div class="sec-head"><h2 class="sec-title">Skills</h2></div>
-    <p class="sec-sub">Each Salesforce skill and its HubSpot version.</p>
-    
-  <div class="finding">
-    <div class="f-num">01</div>
-    <div>
-      <div class="f-head"><span class="f-title">Workflow catalog</span><span class="pill clean">Direct port</span></div>
-      <p class="f-body">From Flow Catalog. Every HubSpot workflow scored and flagged High / Medium / Low: hardcoded owner IDs, webhooks or custom code with no error path, two workflows writing the same property, entry rules that can never match. Deep dive and AI Context download per active workflow.</p>
-    </div>
-    <div class="f-metric"><b>1:1</b><span>translation</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">02</div>
-    <div>
-      <div class="f-head"><span class="f-title">Property usage</span><span class="pill clean">Direct port</span></div>
-      <p class="f-body">From Field Usage. Fill rate for every property on every object, references from workflows, lists and forms, and the same buckets: safe to delete, unused but referenced, app-owned, calculated.</p>
-    </div>
-    <div class="f-metric"><b>1:1</b><span>translation</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">03</div>
-    <div>
-      <div class="f-head"><span class="f-title">Users and teams</span><span class="pill clean">Direct port</span></div>
-      <p class="f-body">From User Inventory. Seats, super admins, roles, teams, stale users, and records still owned by deactivated users.</p>
-    </div>
-    <div class="f-metric"><b>1:1</b><span>translation</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">04</div>
-    <div>
-      <div class="f-head"><span class="f-title">Data rules and pipelines</span><span class="pill watch">Re-scoped</span></div>
-      <p class="f-body">From Validation Rules. HubSpot has no formula rules, so this covers property rules, required form fields, and a deal and ticket stage matrix in place of the Opportunity stage matrix.</p>
-    </div>
-    <div class="f-metric"><b>Closest</b><span>equivalent</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">05</div>
-    <div>
-      <div class="f-head"><span class="f-title">Notifications</span><span class="pill watch">Re-scoped</span></div>
-      <p class="f-body">From Email Alerts. Workflow notifications and sender addresses that point at deactivated users or empty teams.</p>
-    </div>
-    <div class="f-metric"><b>Closest</b><span>equivalent</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">06</div>
-    <div>
-      <div class="f-head"><span class="f-title">Legacy assets</span><span class="pill watch">Re-scoped</span></div>
-      <p class="f-body">From Workflows and Process Builder. The HubSpot version of the migration list: legacy forms, classic emails, old list types.</p>
-    </div>
-    <div class="f-metric"><b>Closest</b><span>equivalent</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">07</div>
-    <div>
-      <div class="f-head"><span class="f-title">Records and limits</span><span class="pill watch">Re-scoped</span></div>
-      <p class="f-body">From Storage Trend. HubSpot bills on contacts, not storage: record counts by year, marketing contacts against the tier, custom object limits, file size by year.</p>
-    </div>
-    <div class="f-metric"><b>Closest</b><span>equivalent</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">08</div>
-    <div>
-      <div class="f-head"><span class="f-title">Apps and API usage</span><span class="pill risk">Partial gap</span></div>
-      <p class="f-body">From Installed Packages. API usage and private apps come from the API. Installed marketplace apps have no public API, so they come from a browser capture.</p>
-    </div>
-    <div class="f-metric"><b>Browser</b><span>step needed</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">09</div>
-    <div>
-      <div class="f-head"><span class="f-title">Reports and dashboards</span><span class="pill risk">Gap</span></div>
-      <p class="f-body">From Report Hygiene. No public reports API. The list is captured in the browser, then the same stale-report logic runs.</p>
-    </div>
-    <div class="f-metric"><b>Browser</b><span>step needed</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">10</div>
-    <div>
-      <div class="f-head"><span class="f-title">Duplicates</span><span class="pill clean">New</span></div>
-      <p class="f-body">Descoped in Salesforce, cheap in HubSpot: companies by domain, contacts by name and company, deals by name and company.</p>
-    </div>
-    <div class="f-metric"><b>v1</b><span>add</span></div>
-  </div>
-  <div class="finding">
-    <div class="f-num">11</div>
-    <div>
-      <div class="f-head"><span class="f-title">Associations and lifecycle</span><span class="pill clean">New</span></div>
-      <p class="f-body">HubSpot-only checks: contacts with no company, deals with no contact, records stuck or moving backwards in lifecycle stage, unused lists.</p>
-    </div>
-    <div class="f-metric"><b>v1</b><span>add</span></div>
-  </div>
-    <div class="legend">
-      <span class="clean">Direct port or new</span>
-      <span class="watch">Re-scoped to the closest HubSpot risk</span>
-      <span class="risk">No public API, browser step needed</span>
-    </div>
-  </section>
-
-  <section class="stream" id="testing">
-    <div class="sec-head"><h2 class="sec-title">Testing without client portals</h2></div>
-    <p class="sec-sub">A seeded portal with planted issues and a blind answer key.</p>
-    <div class="tbl-scroll"><table><thead><tr><th scope="col">Step</th><th scope="col">What happens</th></tr></thead><tbody><tr data-i="0"><td class="name">Seed</td><td>A free HubSpot developer test account, filled with realistic contacts, companies, deals, workflows and properties by a script.</td></tr><tr data-i="1"><td class="name">Plant</td><td>Issues copied from real findings in our Salesforce runs: hardcoded owner IDs, automation with no error path, a workflow that can never fire, alerts to inactive users, unused fields still in reports, duplicates, stale users.</td></tr><tr data-i="2"><td class="name">Decoys</td><td>Clean look-alikes that must NOT be flagged, to catch false positives.</td></tr><tr data-i="3"><td class="name">Blind key</td><td>The answer key lives in a separate private repo. The skills and the agent running them never see it.</td></tr><tr data-i="4"><td class="name">Score</td><td>Found, missed, false positives per skill. Bar: every High planted issue found, 90% or better overall.</td></tr><tr data-i="5"><td class="name">Second seed</td><td>A second portal seeded by a different person, so the skills are not tuned to one data set.</td></tr></tbody></table></div>
-  </section>
-
-  <section class="stream" id="build">
-    <div class="sec-head"><h2 class="sec-title">What changes, what stays</h2></div>
-    <div class="tbl-scroll"><table><thead><tr><th scope="col">Salesforce today</th><th scope="col">HubSpot</th></tr></thead><tbody><tr data-i="0"><td>sf CLI and org alias</td><td>HubSpot CLI for login, plus a read-only private app token for the REST APIs</td></tr><tr data-i="1"><td>Sandbox check on the org</td><td>Account details check, stop on a live portal without approval</td></tr><tr data-i="2"><td>SOQL, Tooling, Metadata API</td><td>CRM objects, Search, Properties, Pipelines, Workflows, Users, Lists, Files APIs</td></tr><tr data-i="3"><td>Theme, renderers, gates, orchestrator, run index</td><td>Reused as they are</td></tr></tbody></table></div>
-    <div class="sec-head" style="margin-top:2rem"><h2 class="sec-title">Build order</h2></div>
-    <p class="sec-sub">About 27-37 session hours. Not counted: test-portal setup on HubSpot's side and team review of each report.</p>
-    <div class="tbl-scroll"><table><thead><tr><th scope="col">Step</th><th scope="col">Work</th><th scope="col">Session hours</th></tr></thead><tbody><tr data-i="0"><td class="mono">0</td><td>Test portal, read-only token, try every unconfirmed endpoint</td><td class="mono">2-3</td></tr><tr data-i="1"><td class="mono">1</td><td>Shared HubSpot client (auth, rate limits, paging), org check, link patterns</td><td class="mono">3-4</td></tr><tr data-i="2"><td class="mono">2</td><td>Direct ports: workflows, properties, users</td><td class="mono">8-12</td></tr><tr data-i="3"><td class="mono">3</td><td>Re-scoped and new skills</td><td class="mono">8-10</td></tr><tr data-i="4"><td class="mono">4</td><td>Browser-capture skills: reports, installed apps</td><td class="mono">3-4</td></tr><tr data-i="5"><td class="mono">5</td><td>Orchestrator, run index, full blind-test run</td><td class="mono">3-4</td></tr></tbody></table></div>
-  </section>
-
-  <section class="stream" id="decisions">
-    <div class="sec-head"><h2 class="sec-title">Decided</h2></div>
-    <div class="tbl-scroll"><table><thead><tr><th scope="col">Topic</th><th scope="col">Decision</th></tr></thead><tbody><tr data-i="0"><td class="name">Repo</td><td>New Great Blue repo that imports the shared Salesforce report theme.</td></tr><tr data-i="1"><td class="name">Tier</td><td>Pro is the baseline, since most clients are SMB and mid-market. Enterprise-only checks (login history, custom objects, sandboxes) run when present and are marked Limited Data when not. Starter gets a reduced report.</td></tr><tr data-i="2"><td class="name">Ownership</td><td>We own the HubSpot build start to finish. Dan owns the Salesforce suite it is based on.</td></tr><tr data-i="3"><td class="name">Open</td><td>Pass bar for the blind test before a first real client run. Proposed: every High planted issue found, 90% or better overall.</td></tr></tbody></table></div>
-  </section>
-
-  <footer><p class="fmono">Compiled 2026-12-02</p></footer>
+<div class="idx-grid"><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Workflow Catalog</h2><span class="pill clean">Direct port</span></div><p class="idx-stat"><span class="num">1:1</span><span class="cap">From Flow Catalog. Every workflow scored and flagged High / Medium / Low, with a deep dive and AI context per active workflow.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Property Usage</h2><span class="pill clean">Direct port</span></div><p class="idx-stat"><span class="num">1:1</span><span class="cap">From Field Usage. Fill rate per property on every object, references from workflows, lists and forms, safe-to-delete count.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Users and Teams</h2><span class="pill clean">Direct port</span></div><p class="idx-stat"><span class="num">1:1</span><span class="cap">From User Inventory. Seats, super admins, roles, teams, stale users, records owned by deactivated users.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Data Rules and Pipelines</h2><span class="pill watch">Re-scoped</span></div><p class="idx-stat"><span class="num">Closest</span><span class="cap">From Validation Rules. Property rules, required form fields, deal and ticket stage matrix.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Notifications</h2><span class="pill watch">Re-scoped</span></div><p class="idx-stat"><span class="num">Closest</span><span class="cap">From Email Alerts. Workflow notifications and senders pointing at deactivated users or empty teams.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Legacy Assets</h2><span class="pill watch">Re-scoped</span></div><p class="idx-stat"><span class="num">Closest</span><span class="cap">From Workflow Rules and Process Builder. Legacy forms, classic emails and old list types to migrate.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Records and Limits</h2><span class="pill watch">Re-scoped</span></div><p class="idx-stat"><span class="num">Closest</span><span class="cap">From Storage Trend. Records by year, marketing contacts against the tier, object limits, file size.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Apps and API Usage</h2><span class="pill risk">Partial gap</span></div><p class="idx-stat"><span class="num">Browser</span><span class="cap">From Installed Packages. API usage from the API; installed marketplace apps from a browser capture.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Reports and Dashboards</h2><span class="pill risk">Gap</span></div><p class="idx-stat"><span class="num">Browser</span><span class="cap">From Report Hygiene. No public reports API, so the list is captured in the browser, then the same stale logic runs.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Duplicates</h2><span class="pill clean">New</span></div><p class="idx-stat"><span class="num">v1</span><span class="cap">Descoped in Salesforce, cheap in HubSpot. Companies by domain, contacts and deals by name and company.</span></p></article><article class="idx-card"><div class="idx-card-head"><h2 class="idx-card-title">Associations and Lifecycle</h2><span class="pill clean">New</span></div><p class="idx-stat"><span class="num">v1</span><span class="cap">Contacts with no company, deals with no contact, stuck or backwards lifecycle stages, unused lists.</span></p></article></div>
+<section class="idx-panel" style="margin-top:20px"><p class="kicker">Testing without client portals</p><dl><dt>Seed</dt><dd>A free HubSpot developer test account, filled by a script with realistic records, workflows and properties.</dd><dt>Plant</dt><dd>Issues copied from real findings in our Salesforce runs: hardcoded owner IDs, automation with no error path, a workflow that can never fire, alerts to inactive users, unused fields still in reports, duplicates, stale users.</dd><dt>Decoys</dt><dd>Clean look-alikes that must not be flagged, to catch false alarms.</dd><dt>Blind key</dt><dd>The answer key lives in a separate private repo. The skills and the agent running them never see it.</dd><dt>Score</dt><dd>Found, missed and false alarms per skill. Proposed bar: every High planted issue found, 90% or better overall.</dd><dt>Second seed</dt><dd>A second portal seeded differently, so the skills are not tuned to one data set.</dd></dl></section><section class="idx-panel" style="margin-top:20px"><p class="kicker">What changes, what stays</p><dl><dt>Login</dt><dd>HubSpot CLI plus a read-only app token, in place of the sf CLI.</dd><dt>Safety</dt><dd>Portal check before every run; stop on a live portal without approval.</dd><dt>Data</dt><dd>HubSpot CRM, Search, Properties, Pipelines, Workflows, Users, Lists and Files APIs.</dd><dt>Reused</dt><dd>Report theme, renderers, gates, orchestrator and this homepage, as they are.</dd></dl></section><section class="idx-panel" style="margin-top:20px"><p class="kicker">Build order, session hours</p><dl><dt>0 · 2-3</dt><dd>Test portal, read-only token, try every unconfirmed endpoint.</dd><dt>1 · 3-4</dt><dd>Shared HubSpot client (login, rate limits, paging), portal check, link patterns.</dd><dt>2 · 8-12</dt><dd>Direct ports: workflows, properties, users.</dd><dt>3 · 8-10</dt><dd>Re-scoped and new skills.</dd><dt>4 · 3-4</dt><dd>Browser-capture skills: reports, installed apps.</dd><dt>5 · 3-4</dt><dd>Orchestrator, homepage, full blind-test run.</dd></dl></section>
 </main>
-<script>
-  (function(){
-    var btn=document.getElementById('themeToggle'), root=document.documentElement;
-    btn.addEventListener('click', function(){
-      var cur=root.getAttribute('data-theme');
-      if(!cur) cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-      var next=cur==='dark'?'light':'dark';
-      root.setAttribute('data-theme', next);
-      btn.textContent=next==='dark'?'Light':'Dark';
-    });
-  })();
-</script>
-</body>
-</html>
+<aside class="idx-side"><div class="idx-panel"><p class="kicker">Decided</p><dl>
+<dt>Repo</dt><dd>New Great Blue repo, imports the shared theme</dd>
+<dt>Baseline</dt><dd>Pro, for SMB and mid-market. Enterprise-only checks run when present, else Limited Data</dd>
+<dt>Owner</dt><dd>Us, start to finish. Dan owns the Salesforce suite</dd>
+<dt>Open</dt><dd>Blind-test pass bar</dd>
+</dl></div>
+<div class="idx-panel"><p class="kicker">This plan</p><dl>
+<dt>Date</dt><dd>2026-12-02</dd>
+<dt>Skills</dt><dd>11</dd>
+<dt>Effort</dt><dd>27-37 session hours</dd>
+</dl><div class="pill-row"><span class="pill clean">5 port or new</span> <span class="pill watch">4 re-scoped</span> <span class="pill risk">2 browser</span></div></div></aside>
+</div></body></html>
