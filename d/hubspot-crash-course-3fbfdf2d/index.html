@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HubSpot for a Salesforce Admin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128203;</text></svg>">
+<style>
+  :root {
+    --paper:#f6f7f4; --surface:#ffffff; --surface-2:#eef1ec;
+    --ink:#16201d; --ink-soft:#3c4a45; --ink-faint:#6d7b75;
+    --line:#d7ddd4; --line-soft:#e5e9e1;
+    --accent:#0d7a6e; --accent-2:#0a5f56; --accent-wash:#e2efeb;
+    --amber:#a35a12; --amber-wash:#f4e9d9; --rose:#a3323f; --rose-wash:#f3e0e1;
+    --code-bg:#f0f3ee;
+    --shadow:0 1px 2px rgba(22,32,29,.05), 0 8px 28px -18px rgba(22,32,29,.35);
+    --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","SFMono-Regular","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){ :root{
+    --paper:#101614; --surface:#161e1b; --surface-2:#1c2723;
+    --ink:#e7ede9; --ink-soft:#b3c0ba; --ink-faint:#7f8f88;
+    --line:#2a3631; --line-soft:#222d29;
+    --accent:#4fd0be; --accent-2:#6fdccb; --accent-wash:#16302b;
+    --amber:#d89a4e; --amber-wash:#322414; --rose:#e08893; --rose-wash:#331b1e;
+    --code-bg:#131b18;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px -20px rgba(0,0,0,.8);
+  }}
+  :root[data-theme="light"]{
+    --paper:#f6f7f4; --surface:#ffffff; --surface-2:#eef1ec; --ink:#16201d; --ink-soft:#3c4a45;
+    --ink-faint:#6d7b75; --line:#d7ddd4; --line-soft:#e5e9e1; --accent:#0d7a6e; --accent-2:#0a5f56;
+    --accent-wash:#e2efeb; --amber:#a35a12; --amber-wash:#f4e9d9; --rose:#a3323f; --rose-wash:#f3e0e1;
+    --code-bg:#f0f3ee; --shadow:0 1px 2px rgba(22,32,29,.05), 0 8px 28px -18px rgba(22,32,29,.35);
+  }
+  :root[data-theme="dark"]{
+    --paper:#101614; --surface:#161e1b; --surface-2:#1c2723; --ink:#e7ede9; --ink-soft:#b3c0ba;
+    --ink-faint:#7f8f88; --line:#2a3631; --line-soft:#222d29; --accent:#4fd0be; --accent-2:#6fdccb;
+    --accent-wash:#16302b; --amber:#d89a4e; --amber-wash:#322414; --rose:#e08893; --rose-wash:#331b1e;
+    --code-bg:#131b18; --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px -20px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{transition:none !important;} }
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;}
+  .wrap{max-width:960px; margin:0 auto; padding:0 28px;}
+
+  /* masthead */
+  header.mast{border-bottom:1px solid var(--line);
+    background:radial-gradient(120% 140% at 88% -20%, var(--accent-wash) 0%, transparent 55%), var(--surface);}
+  .mast-inner{padding:48px 0 38px;}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent-2); margin:0 0 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--accent);}
+  .eyebrow .spacer{flex:1;}
+  .gb-mark{display:inline-flex; align-items:center; gap:10px; color:var(--ink-faint); font-weight:500;}
+  .gb-mark img{width:40px; height:40px; display:block; padding:6px; background:#ffffff; border-radius:10px;
+    box-shadow:0 1px 2px rgba(0,0,0,.18), 0 8px 20px -12px rgba(0,0,0,.5);}
+  h1.title{font-family:var(--serif); font-weight:600; font-size:clamp(2.1rem,5vw,3.1rem);
+    line-height:1.06; letter-spacing:-.015em; margin:0 0 16px; text-wrap:balance;}
+  h1.title span{color:var(--accent-2);}
+  .mast-mini h1.title{font-size:clamp(1.7rem,4vw,2.4rem); margin-bottom:12px;}
+  .mast-mini .mast-inner{padding:36px 0 32px;}
+  .lede{font-size:1.08rem; color:var(--ink-soft); max-width:62ch; margin:0 0 28px; line-height:1.6;}
+  .mast-mini .lede{margin-bottom:0; margin-top:16px;}
+  .pill-row{display:flex; gap:8px; flex-wrap:wrap;}
+
+  /* slim nav bar (toc pattern) */
+  nav.toc{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .toc-inner{display:flex; gap:4px; flex-wrap:wrap; padding:10px 0; align-items:center;}
+  .toc a{font-size:.82rem; color:var(--ink-soft); text-decoration:none; padding:6px 12px;
+    border-radius:999px; font-weight:500; transition:background .15s,color .15s; white-space:nowrap;}
+  .toc a:hover{background:var(--surface-2); color:var(--ink);}
+  .toc a .num{font-family:var(--mono); font-size:.72rem; color:var(--accent-2); margin-right:6px;}
+  .toc .spacer{flex:1;}
+  #themeToggle{font-family:var(--sans); font-size:.82rem; font-weight:600;
+    background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer;}
+  #themeToggle:hover{color:var(--ink); border-color:var(--accent);}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
+
+  /* sections */
+  section.stream{padding:44px 0 12px; border-bottom:1px solid var(--line-soft);}
+  section.stream:last-of-type{border-bottom:none;}
+  .sec-head{display:flex; align-items:baseline; gap:16px; margin-bottom:8px; flex-wrap:wrap;}
+  h2.sec-title{font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3.2vw,1.9rem);
+    letter-spacing:-.01em; margin:0; line-height:1.1; text-wrap:balance;}
+  .sec-sub{color:var(--ink-faint); font-size:.95rem; margin:6px 0 20px; max-width:66ch;}
+
+  /* status pills (severity vocabulary: clean / watch / risk / limited) */
+  .pill{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px;
+    letter-spacing:.05em; text-transform:uppercase; font-weight:600; padding:4px 10px; border-radius:999px;
+    border:1px solid transparent; white-space:nowrap;}
+  .pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor;}
+  .pill.clean{color:var(--accent-2); background:var(--accent-wash); border-color:color-mix(in srgb, var(--accent) 30%, transparent);}
+  .pill.watch{color:var(--amber); background:var(--amber-wash); border-color:color-mix(in srgb, var(--amber) 30%, transparent);}
+  .pill.risk{color:var(--rose); background:var(--rose-wash); border-color:color-mix(in srgb, var(--rose) 30%, transparent);}
+  .pill.limited{color:var(--ink-faint); background:var(--surface-2); border-color:var(--line);}
+
+  p{margin:0 0 14px;} p,li{color:var(--ink-soft);}
+  strong{color:var(--ink); font-weight:650;}
+  code{font-family:var(--mono); font-size:.84em; background:var(--code-bg); padding:1.5px 6px; border-radius:5px; color:var(--ink); border:1px solid var(--line-soft);}
+
+  /* metric tiles as stat cards (homepage polish pass 2026-09-08): one radius,
+     one gap, one shadow recipe; gradient fill + top hairline highlight. The
+     --card-* tokens default to the theme's own surfaces (dark mode keeps
+     them); a branded light run overrides them via brand_style(). */
+  :root{--card-radius:14px; --card-gap:20px;
+    --card-bg:linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%); --card-line:var(--line);
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.35), 0 12px 28px -18px rgba(0,0,0,.8);
+    --card-num:var(--ink); --card-cap:var(--ink-faint);}
+  @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px -18px rgba(0,0,0,.25);} }
+  :root[data-theme="light"]{
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px -18px rgba(0,0,0,.25);}
+  .metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:var(--card-gap); margin:18px 0;}
+  .metric{background:var(--card-bg); border:1px solid var(--card-line); border-radius:var(--card-radius); box-shadow:var(--card-shadow); padding:20px 18px 18px;}
+  .metric .val{font-family:var(--serif); font-size:2rem; font-weight:600; color:var(--card-num); line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums;}
+  .metric .cap{font-size:.86rem; color:var(--card-cap); margin-top:6px; line-height:1.4;}
+
+  /* finding rows */
+  .finding{display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:20px; align-items:start;
+    padding:22px 0; border-bottom:1px solid var(--line-soft);}
+  .finding:last-of-type{border-bottom:none;}
+  .f-num{font-family:var(--mono); font-size:.88rem; color:var(--accent-2); font-weight:600; padding-top:5px;}
+  .f-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .f-title{font-family:var(--serif); font-weight:600; font-size:1.15rem; color:var(--ink); letter-spacing:-.005em;}
+  .f-body{font-size:.9rem; color:var(--ink-soft); line-height:1.6; max-width:58ch; margin:0;}
+  .f-link{display:inline-block; margin-top:8px; font-family:var(--mono); font-size:.74rem; letter-spacing:.04em;
+    color:var(--accent-2); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--accent) 40%, transparent);}
+  .f-link:hover{border-bottom-color:var(--accent);}
+  .tbl-link{color:inherit; text-decoration:none; border-bottom:1px dotted var(--accent-2);}
+  .tbl-link:hover{color:var(--accent); border-bottom:1px solid var(--accent);}
+  .f-metric{text-align:right; padding-top:2px;}
+  .f-metric b{display:block; font-family:var(--mono); font-size:1.35rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .f-metric span{display:block; font-size:.74rem; color:var(--ink-faint); margin-top:3px; max-width:16ch; margin-left:auto; line-height:1.4;}
+  @media (max-width:640px){
+    .finding{grid-template-columns:30px minmax(0,1fr);}
+    .f-metric{grid-column:1 / -1; text-align:left; padding-top:8px;}
+    .f-metric span{margin-left:0;}
+  }
+
+  /* field-population chart */
+  .pop-row{display:grid; grid-template-columns:170px minmax(0,1fr) 46px 58px; align-items:center; gap:14px; padding:8px 0;}
+  .pop-row .label{font-family:var(--mono); font-size:.74rem; color:var(--ink-soft);}
+  .pop-track{height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--line-soft); overflow:hidden;}
+  .pop-fill{height:100%; border-radius:3px;}
+  .pop-fill.clean{background:var(--accent);}
+  .pop-fill.watch{background:var(--amber);}
+  .pop-fill.risk{background:var(--rose);}
+  .pop-fill.limited{background:var(--ink-faint);}
+  .pop-row .count,.pop-row .pct{font-family:var(--mono); font-size:.74rem; color:var(--ink); text-align:right; font-variant-numeric:tabular-nums;}
+  .pop-row .count{color:var(--ink-faint);}
+  @media (max-width:560px){
+    .pop-row{grid-template-columns:minmax(0,1fr) 46px 58px;}
+    .pop-row .label{grid-column:1 / -1; padding-bottom:2px;}
+  }
+
+  /* legend */
+  .legend{margin-top:26px; display:flex; flex-wrap:wrap; gap:18px;}
+  .legend span{display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:.7rem;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint);}
+  .legend span::before{content:""; width:6px; height:6px; border-radius:50%;}
+  .legend .clean::before{background:var(--accent);}
+  .legend .watch::before{background:var(--amber);}
+  .legend .risk::before{background:var(--rose);}
+  .legend .limited::before{background:var(--ink-faint);}
+
+  /* footnote */
+  .note{margin-top:28px; padding-left:16px; border-left:2px solid var(--line);
+    font-size:.84rem; color:var(--ink-faint); line-height:1.6; max-width:62ch;}
+
+  /* callouts */
+  .callout{border-left:3px solid var(--ink-faint); background:var(--surface-2); padding:14px 18px; border-radius:0 10px 10px 0; margin:18px 0;}
+  .callout .lbl{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; margin-bottom:6px; color:var(--ink);}
+  .callout p{margin:0; font-size:.92rem; color:var(--ink-soft); max-width:70ch;}
+
+  /* kicker labels */
+  .kicker{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); font-weight:600; margin:32px 0 2px;}
+  .kicker-hd{font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3.2vw,1.9rem);
+    letter-spacing:-.01em; color:var(--ink); line-height:1.1; text-wrap:balance; margin:36px 0 8px;}
+
+  /* prose block (drill-down) */
+  .prose{font-size:1rem; color:var(--ink-soft); max-width:68ch; line-height:1.65; margin:18px 0;}
+  /* consecutive prose lines inside a drill body read as a tight list (the
+     email-alert card's Template / Object / Sender lines, owner decision
+     2026-11-17); the kicker above keeps its own 2px bottom margin */
+  .drill-body p.prose{margin:4px 0;}
+
+  /* tables */
+  .tbl-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:var(--card-radius); margin:16px 0; background:var(--surface); box-shadow:var(--shadow);}
+  table{width:100%; border-collapse:collapse; font-size:.88rem; min-width:460px;}
+  thead th{font-family:var(--mono); font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint);
+    text-align:left; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--surface-2); font-weight:600;}
+  tbody td{padding:11px 16px; border-bottom:1px solid var(--line-soft); color:var(--ink-soft); vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  td.mono{font-family:var(--mono); font-size:.8rem; color:var(--ink); font-variant-numeric:tabular-nums;}
+  td.name{color:var(--ink); font-weight:600;}
+  tbody tr:hover td{background:color-mix(in srgb, var(--accent-wash) 40%, transparent);}
+
+  /* click-to-sort headers (table() 'sortable', owner request 2026-09-08):
+     the indicator is a ::after glyph driven by aria-sort, ink tokens only. */
+  thead th.sortable{cursor:pointer; user-select:none; -webkit-user-select:none; white-space:nowrap;}
+  thead th.sortable::after{display:inline-block; margin-left:6px; font-family:var(--sans); letter-spacing:0;}
+  thead th.sortable[aria-sort="none"]::after{content:"↕"; color:var(--ink-faint); opacity:.55;}
+  thead th.sortable[aria-sort="ascending"]::after{content:"▲"; color:var(--ink);}
+  thead th.sortable[aria-sort="descending"]::after{content:"▼"; color:var(--ink);}
+  thead th.sortable:hover, thead th.sortable:focus-visible{color:var(--ink);}
+
+  /* stacked prose sub-row (KICKBACK recurrence, 2026-07-17): table()'s
+     'stack_cols' pulls a long prose/list column (e.g. Permission Sets) OUT of
+     the <td> grid and renders it as full-width wrapped "Label: value" lines
+     under the row instead, so the table never widens past its .tbl-scroll
+     container -- that container-level overflow used to clip the column at
+     the frame's right edge with zero visible scroll affordance on macOS. */
+  tr.tbl-mainstack td{border-bottom:none;}
+  tr.tbl-substack td{padding:0 16px 10px; border-bottom:2px solid var(--line);}
+  tr.tbl-substack:last-child td{border-bottom:none;}
+  tr.tbl-substack:hover td{background:none;}
+  /* each stacked column is its own collapsible section (owner feedback,
+     2026-08-04): closed by default so rows stay scannable, caret affordance,
+     NO surface-2 fill -- that background read as a second header band. */
+  details.tbl-stack-drill+details.tbl-stack-drill{border-top:1px solid var(--line-soft);}
+  details.tbl-stack-drill>summary{cursor:pointer; list-style:none; display:flex; align-items:baseline; gap:8px; padding:7px 0;}
+  details.tbl-stack-drill>summary::-webkit-details-marker{display:none;}
+  details.tbl-stack-drill>summary::before{content:"▸"; font-size:9px; color:var(--ink-faint); line-height:1;}
+  details.tbl-stack-drill[open]>summary::before{content:"▾";}
+  .tbl-stack-lbl{flex:0 0 auto; font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint); white-space:nowrap;}
+  .tbl-stack-val{color:var(--ink-soft); font-size:.86rem; padding:0 0 8px 17px;
+    line-height:1.55; overflow-wrap:anywhere;}
+  /* inside a drill card the .tbl-scroll frame doubled up (border-in-border,
+     20px inset each side): bleed it to the card edges and drop the inner
+     frame so the table uses the full card width (owner feedback, 2026-08-04).
+     details.drill has overflow:hidden, so the card's rounded corners clip
+     the full-bleed table cleanly. */
+  .drill-body .tbl-scroll{border:none; border-radius:0; box-shadow:none; margin:10px -20px 0;}
+  .drill-body .tbl-scroll:last-child{margin-bottom:-16px;}
+  /* collapsible block (details.blk-sub, owner decision 2026-11-17): the flow
+     catalog's .fc-sub expander family (render_flow_catalog.py) ported as a
+     shared block so any page can nest a collapsed section inside a card or
+     drill body: chevron ::before, mono show/hide ::after hint, hover wash */
+  .blk-sub{margin-top:12px;}
+  .blk-sub+.blk-sub{margin-top:8px;}
+  .blk-sub>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; background:var(--surface-2); border:1px solid var(--line-soft);
+    border-radius:8px; padding:8px 12px; font-size:.84rem; font-weight:600; color:var(--ink);}
+  .blk-sub>summary::-webkit-details-marker{display:none;}
+  .blk-sub>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .blk-sub[open]>summary::before{content:"\25be";}
+  .blk-sub>summary::after{content:"show"; margin-left:auto; font-family:var(--mono);
+    font-size:.68rem; font-weight:400; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint);}
+  .blk-sub[open]>summary::after{content:"hide";}
+  .blk-sub-count{font-family:var(--mono); font-size:.72rem; font-weight:400; color:var(--ink-faint); margin-left:8px;}
+  .blk-sub>summary:hover{background:color-mix(in srgb, var(--accent-wash) 60%, var(--surface-2));
+    border-color:color-mix(in srgb, var(--accent) 40%, var(--line-soft));}
+  .blk-sub-body{padding:4px 12px 4px 26px;}
+  /* a table nested in a collapsible inside a drill body keeps normal margins
+     (the .drill-body .tbl-scroll negative margins would bleed it past the
+     collapsible's border) */
+  .drill-body .blk-sub .tbl-scroll{margin:8px 0 0; border:1px solid var(--line); border-radius:var(--card-radius);}
+  .drill-body .blk-sub .tbl-scroll:last-child{margin-bottom:0;}
+
+  /* start-conditions breakdown under the Trigger one-liner (owner request
+     2026-11-10; shared since 2026-11-18 with the workflows page's rules and
+     processes): rendered from a structural `start` object; quiet, .82rem,
+     inline small-caps labels, conditions list bordered --blue, the schedule
+     block --cyan, scheduled paths --indigo (same four-way tokens as .fc-cat) */
+  .fc-start{margin-top:6px; font-size:.82rem; line-height:1.55; color:var(--ink-soft);
+    max-width:90ch;}
+  .fc-start-grp{margin-top:6px;}
+  .fc-start-lbl{font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint);}
+  .fc-start-sched{border-left:3px solid var(--cyan); padding-left:10px;}
+  .fc-start-list{margin:4px 0 0 2px; padding-left:24px; border-left:3px solid var(--blue);}
+  .fc-start-list li{color:var(--ink-soft); margin-bottom:2px;}
+  ol.fc-start-list{list-style:decimal;}
+  ul.fc-start-list{list-style:disc;}
+  ul.fc-paths{border-left-color:var(--indigo);}
+  .fc-start-note{margin-top:4px; font-style:italic;}
+  pre.fc-formula{font-family:var(--mono); font-size:.78rem; line-height:1.5; margin:4px 0 0 2px;
+    padding:8px 10px; white-space:pre-wrap; overflow-wrap:anywhere; max-width:90ch;
+    border-left:3px solid var(--blue); background:var(--surface-2); border-radius:0 6px 6px 0;
+    color:var(--ink-soft);}
+  /* flow-catalog expander family (fc-sub / fc-tier / fc-cat / fc-items / fc-cnt),
+     moved here 2026-11-18 so the installed-packages page can render Flags in
+     the flow catalog's structure. Class names unchanged. */
+  .fc-sub{margin-top:12px;}
+  .fc-sub+.fc-sub{margin-top:8px;}
+  .fc-sub>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; background:var(--surface-2); border:1px solid var(--line-soft);
+    border-radius:8px; padding:8px 12px; font-size:.84rem; font-weight:600; color:var(--ink);}
+  .fc-sub>summary::-webkit-details-marker{display:none;}
+  .fc-sub>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-sub[open]>summary::before{content:"\25be";}
+  .fc-sub>summary::after{content:"show"; margin-left:auto; font-family:var(--mono);
+    font-size:.68rem; font-weight:400; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint);}
+  .fc-sub[open]>summary::after{content:"hide";}
+  .fc-sub>summary:hover{background:color-mix(in srgb, var(--accent-wash) 60%, var(--surface-2));
+    border-color:color-mix(in srgb, var(--accent) 40%, var(--line-soft));}
+  .fc-sub>.fc-val{padding:10px 12px 4px 26px;}
+
+  /* flag tier counts on the second facts row (owner decision 2026-10-29) */
+  .fc-cnt.high{color:var(--rose); font-weight:700;}
+  .fc-cnt.medium{color:var(--amber); font-weight:700;}
+  .fc-cnt.low{color:var(--ink-soft); font-weight:700;}
+
+  /* one collapsible per non-empty tier inside the Flags expander: like
+     .fc-sub but lighter (chevron only, no show/hide hint, 6px radius, nested
+     indent), bullet items inside */
+  .fc-tier{margin:8px 0 0 14px;}
+  .fc-tier>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; border:1px solid var(--line-soft); border-radius:6px; padding:6px 10px;
+    font-size:.82rem; font-weight:600; color:var(--ink);}
+  .fc-tier>summary::-webkit-details-marker{display:none;}
+  .fc-tier>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-tier[open]>summary::before{content:"\25be";}
+  .fc-tier>summary:hover{background:var(--surface-2);}
+  .fc-tier-n{font-family:var(--mono); font-size:.72rem; font-weight:500; color:var(--ink-soft);}
+  .fc-tier-high>summary{border-left:3px solid var(--rose);}
+  .fc-tier-medium>summary{border-left:3px solid var(--amber);}
+  .fc-tier-low>summary{border-left:3px solid var(--ink-faint);}
+
+  /* one collapsible per non-empty Logic category inside the Logic expander
+     (owner decision 2026-11-02): the .fc-tier rules with a cool left-border
+     palette, Updates blue / Creates cyan / Actions indigo / Emails violet */
+  .fc-cat{margin:8px 0 0 14px;}
+  .fc-cat>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; border:1px solid var(--line-soft); border-radius:6px; padding:6px 10px;
+    font-size:.82rem; font-weight:600; color:var(--ink);}
+  .fc-cat>summary::-webkit-details-marker{display:none;}
+  .fc-cat>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-cat[open]>summary::before{content:"\25be";}
+  .fc-cat>summary:hover{background:var(--surface-2);}
+  .fc-cat-n{font-family:var(--mono); font-size:.72rem; font-weight:500; color:var(--ink-soft);}
+  .fc-cat-updates>summary{border-left:3px solid var(--blue);}
+  .fc-cat-creates>summary{border-left:3px solid var(--cyan);}
+  .fc-cat-actions>summary{border-left:3px solid var(--indigo);}
+  .fc-cat-emails>summary{border-left:3px solid var(--violet);}
+  .fc-cat-updates .fc-cat-n{color:var(--blue);}
+  .fc-cat-creates .fc-cat-n{color:var(--cyan);}
+  .fc-cat-actions .fc-cat-n{color:var(--indigo);}
+  .fc-cat-emails .fc-cat-n{color:var(--violet);}
+  ul.fc-items{margin:6px 0 4px; padding-left:34px;}
+  ul.fc-items li{color:var(--ink-soft); font-size:.86rem; line-height:1.6; max-width:88ch;
+    margin-bottom:6px;}
+
+  /* formula block -- verbatim errorConditionFormula in a scrollable code frame.
+     Shares the .tbl-scroll frame; pre.formula keeps whitespace, wraps long lines only via
+     horizontal scroll so the page body never scrolls sideways. */
+  pre.formula{margin:0; padding:14px 18px; font-family:var(--mono); font-size:.82rem; line-height:1.55;
+    color:var(--ink); background:var(--surface); white-space:pre; tab-size:4; min-width:460px; white-space:pre-wrap; overflow-wrap:anywhere;}
+
+  /* drill-down table -- collapsible roll-up with aligned numeric columns (native details/summary, no JS).
+     .drill-head labels the columns even when every group is collapsed. Fixed-width right-aligned
+     .dnums .c/.v keep numbers in one straight column at every depth; left-padding steps (20 -> 34 -> 46)
+     signal hierarchy while right padding stays 20 so the number columns line up across all levels.
+     Inherits every dossier token, so it themes light/dark for free. Ported from the /dossier skill
+     (claude-skills/dossier.md §7/§8), do not restyle without re-checking that source. */
+  .drill-head{display:flex; justify-content:flex-end; gap:22px; padding:2px 20px 8px; color:var(--ink-faint);
+    font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;}
+  .drill-head .lhead{margin-right:auto; text-align:left;}
+  .dnums{font-family:var(--mono); font-variant-numeric:tabular-nums; display:inline-flex; gap:22px;}
+  .dnums .c,.drill-head .c{width:56px; text-align:right;} .dnums .v,.drill-head .v{width:132px; text-align:right;}
+  .dnums .p,.drill-head .p{width:88px; text-align:right;}
+  details.drill{border:1px solid var(--line); border-radius:var(--card-radius); margin:12px 0; background:var(--surface); box-shadow:var(--shadow); overflow:hidden;}
+  details.drill>summary{cursor:pointer; padding:14px 20px; font-family:var(--serif); font-size:1.15rem; font-weight:600;
+    color:var(--ink); list-style:none; display:flex; justify-content:space-between; gap:16px; align-items:baseline; background:var(--surface-2);}
+  details.drill>summary::-webkit-details-marker{display:none;} details.drill>summary .dnums{color:var(--ink-soft);}
+  .drill-sub{font-family:var(--mono); font-size:.72rem; font-weight:400; color:var(--ink-faint); margin-left:10px; letter-spacing:.02em; vertical-align:middle;}
+  details.drill-2>summary{cursor:pointer; padding:10px 20px 10px 34px; font-weight:600; color:var(--ink-soft);
+    list-style:none; display:flex; justify-content:space-between; gap:16px; border-top:1px solid var(--line-soft);}
+  details.drill-2>summary::-webkit-details-marker{display:none;} details.drill-2[open]>summary{color:var(--ink);}
+  .drill-leaf{display:flex; justify-content:space-between; gap:16px; padding:8px 20px 8px 46px;
+    border-top:1px solid var(--line-soft); color:var(--ink-soft); font-size:.9rem;}
+
+  /* KICKBACK I (owner, 2026-07-17 run copy review): a drill group's optional
+     `body` (nested detail blocks shown when the group expands, e.g. a
+     process-automation object's plain-language "what this fires on" prose --
+     the Case card was the reported case) was spliced straight into
+     details.drill with no inset of its own. details.drill only pads its
+     >summary; .prose/.tbl-scroll/.callout each bring their own vertical
+     margin but NONE bring horizontal padding, so bare prose text ran flush
+     against the drill's rounded border. .drill-body wraps every group body
+     (whatever block types it holds) in the same 20px horizontal inset the
+     summary/leaf rows already use, so it reads as part of the card instead
+     of bleeding to its edge. Gated in verify_render_conformance.py
+     (check_drill_body_padding): every group body must be wrapped, and the
+     CSS rule itself must carry non-zero horizontal padding. */
+  .drill-body{padding:4px 20px 16px; border-top:1px solid var(--line-soft);}
+  .drill-body>:first-child{margin-top:14px;}
+  .drill-body>:last-child{margin-bottom:2px;}
+
+  /* single inline count+label badge (e.g. a per-flow "Inefficiencies (N)" line)
+     that is NOT part of an aligned drill-head/leaf column set -- the plain
+     .dnums .c/.v fixed widths (tuned for those aligned columns) leave a dead
+     gap ("7        finding(s)"). Ported here from render_flow_detail.py's
+     local KICKBACK 2 fix (2026-07-17) so every renderer shares one definition
+     instead of drifting copies (KICKBACK E sweep, 2026-07-17). */
+  .dnums-solo{gap:6px;}
+  .dnums-solo .c,.dnums-solo .v{width:auto; text-align:left;}
+
+  /* KICKBACK D/E (owner 2026-07-17): a drill leaf's second value sometimes
+     carries PROSE (a sentence -- "wired into 6 page layouts...") instead of a
+     short number/word. The shared .dnums .c/.v fixed widths (56px/132px,
+     right-aligned) squeezed that prose to ~1 word/line, right-aligned,
+     unreadable. Opt in per drill block with "value_style":"prose" (drill()
+     below); REFS-style short values stay in the tight .c column either way.
+     Label column is FIXED width (not shrink-to-content) so the .c/.v columns
+     land at the same x on every row regardless of label length -- the same
+     alignment requirement drill-head labels must satisfy (KICKBACK E: header
+     labels must sit exactly over their value columns). Left padding matches
+     drill-head/group-summary (20px), trading the leaf's usual extra 26px
+     indent step for that alignment guarantee -- the bordered details.drill
+     box already signals nesting. */
+  /* group/sub-group summary rows (details.drill>summary, details.drill-2>summary)
+     stay display:flex, not the leaf-prose grid -- but a group can ALSO carry a
+     prose second value (e.g. a repeated short status word wrapping ugly at
+     132px, "safe to / delete"). This minimal fallback just frees the width
+     and left-aligns; it does not attempt full cross-row column alignment
+     (group rows are headline text, not a data column a reader scans down). */
+  .dnums .v.prose{width:auto; text-align:left; white-space:normal; font-family:var(--sans);
+    font-variant-numeric:normal; font-weight:400;}
+  .drill-leaf.leaf-prose{display:flex; align-items:baseline; gap:16px; padding:10px 20px;}
+  .drill-leaf.leaf-prose>span:first-child{flex:0 0 190px; max-width:190px; overflow-wrap:anywhere;}
+  .drill-leaf.leaf-prose .dnums{flex:1 1 auto; display:flex; align-items:baseline; gap:16px; min-width:0;}
+  .drill-leaf.leaf-prose .dnums .c{flex:0 0 44px; width:44px; text-align:right;}
+  .drill-leaf.leaf-prose .dnums .v.prose{flex:1 1 auto; min-width:0; width:auto; text-align:left;
+    white-space:normal; font-family:var(--sans); font-variant-numeric:normal; font-weight:400;
+    color:var(--ink-soft); font-size:.92rem;}
+  .drill-head.head-prose{display:flex; align-items:baseline; gap:16px; padding:2px 20px 8px;}
+  .drill-head.head-prose .lhead{flex:0 0 190px; margin-right:0; text-align:left;}
+  .drill-head.head-prose .c{flex:0 0 44px; width:44px; text-align:right;}
+  .drill-head.head-prose .v.prose{flex:1 1 auto; width:auto; text-align:left;}
+
+  /* KICKBACK H (owner 2026-07-17): a narrative that names an exemption or
+     soft-flag field (recognized convention, not a genuine violation) but
+     doesn't ALSO show it as a row reads as a bug when a reader drills in and
+     can't find it. .noncounted marks a leaf that is shown for transparency
+     but does NOT count toward its group's header total -- muted + an
+     explicit "Not counted" tag so the count/row mismatch is self-explanatory
+     rather than silent. */
+  .drill-leaf.noncounted{opacity:.7;}
+  .tag-noncounted{display:inline-block; font-family:var(--mono); font-size:9.5px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--surface-2);
+    border:1px solid var(--line); border-radius:5px; padding:1px 6px; margin-right:8px; white-space:nowrap;}
+
+  /* KICKBACK B/C/F (owner 2026-07-17): the field-level population bar +
+     classification badge, shared by render_field_usage.py's object pages
+     AND this file's field_object_drill() so both render targets carry
+     identical field rows without a parallel template. */
+  .pct-wrap{display:inline-flex; align-items:center; gap:10px;}
+  .pct-bar{width:60px; height:6px; border-radius:3px; background:var(--surface-2);
+    border:1px solid var(--line-soft); overflow:hidden; flex:none;}
+  .pct-fill{display:block; height:100%; border-radius:3px;}
+  .pct-fill.clean{background:var(--accent);}
+  .pct-fill.watch{background:var(--amber);}
+  .pct-fill.risk{background:var(--rose);}
+  .pct-num{font-family:var(--mono); font-size:.8rem; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pct-na,.cell-na{color:var(--ink-faint); font-family:var(--mono); font-size:.8rem;}
+  /* KICKBACK F fix-up: white-space:nowrap on a classification badge ("Referenced,
+     unused", ~136px) beat table.field-tbl's fixed ~90px Classification column,
+     bleeding cell content past the column boundary (38 overflowing cells,
+     measured) even with table-layout:fixed + overflow-wrap:anywhere on the
+     cell -- nowrap always wins over wrapping. Let the badge wrap. */
+  .cls-badge{display:inline-block; font-family:var(--mono); font-size:.66rem; letter-spacing:.03em;
+    text-transform:uppercase; padding:2px 8px; border-radius:20px; white-space:normal;
+    line-height:1.3; font-weight:700;}
+  .cls-badge.safe{background:var(--accent-wash); color:var(--accent-2);}
+  .cls-badge.referenced{background:var(--amber-wash); color:var(--amber);}
+  .cls-badge.managed{background:var(--surface-2); color:var(--ink-faint); font-weight:600;}
+  .cls-badge.inuse{background:var(--surface-2); color:var(--ink-soft);}
+  .cls-badge.tier-unref{background:var(--amber-wash); color:var(--amber);}
+  .cls-badge.tier-ref{background:var(--surface-2); color:var(--ink-soft);}
+  .cls-badge.consistent{background:var(--accent-wash); color:var(--accent-2);}
+  .cls-badge.na{background:transparent; color:var(--ink-faint); font-weight:500; padding-left:0;}
+
+  /* KICKBACK F (owner 2026-07-17): a field table (up to 9 columns) sized
+     itself to content (table-layout:auto, the default) and overflowed its
+     .tbl-scroll container by ~300px at 902px content width -- Populated /
+     Created / Created By / References / Classification needed a silent
+     horizontal scroll with no visible affordance (no scrollbar on macOS
+     until you touch the trackpad), reading as "the table is broken" / field
+     names clipped. table-layout:fixed + a percentage <colgroup> makes the
+     table strictly respect its container width (content width is constant at
+     BOTH 1440x900 and 1920x1080, because .wrap caps by max-width regardless of
+     viewport: 902px here, and 1184px on render_field_usage.py's object pages,
+     which widen .wrap to 1240px in their own EXTRA_CSS as of 2026-07-25);
+     overflow-wrap:anywhere lets any cell wrap
+     (even one unbroken token, e.g. a long API name) instead of forcing the
+     table wider. Field Label / API Name / Type / % Populated / Populated
+     get the first, widest, guaranteed-visible-without-scroll columns;
+     Created / Created By / References / Classification take the remainder.
+     table-layout:fixed also then removes the generic table{min-width:460px}
+     floor for this table -- no min-width mismatch with the fixed columns. */
+  table.field-tbl{table-layout:fixed; min-width:0;}
+  table.field-tbl td,table.field-tbl th{overflow-wrap:anywhere; word-break:break-word;}
+  table.field-tbl td,table.field-tbl th{padding:10px 8px;}
+  /* 9-column shape: object pages (render_field_usage.py) -- Field/API/Type/
+     %Populated/Populated guaranteed visible without scroll; Created/Created
+     By/References/Classification fill the remainder. */
+  table.field-tbl.cols-9 col.col-label{width:19%;} table.field-tbl.cols-9 col.col-api{width:15%;}
+  table.field-tbl.cols-9 col.col-type{width:7%;} table.field-tbl.cols-9 col.col-pct{width:15%;}
+  table.field-tbl.cols-9 col.col-populated{width:9%;} table.field-tbl.cols-9 col.col-created{width:9%;}
+  table.field-tbl.cols-9 col.col-createdby{width:10%;} table.field-tbl.cols-9 col.col-refs{width:6%;}
+  table.field-tbl.cols-9 col.col-class{width:10%;}
+  /* 7-column shape: the field-usage drilldown's field_object_drill (KICKBACK
+     B) -- no Created/Created By, that detail stays on the object page. */
+  table.field-tbl.cols-7 col.col-label{width:24%;} table.field-tbl.cols-7 col.col-api{width:18%;}
+  table.field-tbl.cols-7 col.col-type{width:8%;} table.field-tbl.cols-7 col.col-pct{width:18%;}
+  table.field-tbl.cols-7 col.col-populated{width:12%;} table.field-tbl.cols-7 col.col-refs{width:8%;}
+  table.field-tbl.cols-7 col.col-class{width:12%;}
+
+  /* rule_catalog -- the validation-rule browser. Two category rows
+     (details.drill.vr-cat) -> a rule list, each rule a nested
+     details.drill-2.vr-rule. Owner decision 2026-11-18: the category row and
+     the rule row share one collapsible header idiom (chevron ::before, label
+     left, count badge right) because the old 3-column grid row gave no sign
+     a rule could expand. The rule header is the mono rule name (the Setup
+     link) and the badge; the body opens with the what-it-enforces and
+     error-message lines, then the
+     collapsed "Fields referenced" list and the collapsed "Formula" section
+     (both the shared .blk-sub idiom; the formula block inside is unchanged)
+     ; the rule name in the header is the Setup deep-link. Native details/summary, zero
+     JS, inherits every dossier token so it themes for free. */
+  details.vr-cat>summary{font-family:var(--serif);}
+  .vr-cat>summary .dnums{gap:.45em;}
+  .vr-cat>summary .dnums .c,.vr-cat>summary .dnums .v{width:auto; text-align:left;}
+  .vr-cat>summary .dnums .c{font-weight:700;}
+  details.vr-cat>summary::before,details.drill-2.vr-rule>summary::before{content:"\25b8"; font-size:10px;
+    color:var(--ink-soft); line-height:1; flex:0 0 auto; align-self:center;}
+  details.vr-cat[open]>summary::before,details.drill-2.vr-rule[open]>summary::before{content:"\25be";}
+  details.vr-cat>summary>span:first-of-type{margin-right:auto;}
+  /* (0,2,2) so it keeps beating details.drill-2>summary (0,1,2), the cascade
+     trap the owner caught live on 2026-07-15 */
+  details.drill-2.vr-rule>summary{display:flex; align-items:center; gap:12px; font-weight:400;
+    cursor:pointer; padding:12px 20px 12px 20px; list-style:none; border-top:1px solid var(--line-soft);
+    color:var(--ink-soft); font-size:.9rem;}
+  details.vr-rule>summary::-webkit-details-marker{display:none;}
+  details.vr-rule>summary:hover{background:color-mix(in srgb, var(--accent-wash) 45%, var(--surface));}
+  details.vr-rule[open]>summary{color:var(--ink); background:var(--surface-2);}
+  .vr-rule .vr-name{min-width:0; flex:1 1 auto; overflow-wrap:anywhere; font-family:var(--mono); font-weight:600; color:var(--ink); font-size:.92rem;}
+  .vr-rule>summary .dnums{flex:0 0 auto; gap:.45em; color:var(--ink-soft); align-self:center;}
+  .vr-rule>summary .dnums .c,.vr-rule>summary .dnums .v{width:auto; text-align:left;}
+  .vr-rule-body{padding:12px 20px 16px 20px; border-top:1px solid var(--line-soft); background:var(--surface);}
+  .vr-line{display:flex; gap:14px; align-items:baseline; font-size:.9rem;}
+  .vr-line+.vr-line{margin-top:8px;}
+  .vr-line .vr-k{min-width:11ch;}
+  .vr-line .vr-k{flex:0 0 auto; font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink-faint); padding-top:2px;}
+  .vr-rule .vr-sum,.vr-rule .vr-err{min-width:0; overflow-wrap:anywhere; color:var(--ink-soft); font-size:.88rem; line-height:1.5;}
+  .vr-rule .vr-sum{color:var(--ink); font-weight:500;}
+  .vr-fields.blk-sub{margin-top:12px;}
+  .vr-formula.blk-sub{margin-top:8px;}
+  .vr-formula .blk-sub-body{padding-right:0;}
+  ul.vr-field-list{list-style:none; margin:4px 0 2px; padding:0; display:flex; flex-wrap:wrap; gap:6px 8px;}
+  li.vr-field{display:inline-flex; align-items:baseline; gap:8px; font-size:.8rem; color:var(--ink); background:var(--surface-2);
+    border:1px solid var(--line-soft); border-radius:6px; padding:3px 8px; overflow-wrap:anywhere;}
+  li.vr-field .vr-fl{font-family:var(--sans); font-weight:600; color:var(--ink);}
+  li.vr-field .vr-fa{font-family:var(--mono); color:var(--ink-soft);}
+  a.vr-link{color:inherit; text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--accent) 55%, transparent);
+    text-underline-offset:3px;}
+  a.vr-link:hover{color:var(--accent); text-decoration-color:var(--accent);}
+  @media (max-width:640px){ details.drill-2.vr-rule>summary{flex-wrap:wrap;}
+    .vr-rule>summary .dnums{margin-left:22px;} .vr-line{flex-direction:column; gap:4px;} }
+
+  /* pure-CSS tabs (radio inputs; keyboard: focus a label's radio, arrow keys switch). Structural
+     rules only -- the per-instance ":checked" selectors that light the active label and reveal its
+     panel are emitted next to each tabs block (see tabs() in the template), so any number of tab
+     sets can coexist on one page without pre-registered ids. Ported from render_field_usage.py. */
+  .tabs{margin:14px 0 4px; position:relative;}
+  .tabs>input[type=radio]{position:absolute; opacity:0; pointer-events:none;}
+  .tab-labels{display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:10px;}
+  .tab-labels label{font-family:var(--mono); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase;
+    font-weight:600; color:var(--ink-faint); padding:8px 14px; cursor:pointer; border:1px solid transparent;
+    border-bottom:none; border-radius:10px 10px 0 0; position:relative; top:1px;}
+  .tab-labels label:hover{color:var(--ink);}
+  .tab-labels label .tcount{color:var(--accent-2); margin-left:6px; font-variant-numeric:tabular-nums;}
+  .tab-panel{display:none;}
+  .tabs>input[type=radio]:focus-visible + * {outline:2px solid var(--accent); outline-offset:2px;}
+
+  footer{padding:38px 0 56px; color:var(--ink-faint); font-size:.84rem;}
+  footer .fmono{font-family:var(--mono); font-size:.78rem; margin:0;}
+  hr.soft{border:none; border-top:1px solid var(--line-soft); margin:32px 0;}
+
+  @media print{
+    body{background:#fff;}
+    nav.toc{display:none;}
+    .finding,.tbl-scroll,.metrics{break-inside:avoid; page-break-inside:avoid;}
+  }
+:root,[data-theme]{--serif:var(--sans);} .pill.clean{background:#dcebfb;color:#1d4b93;} .legend .clean::before{background:#1d4b93;}
+.cc-p{margin:.7rem 0;line-height:1.65;max-width:75ch}
+.cc-ul{margin:.6rem 0 .9rem 1.2rem;line-height:1.6;max-width:75ch}.cc-ul li{margin:.3rem 0}
+.cc-h3{font-size:1.05rem;margin:1.6rem 0 .3rem;color:var(--accent)}
+.cc-note{border-left:4px solid var(--accent);background:var(--surface-2);color:var(--ink);padding:.8rem 1rem;border-radius:6px;margin:1rem 0;line-height:1.6;max-width:80ch}
+.cc-code{background:var(--code-bg);padding:.9rem 1rem;border-radius:8px;overflow-x:auto;font-family:var(--mono);font-size:.85rem;line-height:1.5;margin:.8rem 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+.cc-code code{background:none;padding:0}
+.sources{font-size:.85rem;color:var(--ink-soft);margin-top:1.2rem;line-height:1.7}.sources a{color:var(--accent)}
+.quiz{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:1rem 1.2rem;margin:1.6rem 0 1rem;max-width:80ch}
+.quiz-h{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.78rem;color:var(--accent);margin-bottom:.6rem}
+.q{padding:.6rem 0;border-top:1px solid var(--line-soft)}.q:first-of-type{border-top:0}
+.q-t{margin:.2rem 0 .5rem;line-height:1.5}
+.opt{display:block;width:100%;text-align:left;margin:.3rem 0;padding:.55rem .8rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--surface-2);border-color:var(--accent);font-weight:600}
+.opt.wrong{background:var(--rose-wash);border-color:var(--rose)}
+.q-fb{margin:.4rem 0 0;font-size:.9rem;line-height:1.5;min-height:1.2em}
+.q-fb.ok{color:var(--accent)}.q-fb.bad{color:var(--rose)}
+</style>
+<style>/* client brand palette override (audit-run-all styling parameters) */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--accent:#1d4b93;--accent-2:#7cc0ff;--brand-primary:#1d4b93;--brand-secondary:#7cc0ff;}
+@media (prefers-color-scheme: dark){:root{--accent:#1d4b93;--accent-2:#7cc0ff;--brand-primary:#1d4b93;--brand-secondary:#7cc0ff;}}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--accent-wash:#2f6fd6;--paper:#edf3fa;--accent-2:#1d4b93;}:root:not([data-theme="dark"]) header.mast{background:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, #7cc0ff 30%, transparent) 0%, transparent 60%),linear-gradient(135deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-bottom-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 30px -18px color-mix(in srgb, #1d4b93 70%, transparent);}:root:not([data-theme="dark"]) header.mast .eyebrow{color:rgba(255,255,255,.7);}:root:not([data-theme="dark"]) header.mast .eyebrow .dot{background:#7cc0ff;}:root:not([data-theme="dark"]) .metrics .metric{background:linear-gradient(160deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, #1d4b93 65%, transparent);}:root:not([data-theme="dark"]) .metrics .metric .val{color:#7cc0ff;}:root:not([data-theme="dark"]) .metrics .metric .cap{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast h1.title{color:#ffffff;}:root:not([data-theme="dark"]) header.mast h1.title span{color:#7cc0ff;}:root:not([data-theme="dark"]) header.mast .lede{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast .gb-mark{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast .pill{background:#ffffff;}:root:not([data-theme="dark"]) header.mast .pill.clean{color:#1d4b93;border-color:#1d4b93;}:root:not([data-theme="dark"]) .pill.clean{color:#1d4b93;}}
+:root[data-theme="light"]{--accent-wash:#2f6fd6;--paper:#edf3fa;--accent-2:#1d4b93;}
+:root[data-theme="light"] header.mast{background:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, #7cc0ff 30%, transparent) 0%, transparent 60%),linear-gradient(135deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-bottom-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 30px -18px color-mix(in srgb, #1d4b93 70%, transparent);}:root[data-theme="light"] header.mast .eyebrow{color:rgba(255,255,255,.7);}:root[data-theme="light"] header.mast .eyebrow .dot{background:#7cc0ff;}:root[data-theme="light"] .metrics .metric{background:linear-gradient(160deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, #1d4b93 65%, transparent);}:root[data-theme="light"] .metrics .metric .val{color:#7cc0ff;}:root[data-theme="light"] .metrics .metric .cap{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast h1.title{color:#ffffff;}:root[data-theme="light"] header.mast h1.title span{color:#7cc0ff;}:root[data-theme="light"] header.mast .lede{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast .gb-mark{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast .pill{background:#ffffff;}:root[data-theme="light"] header.mast .pill.clean{color:#1d4b93;border-color:#1d4b93;}:root[data-theme="light"] .pill.clean{color:#1d4b93;}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap mast-inner">
+  <p class="eyebrow"><span class="dot"></span> Great Blue &middot; Crash course &middot; 2026-12-02</p>
+  <h1 class="title">HubSpot for a <span>Salesforce Admin</span></h1>
+  <p class="lede">A crash course for an experienced Salesforce consultant who works from Claude Code. Seven sections, each mapped from what you already know, each ending with a short quiz.</p>
+  <div class="metrics" style="margin-bottom:0"><div class="metric"><div class="val">7</div><div class="cap">sections</div></div><div class="metric"><div class="val">21</div><div class="cap">quiz questions</div></div><div class="metric"><div class="val">42</div><div class="cap">official pages</div></div><div class="metric"><div class="val">20-25</div><div class="cap">minutes</div></div></div>
+</div></header>
+
+<nav class="toc"><div class="wrap toc-inner">
+  <a href="#intro"><span class="num">00</span>Start here</a><a href="#s1"><span class="num">01</span>Mental model</a><a href="#s2"><span class="num">02</span>Users</a><a href="#s3"><span class="num">03</span>Properties and data quality</a><a href="#s4"><span class="num">04</span>Automation</a><a href="#s5"><span class="num">05</span>Lists</a><a href="#s6"><span class="num">06</span>Tiers and environments</a><a href="#s7"><span class="num">07</span>Claude Code</a>
+  <span class="spacer"></span>
+  <button id="themeToggle" aria-label="Toggle color theme">Theme</button>
+</div></nav>
+
+<main class="wrap">
+<section class="stream" id="intro">
+<div class="sec-head"><h2 class="sec-title">0. Start here</h2></div>
+<p class="sec-sub">How to use this course and what the Academy offers.</p>
+<p class="cc-p">This course assumes you already think in objects, fields, flows and the <code>sf</code> CLI. It maps each HubSpot idea to the Salesforce idea you know, says plainly where the two differ, and ends with how to run HubSpot from Claude Code. Every fact comes from an official HubSpot page, and each section lists the pages it used. Where the docs were silent, the course says so instead of guessing.</p><div class="cc-note"><b>About the Academy.</b> HubSpot Academy has no dedicated admin certification in its catalog today. The closest official material is the free course <i>Managing your HubSpot Account as an Admin</i> (9 lessons, about 3 hours). Its lessons are configuring your account, users and teams, data protection, dashboards, asset partitioning, integrations, and custom objects with other data tools. Sections 1 to 6 follow that outline where it overlaps with an admin's daily work. Data protection, asset partitioning and integrations are not covered here, so take those lessons from the course itself.</div><p class="sources"><b>Sources</b> <a href="https://academy.hubspot.com/courses/hubspot-admin" target="_blank" rel="noopener">Managing your HubSpot Account as an Admin (Academy)</a> &middot; <a href="https://academy.hubspot.com/courses" target="_blank" rel="noopener">Academy course catalog</a> &middot; <a href="https://academy.hubspot.com/certifications" target="_blank" rel="noopener">Academy certifications list</a></p>
+</section><section class="stream" id="s1">
+<div class="sec-head"><h2 class="sec-title">1. Mental model, mapped from Salesforce</h2></div>
+<p class="sec-sub">Account, objects, records, properties, associations, pipelines, owners.</p>
+<p class="cc-p">A HubSpot <b>account</b> is your org. Inside it you work with <b>objects</b> (types of things your business tracks), <b>records</b> (one of each), and <b>properties</b> (the fields). That part is a direct match.</p><p class="cc-p"><b>Associations</b> are the big shift. In Salesforce you add a lookup field to one object. In HubSpot the link between two records is its own thing. A pair of records can be linked with no label, or with labels that are either HubSpot-defined (such as Primary) or user-defined. A record can have only one primary company. Removing the default unlabeled link removes all other links between that pair, so be careful with API deletes.</p><p class="cc-p"><b>Pipelines</b> belong to objects such as deals and tickets (the API also lists leads, appointments, orders and more). Every deal stage needs a probability. Deal, ticket and custom object pipelines can have up to 100 stages. Other object pipelines allow up to 30. Starter, Professional and Enterprise accounts can add pipelines, and Sales Hub is what enables multiple deal pipelines.</p><p class="cc-p"><b>Owners</b> are simple. Each record has one owner in the default property. To be an owner, a user needs an assigned seat (View-only, Core, Sales or Service) and View permission on that object. Whoever creates a record manually becomes its owner unless they pick someone else.</p><div class="tbl-scroll"><table><thead><tr><th scope="col">Salesforce</th><th scope="col">HubSpot</th><th scope="col">What to know</th></tr></thead><tbody><tr data-i="0"><td class="name">Org</td><td class="name">Account</td><td>Identified by an account ID. The CLI shows it with <code>hs account info</code>.</td></tr><tr data-i="1"><td class="name">sObject</td><td class="name">Object</td><td>Contacts, companies, deals and tickets are standard objects. Custom objects get IDs like <code>2-XXX</code>.</td></tr><tr data-i="2"><td class="name">Record</td><td class="name">Record</td><td>One instance of an object.</td></tr><tr data-i="3"><td class="name">Field</td><td class="name">Property</td><td>A property is shared by every record of its object.</td></tr><tr data-i="4"><td class="name">Lookup relationship</td><td class="name">Association</td><td>Links records of different objects or of the same object. Can carry labels, and a company link can be marked primary.</td></tr><tr data-i="5"><td class="name">Sales process and stages</td><td class="name">Pipeline and stages</td><td>Deals and tickets have pipelines. Deal stages carry a win probability from 0.0 to 1.0.</td></tr><tr data-i="6"><td class="name">Record owner</td><td class="name">Owner property</td><td>One default owner per record. Extra people go in custom HubSpot user properties.</td></tr><tr data-i="7"><td class="name">Role hierarchy and public groups</td><td class="name">Teams</td><td>Teams drive record access by team and reporting. Nested teams need Enterprise.</td></tr><tr data-i="8"><td class="name">Formula field</td><td class="name">Calculation property</td><td>Professional or Enterprise.</td></tr><tr data-i="9"><td class="name">Roll-up summary</td><td class="name">Rollup property</td><td>Aggregates associated records.</td></tr><tr data-i="10"><td class="name">Validation rule</td><td class="name">Property validation rule</td><td>Rules attach to a property. There is no formula-style rule.</td></tr><tr data-i="11"><td class="name">Flow</td><td class="name">Workflow</td><td>Professional or Enterprise.</td></tr><tr data-i="12"><td class="name">List view</td><td class="name">Segment (list)</td><td>Active or static. Available on all plans.</td></tr><tr data-i="13"><td class="name">Sandbox</td><td class="name">Standard sandbox</td><td>Enterprise only.</td></tr></tbody></table></div><p class="cc-p"><b>Operating habit.</b> HubSpot's CRM API uses an <code>objectTypeId</code> such as <code>0-1</code> for contacts, <code>0-2</code> for companies, <code>0-3</code> for deals and <code>0-5</code> for tickets. You will see these constantly from Claude Code.</p><div class="quiz"><div class="quiz-h">Check yourself</div><div class="q" data-ans="1" data-why="Properties store data for an object, and every record of that object has the same properties."><p class="q-t"><b>1.</b> What is the HubSpot equivalent of a Salesforce field?</p><button type="button" class="opt" data-i="0">Association</button><button type="button" class="opt" data-i="1">Property</button><button type="button" class="opt" data-i="2">Pipeline stage</button><button type="button" class="opt" data-i="3">Owner</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="0" data-why="Each record has one owner in the default owner property. Extra people go in custom HubSpot user properties."><p class="q-t"><b>2.</b> How many default owners can a HubSpot record have?</p><button type="button" class="opt" data-i="0">One</button><button type="button" class="opt" data-i="1">Two</button><button type="button" class="opt" data-i="2">As many as the team has</button><button type="button" class="opt" data-i="3">None, owners are only for deals</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="2" data-why="The associations guide says removing the default unlabeled type removes all other associations between the pair."><p class="q-t"><b>3.</b> What happens if you remove the default unlabeled association between two records through the API?</p><button type="button" class="opt" data-i="0">Only the primary label is removed</button><button type="button" class="opt" data-i="1">Nothing, it is a soft delete</button><button type="button" class="opt" data-i="2">All other associations between that pair are removed too</button><button type="button" class="opt" data-i="3">The records are archived</button><p class="q-fb" aria-live="polite"></p></div></div><p class="sources"><b>Sources</b> <a href="https://knowledge.hubspot.com/get-started/hubspot-glossary" target="_blank" rel="noopener">HubSpot glossary</a> &middot; <a href="https://knowledge.hubspot.com/records/how-to-set-a-record-owner" target="_blank" rel="noopener">Set a record owner</a> &middot; <a href="https://developers.hubspot.com/docs/api-reference/crm-associations-v4/guide" target="_blank" rel="noopener">Associations API guide</a> &middot; <a href="https://developers.hubspot.com/docs/api-reference/crm-pipelines-v3/guide" target="_blank" rel="noopener">Pipelines API guide</a> &middot; <a href="https://developers.hubspot.com/docs/api-reference/crm-objects-v3/guide" target="_blank" rel="noopener">CRM objects API guide</a> &middot; <a href="https://developers.hubspot.com/docs/api-reference/crm-properties-v3/guide" target="_blank" rel="noopener">Properties API guide</a> &middot; <a href="https://knowledge.hubspot.com/user-management/create-and-manage-teams" target="_blank" rel="noopener">Create and manage teams</a></p>
+</section><section class="stream" id="s2">
+<div class="sec-head"><h2 class="sec-title">2. Users, seats, permissions, teams</h2></div>
+<p class="sec-sub">Who can do what, and who pays for it.</p>
+<p class="cc-p">Salesforce splits access into license, profile, permission sets and roles. HubSpot splits it into <b>seat</b> (what paid tools you can use), <b>permissions</b> (what you may do), and <b>teams</b> (whose records you can reach).</p><div class="tbl-scroll"><table><thead><tr><th scope="col">Seat</th><th scope="col">What it gives</th><th scope="col">Tiers</th></tr></thead><tbody><tr data-i="0"><td class="name">View-only</td><td>Free and unlimited. View records, dashboards and reports, and log notes.</td><td>All paid tiers</td></tr><tr data-i="1"><td class="name">Core</td><td>Core features of the purchased subscription.</td><td>Starter, Professional, Enterprise</td></tr><tr data-i="2"><td class="name">Sales / Service / Revenue</td><td>Full access to that hub&#x27;s Professional or Enterprise features.</td><td>Professional, Enterprise</td></tr><tr data-i="3"><td class="name">Developer</td><td>Free. Developer platform only. Cannot be combined with another seat or Super Admin.</td><td>Any</td></tr><tr data-i="4"><td class="name">Partner</td><td>Free. For eligible solutions partner employees, with access to all features in a client account.</td><td>Any</td></tr></tbody></table></div><h3 class="cc-h3">Super Admin</h3><p class="cc-p">A Super Admin can reach all account tools and settings, except paid Sales Hub or Service Hub features, which still need a Sales or Service seat. On a paid subscription a Super Admin must hold a Core, Sales or Service seat. Only a Super Admin can make another user a Super Admin, and the Super Admin permission set cannot be edited. A partner admin is similar but cannot add or remove Super Admins or manage billing.</p><h3 class="cc-h3">Permissions that matter</h3><ul class="cc-ul"><li><b>Object access.</b> View, Edit and Delete each take a scope of all records, the user's team, or their own. An Unassigned checkbox adds unowned records. Bulk delete is a separate permission.</li><li><b>Edit property settings.</b> Lets a user create and manage properties and also pipelines and stages.</li><li><b>Import and Export.</b> Export has an approval step, with separate permissions to skip it or to approve others' exports.</li><li><b>Seat changes.</b> Assigning or changing a Core seat needs a Super Admin or a user with Modify billing. Swapping unassigned seats for HubSpot Credits or another seat type is Super Admin only.</li><li><b>Seat is not permission.</b> Changing a user's seat does not change their permissions, so review both.</li></ul><h3 class="cc-h3">Teams</h3><p class="cc-p">Each user has one main team, which controls the custom record views they see. Extra teams add access and reporting, but extra members do not show in team reports or routing rules. Enterprise accounts can nest a team under a parent. A parent sees records owned by its nested teams, but not the other way around. Teams can be imported from CSV on Smart CRM Professional or Enterprise.</p><div class="cc-note"><b>Closest to the Academy lesson</b> <i>Users and Teams for HubSpot Admins</i>. The permissions guide does not state which tier is needed for custom permission sets, so confirm that in a live account before you promise it to a client.</div><div class="quiz"><div class="quiz-h">Check yourself</div><div class="q" data-ans="1" data-why="Only a Super Admin can set another user as a Super Admin."><p class="q-t"><b>1.</b> Which user can make another user a Super Admin?</p><button type="button" class="opt" data-i="0">Any user with Edit property settings</button><button type="button" class="opt" data-i="1">Only a Super Admin</button><button type="button" class="opt" data-i="2">Any user with Modify billing</button><button type="button" class="opt" data-i="3">A user with a Core seat</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="1" data-why="Changing a seat does not automatically change permissions."><p class="q-t"><b>2.</b> A user has a Core seat and you give them a new permission. What happens to their permissions when you later change their seat?</p><button type="button" class="opt" data-i="0">They reset to defaults</button><button type="button" class="opt" data-i="1">They are unchanged automatically, so review both</button><button type="button" class="opt" data-i="2">They double</button><button type="button" class="opt" data-i="3">They are removed</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="2" data-why="Parent and nested teams require an Enterprise subscription."><p class="q-t"><b>3.</b> Which team feature needs Enterprise?</p><button type="button" class="opt" data-i="0">Creating any team</button><button type="button" class="opt" data-i="1">Extra teams</button><button type="button" class="opt" data-i="2">Putting a team under a parent team</button><button type="button" class="opt" data-i="3">Team reports</button><p class="q-fb" aria-live="polite"></p></div></div><p class="sources"><b>Sources</b> <a href="https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide" target="_blank" rel="noopener">User permissions guide</a> &middot; <a href="https://knowledge.hubspot.com/account-management/manage-seats" target="_blank" rel="noopener">Manage seats</a> &middot; <a href="https://knowledge.hubspot.com/user-management/create-and-manage-teams" target="_blank" rel="noopener">Create and manage teams</a> &middot; <a href="https://legal.hubspot.com/hubspot-product-and-services-catalog/technical-limits" target="_blank" rel="noopener">Technical limits (catalog)</a></p>
+</section><section class="stream" id="s3">
+<div class="sec-head"><h2 class="sec-title">3. Properties and data quality</h2></div>
+<p class="sec-sub">Types, calculation and rollup, required fields, validation, duplicates.</p>
+<p class="cc-p"><b>Field types.</b> Single-line and multi-line text, phone number, single and multiple checkboxes, dropdown select, radio select, date and date-time pickers, number, file, HubSpot user, URL, rich text and email are all available. Calculation and property sync need Professional or Enterprise. New custom properties start empty unless you set a default, and defaults exist only for text, number and enumeration fields.</p><h3 class="cc-h3">Calculation and rollup</h3><p class="cc-p">A <b>rollup</b> aggregates a property from associated records. It does min, max, count, sum and average on numbers, and earliest or latest on dates. You can limit it to specific association labels and add up to 50 conditions. A <b>calculation</b> works on the same record. Types are time between two dates, time since or until a date, and custom equations. Output can be number, boolean, string, date, date-time or enumeration.</p><ul class="cc-ul"><li>If a number in a custom equation is empty, the whole result is empty unless you wrap it in <code>if</code> and <code>is_known</code>.</li><li>Emails are not a supported rollup source.</li><li>Time-since and time-until values cannot feed custom report filters, other calculations or rollups, or data sync mappings.</li><li>Via the API a calculation uses fieldType <code>calculation_equation</code>, and one created that way can only be edited through the API.</li></ul><h3 class="cc-h3">Quality controls</h3><div class="tbl-scroll"><table><thead><tr><th scope="col">Control</th><th scope="col">Where</th><th scope="col">Tier and limits</th></tr></thead><tbody><tr data-i="0"><td class="name">Property validation rules</td><td>Property, Rules tab</td><td>Basic rules on all plans. Custom regex needs Professional or Enterprise.</td></tr><tr data-i="1"><td class="name">Unique values</td><td>Property validation</td><td>Up to ten per object. Set only when the property is created.</td></tr><tr data-i="2"><td class="name">Required on create</td><td>Settings, Data Management, Objects, Customize the Create form</td><td>Starter, Professional or Enterprise. Needs Super Admin or Account permissions.</td></tr><tr data-i="3"><td class="name">Conditional logic</td><td>Property settings</td><td>Professional or Enterprise.</td></tr><tr data-i="4"><td class="name">Duplicate management</td><td>Data Quality command center</td><td>Contacts and companies. Individual review needs Professional or Enterprise.</td></tr></tbody></table></div><p class="cc-p">Validation rules cover text, phone, number and date fields. They apply to imports, the CRM and the mobile app, and to forms built in the updated form editor. They are <b>not</b> enforced for workflows, chatflows or meeting scheduling submissions, and not for legacy-editor forms. They do not reformat existing values. The page does not describe API behavior, so test it on a sandbox or test account.</p><p class="cc-p"><b>Required fields</b> work on the manual Create record form. The docs do not say whether they apply to imports, integrations or API creation, so do not assume they do. A few fields are always required, such as ticket name, pipeline and ticket status.</p><p class="cc-p"><b>Duplicates.</b> The default rule compares first name, last name, email, IP country, phone, zip and company name for contacts, and domain, name, country, phone and industry for companies. Results are calculated as records are created, and checked once a day otherwise. Merges cannot be reverted. A rejected pair can be rolled back within 14 days if neither record changed. Custom rules (up to two per object, up to nine properties each) and the audit log need Data Hub Professional or Enterprise. The docs do not describe any automatic merge on email or domain.</p><div class="quiz"><div class="quiz-h">Check yourself</div><div class="q" data-ans="2" data-why="Workflows, chatflows and meeting scheduling submissions are not enforced."><p class="q-t"><b>1.</b> Where are property validation rules NOT enforced?</p><button type="button" class="opt" data-i="0">CRM record edits</button><button type="button" class="opt" data-i="1">Imports</button><button type="button" class="opt" data-i="2">Workflow actions</button><button type="button" class="opt" data-i="3">The mobile app</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="1" data-why="Rollup properties aggregate (sum, min, max, count, average) from associated records."><p class="q-t"><b>2.</b> Which property type can total a number across associated records?</p><button type="button" class="opt" data-i="0">Calculation</button><button type="button" class="opt" data-i="1">Rollup</button><button type="button" class="opt" data-i="2">Property sync</button><button type="button" class="opt" data-i="3">Rich text</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="2" data-why="Merged records cannot be reverted. Only a rejected pair can be rolled back, within 14 days."><p class="q-t"><b>3.</b> A client asks if a merge can be undone. What is the accurate answer?</p><button type="button" class="opt" data-i="0">Yes, for 30 days</button><button type="button" class="opt" data-i="1">Yes, by any Super Admin</button><button type="button" class="opt" data-i="2">No, merged records cannot be reverted</button><button type="button" class="opt" data-i="3">Only on Enterprise</button><p class="q-fb" aria-live="polite"></p></div></div><p class="sources"><b>Sources</b> <a href="https://knowledge.hubspot.com/properties/property-field-types-in-hubspot" target="_blank" rel="noopener">Property field types</a> &middot; <a href="https://knowledge.hubspot.com/properties/create-calculation-properties" target="_blank" rel="noopener">Calculation and rollup properties</a> &middot; <a href="https://knowledge.hubspot.com/properties/create-and-edit-properties" target="_blank" rel="noopener">Create and edit properties</a> &middot; <a href="https://knowledge.hubspot.com/properties/set-validation-rules-for-properties" target="_blank" rel="noopener">Set validation rules</a> &middot; <a href="https://knowledge.hubspot.com/object-settings/set-up-fields-seen-when-manually-creating-records" target="_blank" rel="noopener">Required properties on the create form</a> &middot; <a href="https://knowledge.hubspot.com/records/manage-duplicate-records" target="_blank" rel="noopener">Review and manage duplicate records</a> &middot; <a href="https://knowledge.hubspot.com/data-management/use-data-quality-tools" target="_blank" rel="noopener">Data quality tools</a> &middot; <a href="https://developers.hubspot.com/docs/api-reference/crm-properties-v3/guide" target="_blank" rel="noopener">Properties API guide</a></p>
+</section><section class="stream" id="s4">
+<div class="sec-head"><h2 class="sec-title">4. Automation</h2></div>
+<p class="sec-sub">Workflows, branches, re-enrollment, sequences, and where they are available.</p>
+<p class="cc-p">Workflows are Salesforce Flow's cousin. They are available on Professional or Enterprise of Marketing, Sales, Service, Data, Smart CRM and Revenue Hub. Creating or editing needs Super Admin or Workflows permission, and publishing needs Publish permission. Actions that are locked on your plan show as an upgrade prompt.</p><div class="tbl-scroll"><table><thead><tr><th scope="col">Trigger</th><th scope="col">Use it when</th><th scope="col">Re-enrollment</th></tr></thead><tbody><tr data-i="0"><td class="name">Filter criteria met</td><td>Records match conditions. Supports &#x27;has not&#x27; conditions.</td><td>Use re-enrollment criteria.</td></tr><tr data-i="1"><td class="name">Event occurs</td><td>Something happens, such as a form submission. Includes custom events.</td><td>Enroll once, or each time the event occurs.</td></tr><tr data-i="2"><td class="name">Webhook received</td><td>An outside system calls in. Data Hub Professional or Enterprise.</td><td>Not covered on the page.</td></tr><tr data-i="3"><td class="name">Schedule</td><td>A calendar date or a date property. Needs extra filter criteria for automatic enrollment.</td><td>Not covered on the page.</td></tr><tr data-i="4"><td class="name">Manual</td><td>You or another workflow enroll records.</td><td>Not applicable.</td></tr></tbody></table></div><ul class="cc-ul"><li>A workflow's triggers can include up to 250 filters.</li><li><b>Re-enrollment is off by default.</b> A record must finish the workflow first, then meet re-enrollment triggers or be enrolled manually. Turning it on does not enroll anything by itself.</li><li>You cannot trigger directly on an event that did not happen. Use an if/then branch to check for it.</li><li>At publish time you choose whether existing matching records enroll, or only records that match after the workflow turns on.</li></ul><h3 class="cc-h3">Branches</h3><p class="cc-p">Value-equals branches build themselves from one property or action output, up to 250 per property. If/then branches use AND/OR logic, up to 20 per action, and the first match wins with a 'None met' path for the rest. Random split by percentage needs Marketing Hub Professional or Enterprise. Branches are available on Professional or Enterprise in Marketing, Sales, Service, Data and Smart CRM.</p><h3 class="cc-h3">Code in workflows</h3><p class="cc-p">The custom code action needs Data Hub Professional or Enterprise. It supports JavaScript on Node.js and Python (beta), must finish within 20 seconds, and gets up to 128 MB. It is the nearest thing to an Apex hook inside automation.</p><h3 class="cc-h3">Sequences</h3><p class="cc-p">Sequences are timed one-to-one sales emails and task reminders. They need Sales Hub or Service Hub Professional or Enterprise, and the user needs an assigned Sales or Service seat. A sequence holds up to 10 email templates, and an automated email can wait up to 90 business days. By default a contact is unenrolled when they reply or book a meeting from a sequence step. Emails go from the user's own connected work address, not HubSpot's marketing servers.</p><div class="cc-note"><b>For Claude Code.</b> The Workflows API v4 is in beta. A PUT replaces the whole workflow, so any action you leave out is deleted. Deleted workflows cannot be restored through the API. Read the full flow with GET, edit it, and send everything back.</div><div class="quiz"><div class="quiz-h">Check yourself</div><div class="q" data-ans="1" data-why="By default records enroll only the first time they meet the triggers or are enrolled manually."><p class="q-t"><b>1.</b> Re-enrollment in a workflow is...</p><button type="button" class="opt" data-i="0">On by default</button><button type="button" class="opt" data-i="1">Off by default</button><button type="button" class="opt" data-i="2">Only for Enterprise</button><button type="button" class="opt" data-i="3">Only for sequences</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="1" data-why="Updates replace the workflow&#x27;s contents, so omitted existing data is removed."><p class="q-t"><b>2.</b> You send an update to the Workflows API v4 with one action left out of the body. What happens?</p><button type="button" class="opt" data-i="0">The action is kept</button><button type="button" class="opt" data-i="1">The action is deleted</button><button type="button" class="opt" data-i="2">The request is rejected</button><button type="button" class="opt" data-i="3">The action is disabled</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="2" data-why="Sequences need Sales Hub or Service Hub Professional or Enterprise, plus an assigned Sales or Service seat."><p class="q-t"><b>3.</b> Which tier combination is needed to use sequences?</p><button type="button" class="opt" data-i="0">Any Free account</button><button type="button" class="opt" data-i="1">Marketing Hub Starter</button><button type="button" class="opt" data-i="2">Sales or Service Hub Professional or Enterprise with a Sales or Service seat</button><button type="button" class="opt" data-i="3">Data Hub Starter</button><p class="q-fb" aria-live="polite"></p></div></div><p class="sources"><b>Sources</b> <a href="https://knowledge.hubspot.com/workflows/create-workflows" target="_blank" rel="noopener">Create workflows</a> &middot; <a href="https://knowledge.hubspot.com/workflows/set-your-workflow-enrollment-triggers" target="_blank" rel="noopener">Enrollment triggers</a> &middot; <a href="https://knowledge.hubspot.com/workflows/use-if-then-branches-in-workflows" target="_blank" rel="noopener">If/then branches</a> &middot; <a href="https://knowledge.hubspot.com/sequences/create-and-edit-sequences" target="_blank" rel="noopener">Sequences</a> &middot; <a href="https://developers.hubspot.com/docs/api/workflows/custom-code-actions" target="_blank" rel="noopener">Custom code actions</a> &middot; <a href="https://developers.hubspot.com/docs/api-reference/automation-automation-v4-v4/guide" target="_blank" rel="noopener">Workflows API v4</a></p>
+</section><section class="stream" id="s5">
+<div class="sec-head"><h2 class="sec-title">5. Lists, reports and dashboards</h2></div>
+<p class="sec-sub">Segments, the report builder, dashboards.</p>
+<h3 class="cc-h3">Segments (lists)</h3><p class="cc-p">Segments are available on every plan. An <b>active</b> segment updates its members as records match or stop matching. A <b>static</b> segment is fixed when it is processed. Each segment allows up to 250 filters, with up to 60 associated-object filters, and the docs state no cap on how many segments you can create. Creating one needs Edit Segment permission. Marketing emails go only to contact segments, and satisfaction surveys only to contact static segments.</p><p class="cc-p">If you used list views and campaign member queries in Salesforce, this is where you will rebuild them.</p><h3 class="cc-h3">Reports</h3><p class="cc-p">The custom report builder needs Professional or Enterprise in Marketing, Sales, Service, Data, Content or Revenue Hub. Dataset sources and formula fields need Data Hub Enterprise. A report can mix several data sources, with a primary and secondary ones. Existing reports cannot be merged, so you rebuild.</p><ul class="cc-ul"><li>Reports refresh every two hours. You can refresh by hand once every 15 minutes. New data can take 10 to 15 minutes to appear.</li><li>Non-table reports are limited to 1,000 unique rows.</li><li>A report with more than 99 values in its break-down property cannot display on a dashboard.</li><li>Event data is capped, at 10 million events on Professional and 100 million on Enterprise, and you can pick only one event field per report.</li></ul><h3 class="cc-h3">Dashboards</h3><p class="cc-p">The dashboard cap follows the highest subscription tier on the account, and HubSpot says the exact limits live in its Product and Services Catalog. This course does not quote numbers because the catalog pages fetched did not list them. Super Admins and users with Reports and dashboards permission can see and change every dashboard. Giving specific teams or users view or edit access is Enterprise only. A dashboard never overrides report-level permissions, so a user can open a dashboard and still be blocked from some reports.</p><div class="quiz"><div class="quiz-h">Check yourself</div><div class="q" data-ans="1" data-why="Active segments add and remove members as criteria change. Static membership is set at processing."><p class="q-t"><b>1.</b> What is the difference between active and static segments?</p><button type="button" class="opt" data-i="0">Active segments can only hold companies</button><button type="button" class="opt" data-i="1">Active segments update membership automatically, static ones are fixed when processed</button><button type="button" class="opt" data-i="2">Static segments need Enterprise</button><button type="button" class="opt" data-i="3">There is no difference</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="1" data-why="Reports refresh automatically every two hours, with a manual refresh allowed every 15 minutes."><p class="q-t"><b>2.</b> How often do custom report builder reports refresh automatically?</p><button type="button" class="opt" data-i="0">Every 15 minutes</button><button type="button" class="opt" data-i="1">Every two hours</button><button type="button" class="opt" data-i="2">Once a day</button><button type="button" class="opt" data-i="3">Only when opened</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="0" data-why="Reports with more than 99 break-down values cannot display on dashboards."><p class="q-t"><b>3.</b> A report has a break-down property with 120 values. What is the problem?</p><button type="button" class="opt" data-i="0">It cannot display on a dashboard</button><button type="button" class="opt" data-i="1">It is deleted</button><button type="button" class="opt" data-i="2">It needs Starter</button><button type="button" class="opt" data-i="3">Nothing, 120 is fine</button><p class="q-fb" aria-live="polite"></p></div></div><p class="sources"><b>Sources</b> <a href="https://knowledge.hubspot.com/segments/create-active-or-static-lists" target="_blank" rel="noopener">Create segments</a> &middot; <a href="https://knowledge.hubspot.com/reports/create-reports-with-the-custom-report-builder" target="_blank" rel="noopener">Custom report builder</a> &middot; <a href="https://knowledge.hubspot.com/dashboards/manage-your-dashboards" target="_blank" rel="noopener">Manage your dashboards</a> &middot; <a href="https://legal.hubspot.com/hubspot-product-and-services-catalog" target="_blank" rel="noopener">Product and services catalog</a></p>
+</section><section class="stream" id="s6">
+<div class="sec-head"><h2 class="sec-title">6. Tiers and environments</h2></div>
+<p class="sec-sub">What each tier unlocks, and where to test.</p>
+<p class="cc-p">HubSpot tiers are per hub, and the account's feature set is the sum of what you bought. In Salesforce terms, think of editions plus add-on licenses. Limits that follow the highest tier, such as dashboard caps, say so in the docs. Many exact caps (properties per object, workflows, segments, sandboxes) are in HubSpot's catalog and were not on the pages fetched, so look them up per client rather than from memory.</p><h3 class="cc-h3">What matters to an admin, by tier</h3><div class="tbl-scroll"><table><thead><tr><th scope="col">Capability</th><th scope="col">Lowest tier the docs give</th></tr></thead><tbody><tr data-i="0"><td class="name">Segments, basic validation rules, creating properties</td><td>All plans</td></tr><tr data-i="1"><td class="name">Required properties on the create form</td><td>Starter</td></tr><tr data-i="2"><td class="name">Pipelines (add)</td><td>Starter. Multiple deal pipelines need Sales Hub.</td></tr><tr data-i="3"><td class="name">Workflows and branches</td><td>Professional</td></tr><tr data-i="4"><td class="name">Calculation properties, property sync, conditional property logic</td><td>Professional</td></tr><tr data-i="5"><td class="name">Custom regex validation rules</td><td>Professional</td></tr><tr data-i="6"><td class="name">Custom report builder</td><td>Professional</td></tr><tr data-i="7"><td class="name">Duplicate review (individual)</td><td>Professional</td></tr><tr data-i="8"><td class="name">Sequences</td><td>Sales or Service Hub Professional, with a Sales or Service seat</td></tr><tr data-i="9"><td class="name">Webhook enrollment and custom code actions</td><td>Data Hub Professional</td></tr><tr data-i="10"><td class="name">Dataset sources and formula fields in reports</td><td>Data Hub Enterprise</td></tr><tr data-i="11"><td class="name">Nested teams, team and user dashboard access</td><td>Enterprise</td></tr><tr data-i="12"><td class="name">Sensitive data settings and the property audit log</td><td>Enterprise</td></tr><tr data-i="13"><td class="name">Standard sandbox</td><td>Enterprise</td></tr></tbody></table></div><h3 class="cc-h3">Environments</h3><div class="tbl-scroll"><table><thead><tr><th scope="col">Environment</th><th scope="col">Facts from the docs</th></tr></thead><tbody><tr data-i="0"><td class="name">Standard account</td><td>Your production account.</td></tr><tr data-i="1"><td class="name">Standard sandbox</td><td>Enterprise only. Copies your account structure. Supported assets can be deployed to production natively, with conflict warnings and logs. Resync is gone, so recreate the sandbox for a fresh copy. Legacy sandboxes ended April 30, 2026.</td></tr><tr data-i="2"><td class="name">Development sandbox</td><td>Enterprise only. Created and managed only through the CLI.</td></tr><tr data-i="3"><td class="name">CMS sandbox</td><td>Free and not connected to your standard account.</td></tr><tr data-i="4"><td class="name">Developer test account</td><td>Free, with a 90-day trial of many Enterprise features. Up to 10 per standard account. Expires after 90 days without API calls. Cannot sync data with other accounts. Workflows can enroll up to 100,000 records a day.</td></tr><tr data-i="5"><td class="name">Configurable test account</td><td>Pick a tier per hub, for example Starter or Enterprise, from a JSON config. Needs CLI 8.3.0 or later and project platform version 2025.2 or later.</td></tr></tbody></table></div><div class="cc-note"><b>Pick the right test bed.</b> A client without Enterprise has no sandbox. Use a configurable test account at the client's tier to rehearse changes, then rebuild by hand or by API. Test accounts do not hold your real data, but <code>hs test-account import-data</code> loads CSV records into one.</div><div class="quiz"><div class="quiz-h">Check yourself</div><div class="q" data-ans="2" data-why="Standard and development sandboxes require Enterprise. Test accounts are free."><p class="q-t"><b>1.</b> Which environment needs Enterprise?</p><button type="button" class="opt" data-i="0">Developer test account</button><button type="button" class="opt" data-i="1">CMS sandbox</button><button type="button" class="opt" data-i="2">Standard sandbox</button><button type="button" class="opt" data-i="3">Configurable test account</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="2" data-why="It expires after 90 days without API calls and can be renewed."><p class="q-t"><b>2.</b> A developer test account sits unused with no API calls. When does it expire?</p><button type="button" class="opt" data-i="0">After 7 days</button><button type="button" class="opt" data-i="1">After 30 days</button><button type="button" class="opt" data-i="2">After 90 days</button><button type="button" class="opt" data-i="3">Never</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="1" data-why="Configurable test accounts let you choose a tier per hub from a config file."><p class="q-t"><b>3.</b> You want to rehearse a change at Starter level for a client. What fits best?</p><button type="button" class="opt" data-i="0">A standard sandbox</button><button type="button" class="opt" data-i="1">A configurable test account set to Starter</button><button type="button" class="opt" data-i="2">Production</button><button type="button" class="opt" data-i="3">A CMS sandbox</button><p class="q-fb" aria-live="polite"></p></div></div><p class="sources"><b>Sources</b> <a href="https://developers.hubspot.com/docs/getting-started/account-types" target="_blank" rel="noopener">HubSpot account types</a> &middot; <a href="https://developers.hubspot.com/docs/developer-tooling/local-development/configurable-test-accounts" target="_blank" rel="noopener">Configurable test accounts</a> &middot; <a href="https://developers.hubspot.com/changelog/legacy-standard-sandboxes-sunset-whats-changing-how-to-prepare-faq" target="_blank" rel="noopener">Legacy standard sandbox sunset FAQ</a> &middot; <a href="https://legal.hubspot.com/hubspot-product-and-services-catalog" target="_blank" rel="noopener">Product and services catalog</a> &middot; <a href="https://knowledge.hubspot.com/account-management/manage-seats" target="_blank" rel="noopener">Manage seats</a> &middot; <a href="https://knowledge.hubspot.com/workflows/create-workflows" target="_blank" rel="noopener">Workflows</a> &middot; <a href="https://knowledge.hubspot.com/object-settings/set-up-fields-seen-when-manually-creating-records" target="_blank" rel="noopener">Required properties</a> &middot; <a href="https://knowledge.hubspot.com/reports/create-reports-with-the-custom-report-builder" target="_blank" rel="noopener">Custom report builder</a></p>
+</section><section class="stream" id="s7">
+<div class="sec-head"><h2 class="sec-title">7. Operating HubSpot from Claude Code</h2></div>
+<p class="sec-sub">CLI, auth, search, rate limits, MCP, and the gaps.</p>
+<p class="cc-p">On this Mac the plain <code>hs</code> command belongs to Hammerspoon, so call the HubSpot CLI by full path, <code>~/.hubspot-cli/bin/hs</code> (version 8.19.0). The commands below were confirmed with that binary's own help output.</p><ul class="cc-ul"><li><code>hs account auth | list | use | info | link</code> manage logins. Config lives in <code>~/.hscli/config.yml</code>, or use <code>--use-env</code> to read <code>HUBSPOT_ACCOUNT_ID</code> and <code>HUBSPOT_PERSONAL_ACCESS_KEY</code>.</li><li><code>hs api &lt;endpoint&gt;</code> sends an authenticated request to any API that supports personal access keys. Options include <code>-X</code> for the method, <code>--data</code> for a JSON body, <code>--json</code> for JSON output and <code>-a</code> for the account.</li><li><code>hs test-account create | create-config | delete | import-data</code>, and <code>hs sandbox create | delete</code> (beta).</li><li><code>hs custom-object create-schema | fetch-schema | fetch-all-schemas | list-schemas | update-schema | delete-schema</code> (beta).</li><li><code>hs project create | upload | deploy | list-builds | download | validate | logs</code>, and <code>hs mcp setup</code> for the Dev MCP.</li><li>Every command takes <code>--agent-help</code> for agent-oriented workflows, and <code>--json-schema</code> where JSON output is supported.</li></ul><h3 class="cc-h3">Authenticating from Claude Code</h3><div class="tbl-scroll"><table><thead><tr><th scope="col">Method</th><th scope="col">What it is</th><th scope="col">Notes</th></tr></thead><tbody><tr data-i="0"><td class="name">Personal access key</td><td>What <code>hs account auth</code> stores. Created in HubSpot by any user.</td><td>Scopes are chosen at creation and limited to that user&#x27;s permissions. One key per user per account. The CLI keeps it in <code>~/.hscli/config.yml</code>.</td></tr><tr data-i="1"><td class="name">Legacy private app token</td><td>Per-app token with the scopes you set. Super Admin only.</td><td>Sent as a Bearer token. Up to 20 per account. Docs say legacy private apps cannot be created as of October 26, 2026. Existing ones keep working.</td></tr><tr data-i="2"><td class="name">Static auth app</td><td>A project app with <code>auth.type: static</code>, installed in a single account.</td><td>The token is in the app settings. This is the docs&#x27; option for installing in a single account.</td></tr><tr data-i="3"><td class="name">Service key</td><td>Scoped key for calling REST APIs directly without the CLI.</td><td>Sent in the Bearer header.</td></tr><tr data-i="4"><td class="name">OAuth</td><td>For apps installed in many accounts.</td><td>Needs a backend you host.</td></tr></tbody></table></div><p class="cc-p">The CLI's own agent help says to ask the user to run <code>hs account auth</code> themselves and never to paste the key into the chat. After that, every <code>hs api</code> call uses the stored key and its scopes. A 403 usually means the key lacks a scope or the user lacks a permission.</p><h3 class="cc-h3">A query, the SOQL stand-in</h3><p class="cc-p">The CRM Search API is POST only. Filters in one group are ANDed, groups are ORed. The docs allow up to 5 groups, 6 filters per group and 18 filters in all. One sort rule, up to 3,000 characters of free-text query, and 200 results per page. Page with the <code>after</code> value. Results stop at 10,000 per query and paging past that returns a 400. The limit is 5 requests per second per account. New or updated records can take a moment to appear in results.</p><pre class="cc-code"><code>~/.hubspot-cli/bin/hs api /crm/objects/2026-09/contacts/search \
+  -X POST --json --data &#x27;{&quot;filterGroups&quot;:[{&quot;filters&quot;:[{&quot;propertyName&quot;:&quot;firstname&quot;,&quot;operator&quot;:&quot;EQ&quot;,&quot;value&quot;:&quot;Alice&quot;}]}],&quot;limit&quot;:200}&#x27;</code></pre><p class="cc-p">Operators are LT, LTE, GT, GTE, EQ, NEQ, BETWEEN, IN, NOT_IN, HAS_PROPERTY, NOT_HAS_PROPERTY, CONTAINS_TOKEN and NOT_CONTAINS_TOKEN. Values are case-insensitive except enumerations. The current docs show date-versioned paths such as <code>2026-09</code>. Other guides still show <code>/crm/v3/...</code>, so check the page for the endpoint you use.</p><p class="cc-p">Past 10,000 rows, split the query yourself, for example by created-date windows, since the documented search has no cursor beyond the cap.</p><h3 class="cc-h3">Rate limits</h3><div class="tbl-scroll"><table><thead><tr><th scope="col">Tier</th><th scope="col">Per 10 seconds (per app)</th><th scope="col">Per day (per account)</th></tr></thead><tbody><tr data-i="0"><td class="name">Free and Starter</td><td class="mono">100</td><td class="mono">250,000</td></tr><tr data-i="1"><td class="name">Professional</td><td class="mono">190</td><td class="mono">625,000</td></tr><tr data-i="2"><td class="name">Enterprise</td><td class="mono">190</td><td class="mono">1,000,000</td></tr><tr data-i="3"><td class="name">With API Limit Increase</td><td class="mono">250</td><td class="mono">plus 1,000,000 per increase, max two</td></tr></tbody></table></div><p class="cc-p">The daily limit is shared by all apps in an account and resets at midnight in the account's time zone. Past a limit, every call returns 429 with <code>errorType: RATE_LIMIT</code> and a <code>policyName</code> that names the daily or 10-second limit. Rate headers such as <code>X-HubSpot-RateLimit-Remaining</code> exist, but Search API responses do not include them, so count your own requests there. Prefer batch endpoints, which take 100 inputs on the object APIs. Deleted records go to a recycling bin and can be restored for up to 90 days.</p><h3 class="cc-h3">HubSpot's two MCP servers</h3><ul class="cc-ul"><li><b>Remote server</b> at <code>https://mcp.hubspot.com</code> gives AI tools read and write access to CRM data over OAuth with PKCE. You create an MCP connector in Development, MCP Connectors. It respects each user's HubSpot permissions, writes wait for approval, and Sensitive Data properties are never exposed. It can also read users and teams.</li><li><b>Dev MCP</b> is set up with <code>hs mcp setup</code>. It connects a coding agent to HubSpot's developer platform and docs for building apps and CMS assets. It is not for CRM data.</li></ul><p class="cc-p">This course does not give a <code>claude mcp add</code> command for the remote server, because the official page fetched did not show one. Follow the connector steps on HubSpot's MCP page.</p><h3 class="cc-h3">Salesforce CLI to HubSpot CLI</h3><div class="tbl-scroll"><table><thead><tr><th scope="col">Salesforce CLI</th><th scope="col">HubSpot CLI</th><th scope="col">Honest notes</th></tr></thead><tbody><tr data-i="0"><td class="name"><code>sf org login web</code></td><td><code>hs account auth</code></td><td>Needs a personal access key from HubSpot. The CLI help tells agents to ask the user to run it in their own terminal.</td></tr><tr data-i="1"><td class="name"><code>sf org list</code> / <code>sf org display</code></td><td><code>hs account list</code> / <code>hs account info</code></td><td>Switch default with <code>hs account use</code> or pass <code>--account</code>.</td></tr><tr data-i="2"><td class="name"><code>sf data query</code> (SOQL)</td><td><code>hs api</code> with a search POST</td><td>Filters, one sort, 200 per page, 10,000 result cap. No joins or aggregates in the documented search.</td></tr><tr data-i="3"><td class="name"><code>sf data create/update</code></td><td><code>hs api -X POST/PATCH</code></td><td>Object batch endpoints take 100 inputs per request.</td></tr><tr data-i="4"><td class="name"><code>sf data import</code></td><td>CRM Imports API, <code>hs test-account import-data</code></td><td>Import files max 1,048,576 rows or 512 MB.</td></tr><tr data-i="5"><td class="name"><code>sf project retrieve start</code></td><td>GETs on properties, pipelines, workflows. <code>hs custom-object fetch-all-schemas</code>. <code>hs project download</code>.</td><td>There is no single retrieve. You assemble the config piece by piece.</td></tr><tr data-i="6"><td class="name"><code>sf project deploy start</code></td><td><code>hs project upload</code> and <code>deploy</code> for apps. API writes for properties, pipelines, workflows. Sandbox Deploy to Production (UI).</td><td>Three different mechanisms, none covering everything.</td></tr><tr data-i="7"><td class="name"><code>sf apex run</code></td><td>No equivalent. Closest are one-off <code>hs api</code> calls or a workflow custom code action.</td><td>Custom code actions run inside a workflow, limited to 20 seconds and 128 MB.</td></tr><tr data-i="8"><td class="name"><code>sf org create scratch</code> / <code>sandbox</code></td><td><code>hs test-account create</code>, <code>hs sandbox create</code> (beta)</td><td>Test accounts are free. A sandbox needs Enterprise.</td></tr></tbody></table></div><h3 class="cc-h3">What has no equivalent, as far as the docs show</h3><ul class="cc-ul"><li><b>Source tracking.</b> None of the pages fetched describe tracking of changes between your repo and an account. Treat every change as a manual diff.</li><li><b>One-shot metadata retrieve and deploy.</b> There is no single package that moves properties, pipelines, workflows and reports together. The Workflows API is beta, and its update replaces the whole flow.</li><li><b>Anonymous code.</b> Nothing like <code>sf apex run</code>. Code runs only as a workflow custom code action or in a project app.</li><li><b>SOQL depth.</b> The documented search has no joins, aggregates or cursor past 10,000 results.</li><li><b>Scratch orgs from a definition file.</b> The nearest idea is a configurable test account, which sets tiers per hub, not your configuration.</li><li><b>Sandbox refresh.</b> Resync was removed. Recreate the sandbox.</li><li><b>Deploy guarantees.</b> The pages fetched say nothing about atomic deploys or rollback. Plan your own back-out, such as saving the GET of anything before you change it.</li></ul><p class="cc-p">If a later HubSpot release closes any of these gaps, update this list, because the docs are changing quickly. The Search API and CRM guides already show a 2026-09 version.</p><div class="quiz"><div class="quiz-h">Check yourself</div><div class="q" data-ans="1" data-why="The plain hs command resolves to Hammerspoon, so use ~/.hubspot-cli/bin/hs."><p class="q-t"><b>1.</b> Why call the CLI by its full path on this Mac?</p><button type="button" class="opt" data-i="0">HubSpot renamed it</button><button type="button" class="opt" data-i="1">The plain hs name belongs to Hammerspoon</button><button type="button" class="opt" data-i="2">It needs sudo</button><button type="button" class="opt" data-i="3">It only runs from the home folder</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="1" data-why="Results cap at 10,000 per query, and search is limited to 5 requests per second per account."><p class="q-t"><b>2.</b> What are the CRM Search API's paging and rate limits?</p><button type="button" class="opt" data-i="0">Unlimited paging, 100 requests per second</button><button type="button" class="opt" data-i="1">10,000 results per query, 5 requests per second per account</button><button type="button" class="opt" data-i="2">1,000 results per query, 1 request per second</button><button type="button" class="opt" data-i="3">50,000 results, 10 requests per second</button><p class="q-fb" aria-live="polite"></p></div><div class="q" data-ans="2" data-why="The remote server respects user permissions and writes wait for approval. hs mcp setup sets up the separate Dev MCP."><p class="q-t"><b>3.</b> Which statement about the HubSpot remote MCP server is supported by the docs?</p><button type="button" class="opt" data-i="0">It exposes Sensitive Data properties</button><button type="button" class="opt" data-i="1">Writes happen without approval</button><button type="button" class="opt" data-i="2">It respects each user's HubSpot permissions and writes wait for approval</button><button type="button" class="opt" data-i="3">It is set up with hs mcp setup</button><p class="q-fb" aria-live="polite"></p></div></div><p class="sources"><b>Sources</b> <a href="https://developers.hubspot.com/docs/api-reference/search/guide" target="_blank" rel="noopener">CRM Search API guide</a> &middot; <a href="https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines" target="_blank" rel="noopener">API usage guidelines and rate limits</a> &middot; <a href="https://developers.hubspot.com/docs/api/private-apps" target="_blank" rel="noopener">Legacy private apps</a> &middot; <a href="https://developers.hubspot.com/docs/developer-tooling/local-development/hubspot-cli/personal-access-key" target="_blank" rel="noopener">Personal access keys</a> &middot; <a href="https://developers.hubspot.com/docs/developer-tooling/local-development/hubspot-cli/install-the-cli" target="_blank" rel="noopener">Install the CLI</a> &middot; <a href="https://developers.hubspot.com/docs/developer-tooling/local-development/hubspot-cli/reference" target="_blank" rel="noopener">CLI reference</a> &middot; <a href="https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview" target="_blank" rel="noopener">App authentication overview</a> &middot; <a href="https://developers.hubspot.com/ai-tools/mcp" target="_blank" rel="noopener">HubSpot MCP server</a> &middot; <a href="https://developers.hubspot.com/docs/api-reference/crm-objects-v3/guide" target="_blank" rel="noopener">CRM objects API</a> &middot; <a href="https://developers.hubspot.com/docs/api-reference/crm-imports-v3/guide" target="_blank" rel="noopener">CRM imports API</a> &middot; <a href="https://developers.hubspot.com/docs/api-reference/automation-automation-v4-v4/guide" target="_blank" rel="noopener">Workflows API v4</a> &middot; <a href="https://developers.hubspot.com/docs/api/workflows/custom-code-actions" target="_blank" rel="noopener">Custom code actions</a> &middot; <a href="https://developers.hubspot.com/docs/developer-tooling/local-development/configurable-test-accounts" target="_blank" rel="noopener">Configurable test accounts</a> &middot; <a href="https://developers.hubspot.com/docs/getting-started/account-types" target="_blank" rel="noopener">Account types</a></p>
+</section>
+  <footer><p class="fmono">Compiled 2026-12-02 from official HubSpot pages. Check limits and tiers against your client's account.</p></footer>
+</main>
+<script>
+document.querySelectorAll('.q').forEach(function(q){
+  var ans=parseInt(q.dataset.ans,10), fb=q.querySelector('.q-fb');
+  q.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      var i=parseInt(b.dataset.i,10), ok=(i===ans);
+      q.querySelectorAll('.opt').forEach(function(o){o.disabled=true; if(parseInt(o.dataset.i,10)===ans)o.classList.add('right');});
+      if(!ok)b.classList.add('wrong');
+      fb.className='q-fb '+(ok?'ok':'bad');
+      fb.textContent=(ok?'Correct. ':'Not quite. ')+q.dataset.why;
+    });
+  });
+});
+</script>
+<script>
+  (function(){
+    var btn=document.getElementById('themeToggle'), root=document.documentElement;
+    btn.addEventListener('click', function(){
+      var cur=root.getAttribute('data-theme');
+      if(!cur) cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+      var next=cur==='dark'?'light':'dark';
+      root.setAttribute('data-theme', next);
+      btn.textContent=next==='dark'?'Light':'Dark';
+    });
+  })();
+</script>
+</body>
+</html>
