@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Salesforce and HubSpot Audit Suites Compared</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128203;</text></svg>">
+<style>
+  :root {
+    --paper:#f6f7f4; --surface:#ffffff; --surface-2:#eef1ec;
+    --ink:#16201d; --ink-soft:#3c4a45; --ink-faint:#6d7b75;
+    --line:#d7ddd4; --line-soft:#e5e9e1;
+    --accent:#0d7a6e; --accent-2:#0a5f56; --accent-wash:#e2efeb;
+    --amber:#a35a12; --amber-wash:#f4e9d9; --rose:#a3323f; --rose-wash:#f3e0e1;
+    --code-bg:#f0f3ee;
+    --shadow:0 1px 2px rgba(22,32,29,.05), 0 8px 28px -18px rgba(22,32,29,.35);
+    --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","SFMono-Regular","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){ :root{
+    --paper:#101614; --surface:#161e1b; --surface-2:#1c2723;
+    --ink:#e7ede9; --ink-soft:#b3c0ba; --ink-faint:#7f8f88;
+    --line:#2a3631; --line-soft:#222d29;
+    --accent:#4fd0be; --accent-2:#6fdccb; --accent-wash:#16302b;
+    --amber:#d89a4e; --amber-wash:#322414; --rose:#e08893; --rose-wash:#331b1e;
+    --code-bg:#131b18;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px -20px rgba(0,0,0,.8);
+  }}
+  :root[data-theme="light"]{
+    --paper:#f6f7f4; --surface:#ffffff; --surface-2:#eef1ec; --ink:#16201d; --ink-soft:#3c4a45;
+    --ink-faint:#6d7b75; --line:#d7ddd4; --line-soft:#e5e9e1; --accent:#0d7a6e; --accent-2:#0a5f56;
+    --accent-wash:#e2efeb; --amber:#a35a12; --amber-wash:#f4e9d9; --rose:#a3323f; --rose-wash:#f3e0e1;
+    --code-bg:#f0f3ee; --shadow:0 1px 2px rgba(22,32,29,.05), 0 8px 28px -18px rgba(22,32,29,.35);
+  }
+  :root[data-theme="dark"]{
+    --paper:#101614; --surface:#161e1b; --surface-2:#1c2723; --ink:#e7ede9; --ink-soft:#b3c0ba;
+    --ink-faint:#7f8f88; --line:#2a3631; --line-soft:#222d29; --accent:#4fd0be; --accent-2:#6fdccb;
+    --accent-wash:#16302b; --amber:#d89a4e; --amber-wash:#322414; --rose:#e08893; --rose-wash:#331b1e;
+    --code-bg:#131b18; --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px -20px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{transition:none !important;} }
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;}
+  .wrap{max-width:960px; margin:0 auto; padding:0 28px;}
+
+  /* masthead */
+  header.mast{border-bottom:1px solid var(--line);
+    background:radial-gradient(120% 140% at 88% -20%, var(--accent-wash) 0%, transparent 55%), var(--surface);}
+  .mast-inner{padding:48px 0 38px;}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent-2); margin:0 0 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--accent);}
+  .eyebrow .spacer{flex:1;}
+  .gb-mark{display:inline-flex; align-items:center; gap:10px; color:var(--ink-faint); font-weight:500;}
+  .gb-mark img{width:40px; height:40px; display:block; padding:6px; background:#ffffff; border-radius:10px;
+    box-shadow:0 1px 2px rgba(0,0,0,.18), 0 8px 20px -12px rgba(0,0,0,.5);}
+  h1.title{font-family:var(--serif); font-weight:600; font-size:clamp(2.1rem,5vw,3.1rem);
+    line-height:1.06; letter-spacing:-.015em; margin:0 0 16px; text-wrap:balance;}
+  h1.title span{color:var(--accent-2);}
+  .mast-mini h1.title{font-size:clamp(1.7rem,4vw,2.4rem); margin-bottom:12px;}
+  .mast-mini .mast-inner{padding:36px 0 32px;}
+  .lede{font-size:1.08rem; color:var(--ink-soft); max-width:62ch; margin:0 0 28px; line-height:1.6;}
+  .mast-mini .lede{margin-bottom:0; margin-top:16px;}
+  .pill-row{display:flex; gap:8px; flex-wrap:wrap;}
+
+  /* slim nav bar (toc pattern) */
+  nav.toc{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .toc-inner{display:flex; gap:4px; flex-wrap:wrap; padding:10px 0; align-items:center;}
+  .toc a{font-size:.82rem; color:var(--ink-soft); text-decoration:none; padding:6px 12px;
+    border-radius:999px; font-weight:500; transition:background .15s,color .15s; white-space:nowrap;}
+  .toc a:hover{background:var(--surface-2); color:var(--ink);}
+  .toc a .num{font-family:var(--mono); font-size:.72rem; color:var(--accent-2); margin-right:6px;}
+  .toc .spacer{flex:1;}
+  #themeToggle{font-family:var(--sans); font-size:.82rem; font-weight:600;
+    background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer;}
+  #themeToggle:hover{color:var(--ink); border-color:var(--accent);}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
+
+  /* sections */
+  section.stream{padding:44px 0 12px; border-bottom:1px solid var(--line-soft);}
+  section.stream:last-of-type{border-bottom:none;}
+  .sec-head{display:flex; align-items:baseline; gap:16px; margin-bottom:8px; flex-wrap:wrap;}
+  h2.sec-title{font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3.2vw,1.9rem);
+    letter-spacing:-.01em; margin:0; line-height:1.1; text-wrap:balance;}
+  .sec-sub{color:var(--ink-faint); font-size:.95rem; margin:6px 0 20px; max-width:66ch;}
+
+  /* status pills (severity vocabulary: clean / watch / risk / limited) */
+  .pill{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px;
+    letter-spacing:.05em; text-transform:uppercase; font-weight:600; padding:4px 10px; border-radius:999px;
+    border:1px solid transparent; white-space:nowrap;}
+  .pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor;}
+  .pill.clean{color:var(--accent-2); background:var(--accent-wash); border-color:color-mix(in srgb, var(--accent) 30%, transparent);}
+  .pill.watch{color:var(--amber); background:var(--amber-wash); border-color:color-mix(in srgb, var(--amber) 30%, transparent);}
+  .pill.risk{color:var(--rose); background:var(--rose-wash); border-color:color-mix(in srgb, var(--rose) 30%, transparent);}
+  .pill.limited{color:var(--ink-faint); background:var(--surface-2); border-color:var(--line);}
+
+  p{margin:0 0 14px;} p,li{color:var(--ink-soft);}
+  strong{color:var(--ink); font-weight:650;}
+  code{font-family:var(--mono); font-size:.84em; background:var(--code-bg); padding:1.5px 6px; border-radius:5px; color:var(--ink); border:1px solid var(--line-soft);}
+
+  /* metric tiles as stat cards (homepage polish pass 2026-09-08): one radius,
+     one gap, one shadow recipe; gradient fill + top hairline highlight. The
+     --card-* tokens default to the theme's own surfaces (dark mode keeps
+     them); a branded light run overrides them via brand_style(). */
+  :root{--card-radius:14px; --card-gap:20px;
+    --card-bg:linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%); --card-line:var(--line);
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.35), 0 12px 28px -18px rgba(0,0,0,.8);
+    --card-num:var(--ink); --card-cap:var(--ink-faint);}
+  @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px -18px rgba(0,0,0,.25);} }
+  :root[data-theme="light"]{
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px -18px rgba(0,0,0,.25);}
+  .metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:var(--card-gap); margin:18px 0;}
+  .metric{background:var(--card-bg); border:1px solid var(--card-line); border-radius:var(--card-radius); box-shadow:var(--card-shadow); padding:20px 18px 18px;}
+  .metric .val{font-family:var(--serif); font-size:2rem; font-weight:600; color:var(--card-num); line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums;}
+  .metric .cap{font-size:.86rem; color:var(--card-cap); margin-top:6px; line-height:1.4;}
+
+  /* finding rows */
+  .finding{display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:20px; align-items:start;
+    padding:22px 0; border-bottom:1px solid var(--line-soft);}
+  .finding:last-of-type{border-bottom:none;}
+  .f-num{font-family:var(--mono); font-size:.88rem; color:var(--accent-2); font-weight:600; padding-top:5px;}
+  .f-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .f-title{font-family:var(--serif); font-weight:600; font-size:1.15rem; color:var(--ink); letter-spacing:-.005em;}
+  .f-body{font-size:.9rem; color:var(--ink-soft); line-height:1.6; max-width:58ch; margin:0;}
+  .f-link{display:inline-block; margin-top:8px; font-family:var(--mono); font-size:.74rem; letter-spacing:.04em;
+    color:var(--accent-2); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--accent) 40%, transparent);}
+  .f-link:hover{border-bottom-color:var(--accent);}
+  .tbl-link{color:inherit; text-decoration:none; border-bottom:1px dotted var(--accent-2);}
+  .tbl-link:hover{color:var(--accent); border-bottom:1px solid var(--accent);}
+  .f-metric{text-align:right; padding-top:2px;}
+  .f-metric b{display:block; font-family:var(--mono); font-size:1.35rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .f-metric span{display:block; font-size:.74rem; color:var(--ink-faint); margin-top:3px; max-width:16ch; margin-left:auto; line-height:1.4;}
+  @media (max-width:640px){
+    .finding{grid-template-columns:30px minmax(0,1fr);}
+    .f-metric{grid-column:1 / -1; text-align:left; padding-top:8px;}
+    .f-metric span{margin-left:0;}
+  }
+
+  /* field-population chart */
+  .pop-row{display:grid; grid-template-columns:170px minmax(0,1fr) 46px 58px; align-items:center; gap:14px; padding:8px 0;}
+  .pop-row .label{font-family:var(--mono); font-size:.74rem; color:var(--ink-soft);}
+  .pop-track{height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--line-soft); overflow:hidden;}
+  .pop-fill{height:100%; border-radius:3px;}
+  .pop-fill.clean{background:var(--accent);}
+  .pop-fill.watch{background:var(--amber);}
+  .pop-fill.risk{background:var(--rose);}
+  .pop-fill.limited{background:var(--ink-faint);}
+  .pop-row .count,.pop-row .pct{font-family:var(--mono); font-size:.74rem; color:var(--ink); text-align:right; font-variant-numeric:tabular-nums;}
+  .pop-row .count{color:var(--ink-faint);}
+  @media (max-width:560px){
+    .pop-row{grid-template-columns:minmax(0,1fr) 46px 58px;}
+    .pop-row .label{grid-column:1 / -1; padding-bottom:2px;}
+  }
+
+  /* legend */
+  .legend{margin-top:26px; display:flex; flex-wrap:wrap; gap:18px;}
+  .legend span{display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:.7rem;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint);}
+  .legend span::before{content:""; width:6px; height:6px; border-radius:50%;}
+  .legend .clean::before{background:var(--accent);}
+  .legend .watch::before{background:var(--amber);}
+  .legend .risk::before{background:var(--rose);}
+  .legend .limited::before{background:var(--ink-faint);}
+
+  /* footnote */
+  .note{margin-top:28px; padding-left:16px; border-left:2px solid var(--line);
+    font-size:.84rem; color:var(--ink-faint); line-height:1.6; max-width:62ch;}
+
+  /* callouts */
+  .callout{border-left:3px solid var(--ink-faint); background:var(--surface-2); padding:14px 18px; border-radius:0 10px 10px 0; margin:18px 0;}
+  .callout .lbl{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; margin-bottom:6px; color:var(--ink);}
+  .callout p{margin:0; font-size:.92rem; color:var(--ink-soft); max-width:70ch;}
+
+  /* kicker labels */
+  .kicker{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); font-weight:600; margin:32px 0 2px;}
+  .kicker-hd{font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3.2vw,1.9rem);
+    letter-spacing:-.01em; color:var(--ink); line-height:1.1; text-wrap:balance; margin:36px 0 8px;}
+
+  /* prose block (drill-down) */
+  .prose{font-size:1rem; color:var(--ink-soft); max-width:68ch; line-height:1.65; margin:18px 0;}
+  /* consecutive prose lines inside a drill body read as a tight list (the
+     email-alert card's Template / Object / Sender lines, owner decision
+     2026-11-17); the kicker above keeps its own 2px bottom margin */
+  .drill-body p.prose{margin:4px 0;}
+
+  /* tables */
+  .tbl-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:var(--card-radius); margin:16px 0; background:var(--surface); box-shadow:var(--shadow);}
+  table{width:100%; border-collapse:collapse; font-size:.88rem; min-width:460px;}
+  thead th{font-family:var(--mono); font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint);
+    text-align:left; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--surface-2); font-weight:600;}
+  tbody td{padding:11px 16px; border-bottom:1px solid var(--line-soft); color:var(--ink-soft); vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  td.mono{font-family:var(--mono); font-size:.8rem; color:var(--ink); font-variant-numeric:tabular-nums;}
+  td.name{color:var(--ink); font-weight:600;}
+  tbody tr:hover td{background:color-mix(in srgb, var(--accent-wash) 40%, transparent);}
+
+  /* click-to-sort headers (table() 'sortable', owner request 2026-09-08):
+     the indicator is a ::after glyph driven by aria-sort, ink tokens only. */
+  thead th.sortable{cursor:pointer; user-select:none; -webkit-user-select:none; white-space:nowrap;}
+  thead th.sortable::after{display:inline-block; margin-left:6px; font-family:var(--sans); letter-spacing:0;}
+  thead th.sortable[aria-sort="none"]::after{content:"↕"; color:var(--ink-faint); opacity:.55;}
+  thead th.sortable[aria-sort="ascending"]::after{content:"▲"; color:var(--ink);}
+  thead th.sortable[aria-sort="descending"]::after{content:"▼"; color:var(--ink);}
+  thead th.sortable:hover, thead th.sortable:focus-visible{color:var(--ink);}
+
+  /* stacked prose sub-row (KICKBACK recurrence, 2026-07-17): table()'s
+     'stack_cols' pulls a long prose/list column (e.g. Permission Sets) OUT of
+     the <td> grid and renders it as full-width wrapped "Label: value" lines
+     under the row instead, so the table never widens past its .tbl-scroll
+     container -- that container-level overflow used to clip the column at
+     the frame's right edge with zero visible scroll affordance on macOS. */
+  tr.tbl-mainstack td{border-bottom:none;}
+  tr.tbl-substack td{padding:0 16px 10px; border-bottom:2px solid var(--line);}
+  tr.tbl-substack:last-child td{border-bottom:none;}
+  tr.tbl-substack:hover td{background:none;}
+  /* each stacked column is its own collapsible section (owner feedback,
+     2026-08-04): closed by default so rows stay scannable, caret affordance,
+     NO surface-2 fill -- that background read as a second header band. */
+  details.tbl-stack-drill+details.tbl-stack-drill{border-top:1px solid var(--line-soft);}
+  details.tbl-stack-drill>summary{cursor:pointer; list-style:none; display:flex; align-items:baseline; gap:8px; padding:7px 0;}
+  details.tbl-stack-drill>summary::-webkit-details-marker{display:none;}
+  details.tbl-stack-drill>summary::before{content:"▸"; font-size:9px; color:var(--ink-faint); line-height:1;}
+  details.tbl-stack-drill[open]>summary::before{content:"▾";}
+  .tbl-stack-lbl{flex:0 0 auto; font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint); white-space:nowrap;}
+  .tbl-stack-val{color:var(--ink-soft); font-size:.86rem; padding:0 0 8px 17px;
+    line-height:1.55; overflow-wrap:anywhere;}
+  /* inside a drill card the .tbl-scroll frame doubled up (border-in-border,
+     20px inset each side): bleed it to the card edges and drop the inner
+     frame so the table uses the full card width (owner feedback, 2026-08-04).
+     details.drill has overflow:hidden, so the card's rounded corners clip
+     the full-bleed table cleanly. */
+  .drill-body .tbl-scroll{border:none; border-radius:0; box-shadow:none; margin:10px -20px 0;}
+  .drill-body .tbl-scroll:last-child{margin-bottom:-16px;}
+  /* collapsible block (details.blk-sub, owner decision 2026-11-17): the flow
+     catalog's .fc-sub expander family (render_flow_catalog.py) ported as a
+     shared block so any page can nest a collapsed section inside a card or
+     drill body: chevron ::before, mono show/hide ::after hint, hover wash */
+  .blk-sub{margin-top:12px;}
+  .blk-sub+.blk-sub{margin-top:8px;}
+  .blk-sub>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; background:var(--surface-2); border:1px solid var(--line-soft);
+    border-radius:8px; padding:8px 12px; font-size:.84rem; font-weight:600; color:var(--ink);}
+  .blk-sub>summary::-webkit-details-marker{display:none;}
+  .blk-sub>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .blk-sub[open]>summary::before{content:"\25be";}
+  .blk-sub>summary::after{content:"show"; margin-left:auto; font-family:var(--mono);
+    font-size:.68rem; font-weight:400; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint);}
+  .blk-sub[open]>summary::after{content:"hide";}
+  .blk-sub-count{font-family:var(--mono); font-size:.72rem; font-weight:400; color:var(--ink-faint); margin-left:8px;}
+  .blk-sub>summary:hover{background:color-mix(in srgb, var(--accent-wash) 60%, var(--surface-2));
+    border-color:color-mix(in srgb, var(--accent) 40%, var(--line-soft));}
+  .blk-sub-body{padding:4px 12px 4px 26px;}
+  /* a table nested in a collapsible inside a drill body keeps normal margins
+     (the .drill-body .tbl-scroll negative margins would bleed it past the
+     collapsible's border) */
+  .drill-body .blk-sub .tbl-scroll{margin:8px 0 0; border:1px solid var(--line); border-radius:var(--card-radius);}
+  .drill-body .blk-sub .tbl-scroll:last-child{margin-bottom:0;}
+
+  /* start-conditions breakdown under the Trigger one-liner (owner request
+     2026-11-10; shared since 2026-11-18 with the workflows page's rules and
+     processes): rendered from a structural `start` object; quiet, .82rem,
+     inline small-caps labels, conditions list bordered --blue, the schedule
+     block --cyan, scheduled paths --indigo (same four-way tokens as .fc-cat) */
+  .fc-start{margin-top:6px; font-size:.82rem; line-height:1.55; color:var(--ink-soft);
+    max-width:90ch;}
+  .fc-start-grp{margin-top:6px;}
+  .fc-start-lbl{font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint);}
+  .fc-start-sched{border-left:3px solid var(--cyan); padding-left:10px;}
+  .fc-start-list{margin:4px 0 0 2px; padding-left:24px; border-left:3px solid var(--blue);}
+  .fc-start-list li{color:var(--ink-soft); margin-bottom:2px;}
+  ol.fc-start-list{list-style:decimal;}
+  ul.fc-start-list{list-style:disc;}
+  ul.fc-paths{border-left-color:var(--indigo);}
+  .fc-start-note{margin-top:4px; font-style:italic;}
+  pre.fc-formula{font-family:var(--mono); font-size:.78rem; line-height:1.5; margin:4px 0 0 2px;
+    padding:8px 10px; white-space:pre-wrap; overflow-wrap:anywhere; max-width:90ch;
+    border-left:3px solid var(--blue); background:var(--surface-2); border-radius:0 6px 6px 0;
+    color:var(--ink-soft);}
+  /* flow-catalog expander family (fc-sub / fc-tier / fc-cat / fc-items / fc-cnt),
+     moved here 2026-11-18 so the installed-packages page can render Flags in
+     the flow catalog's structure. Class names unchanged. */
+  .fc-sub{margin-top:12px;}
+  .fc-sub+.fc-sub{margin-top:8px;}
+  .fc-sub>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; background:var(--surface-2); border:1px solid var(--line-soft);
+    border-radius:8px; padding:8px 12px; font-size:.84rem; font-weight:600; color:var(--ink);}
+  .fc-sub>summary::-webkit-details-marker{display:none;}
+  .fc-sub>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-sub[open]>summary::before{content:"\25be";}
+  .fc-sub>summary::after{content:"show"; margin-left:auto; font-family:var(--mono);
+    font-size:.68rem; font-weight:400; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint);}
+  .fc-sub[open]>summary::after{content:"hide";}
+  .fc-sub>summary:hover{background:color-mix(in srgb, var(--accent-wash) 60%, var(--surface-2));
+    border-color:color-mix(in srgb, var(--accent) 40%, var(--line-soft));}
+  .fc-sub>.fc-val{padding:10px 12px 4px 26px;}
+
+  /* flag tier counts on the second facts row (owner decision 2026-10-29) */
+  .fc-cnt.high{color:var(--rose); font-weight:700;}
+  .fc-cnt.medium{color:var(--amber); font-weight:700;}
+  .fc-cnt.low{color:var(--ink-soft); font-weight:700;}
+
+  /* one collapsible per non-empty tier inside the Flags expander: like
+     .fc-sub but lighter (chevron only, no show/hide hint, 6px radius, nested
+     indent), bullet items inside */
+  .fc-tier{margin:8px 0 0 14px;}
+  .fc-tier>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; border:1px solid var(--line-soft); border-radius:6px; padding:6px 10px;
+    font-size:.82rem; font-weight:600; color:var(--ink);}
+  .fc-tier>summary::-webkit-details-marker{display:none;}
+  .fc-tier>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-tier[open]>summary::before{content:"\25be";}
+  .fc-tier>summary:hover{background:var(--surface-2);}
+  .fc-tier-n{font-family:var(--mono); font-size:.72rem; font-weight:500; color:var(--ink-soft);}
+  .fc-tier-high>summary{border-left:3px solid var(--rose);}
+  .fc-tier-medium>summary{border-left:3px solid var(--amber);}
+  .fc-tier-low>summary{border-left:3px solid var(--ink-faint);}
+
+  /* one collapsible per non-empty Logic category inside the Logic expander
+     (owner decision 2026-11-02): the .fc-tier rules with a cool left-border
+     palette, Updates blue / Creates cyan / Actions indigo / Emails violet */
+  .fc-cat{margin:8px 0 0 14px;}
+  .fc-cat>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; border:1px solid var(--line-soft); border-radius:6px; padding:6px 10px;
+    font-size:.82rem; font-weight:600; color:var(--ink);}
+  .fc-cat>summary::-webkit-details-marker{display:none;}
+  .fc-cat>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-cat[open]>summary::before{content:"\25be";}
+  .fc-cat>summary:hover{background:var(--surface-2);}
+  .fc-cat-n{font-family:var(--mono); font-size:.72rem; font-weight:500; color:var(--ink-soft);}
+  .fc-cat-updates>summary{border-left:3px solid var(--blue);}
+  .fc-cat-creates>summary{border-left:3px solid var(--cyan);}
+  .fc-cat-actions>summary{border-left:3px solid var(--indigo);}
+  .fc-cat-emails>summary{border-left:3px solid var(--violet);}
+  .fc-cat-updates .fc-cat-n{color:var(--blue);}
+  .fc-cat-creates .fc-cat-n{color:var(--cyan);}
+  .fc-cat-actions .fc-cat-n{color:var(--indigo);}
+  .fc-cat-emails .fc-cat-n{color:var(--violet);}
+  ul.fc-items{margin:6px 0 4px; padding-left:34px;}
+  ul.fc-items li{color:var(--ink-soft); font-size:.86rem; line-height:1.6; max-width:88ch;
+    margin-bottom:6px;}
+
+  /* formula block -- verbatim errorConditionFormula in a scrollable code frame.
+     Shares the .tbl-scroll frame; pre.formula keeps whitespace, wraps long lines only via
+     horizontal scroll so the page body never scrolls sideways. */
+  pre.formula{margin:0; padding:14px 18px; font-family:var(--mono); font-size:.82rem; line-height:1.55;
+    color:var(--ink); background:var(--surface); white-space:pre; tab-size:4; min-width:460px; white-space:pre-wrap; overflow-wrap:anywhere;}
+
+  /* drill-down table -- collapsible roll-up with aligned numeric columns (native details/summary, no JS).
+     .drill-head labels the columns even when every group is collapsed. Fixed-width right-aligned
+     .dnums .c/.v keep numbers in one straight column at every depth; left-padding steps (20 -> 34 -> 46)
+     signal hierarchy while right padding stays 20 so the number columns line up across all levels.
+     Inherits every dossier token, so it themes light/dark for free. Ported from the /dossier skill
+     (claude-skills/dossier.md §7/§8), do not restyle without re-checking that source. */
+  .drill-head{display:flex; justify-content:flex-end; gap:22px; padding:2px 20px 8px; color:var(--ink-faint);
+    font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;}
+  .drill-head .lhead{margin-right:auto; text-align:left;}
+  .dnums{font-family:var(--mono); font-variant-numeric:tabular-nums; display:inline-flex; gap:22px;}
+  .dnums .c,.drill-head .c{width:56px; text-align:right;} .dnums .v,.drill-head .v{width:132px; text-align:right;}
+  .dnums .p,.drill-head .p{width:88px; text-align:right;}
+  details.drill{border:1px solid var(--line); border-radius:var(--card-radius); margin:12px 0; background:var(--surface); box-shadow:var(--shadow); overflow:hidden;}
+  details.drill>summary{cursor:pointer; padding:14px 20px; font-family:var(--serif); font-size:1.15rem; font-weight:600;
+    color:var(--ink); list-style:none; display:flex; justify-content:space-between; gap:16px; align-items:baseline; background:var(--surface-2);}
+  details.drill>summary::-webkit-details-marker{display:none;} details.drill>summary .dnums{color:var(--ink-soft);}
+  .drill-sub{font-family:var(--mono); font-size:.72rem; font-weight:400; color:var(--ink-faint); margin-left:10px; letter-spacing:.02em; vertical-align:middle;}
+  details.drill-2>summary{cursor:pointer; padding:10px 20px 10px 34px; font-weight:600; color:var(--ink-soft);
+    list-style:none; display:flex; justify-content:space-between; gap:16px; border-top:1px solid var(--line-soft);}
+  details.drill-2>summary::-webkit-details-marker{display:none;} details.drill-2[open]>summary{color:var(--ink);}
+  .drill-leaf{display:flex; justify-content:space-between; gap:16px; padding:8px 20px 8px 46px;
+    border-top:1px solid var(--line-soft); color:var(--ink-soft); font-size:.9rem;}
+
+  /* KICKBACK I (owner, 2026-07-17 run copy review): a drill group's optional
+     `body` (nested detail blocks shown when the group expands, e.g. a
+     process-automation object's plain-language "what this fires on" prose --
+     the Case card was the reported case) was spliced straight into
+     details.drill with no inset of its own. details.drill only pads its
+     >summary; .prose/.tbl-scroll/.callout each bring their own vertical
+     margin but NONE bring horizontal padding, so bare prose text ran flush
+     against the drill's rounded border. .drill-body wraps every group body
+     (whatever block types it holds) in the same 20px horizontal inset the
+     summary/leaf rows already use, so it reads as part of the card instead
+     of bleeding to its edge. Gated in verify_render_conformance.py
+     (check_drill_body_padding): every group body must be wrapped, and the
+     CSS rule itself must carry non-zero horizontal padding. */
+  .drill-body{padding:4px 20px 16px; border-top:1px solid var(--line-soft);}
+  .drill-body>:first-child{margin-top:14px;}
+  .drill-body>:last-child{margin-bottom:2px;}
+
+  /* single inline count+label badge (e.g. a per-flow "Inefficiencies (N)" line)
+     that is NOT part of an aligned drill-head/leaf column set -- the plain
+     .dnums .c/.v fixed widths (tuned for those aligned columns) leave a dead
+     gap ("7        finding(s)"). Ported here from render_flow_detail.py's
+     local KICKBACK 2 fix (2026-07-17) so every renderer shares one definition
+     instead of drifting copies (KICKBACK E sweep, 2026-07-17). */
+  .dnums-solo{gap:6px;}
+  .dnums-solo .c,.dnums-solo .v{width:auto; text-align:left;}
+
+  /* KICKBACK D/E (owner 2026-07-17): a drill leaf's second value sometimes
+     carries PROSE (a sentence -- "wired into 6 page layouts...") instead of a
+     short number/word. The shared .dnums .c/.v fixed widths (56px/132px,
+     right-aligned) squeezed that prose to ~1 word/line, right-aligned,
+     unreadable. Opt in per drill block with "value_style":"prose" (drill()
+     below); REFS-style short values stay in the tight .c column either way.
+     Label column is FIXED width (not shrink-to-content) so the .c/.v columns
+     land at the same x on every row regardless of label length -- the same
+     alignment requirement drill-head labels must satisfy (KICKBACK E: header
+     labels must sit exactly over their value columns). Left padding matches
+     drill-head/group-summary (20px), trading the leaf's usual extra 26px
+     indent step for that alignment guarantee -- the bordered details.drill
+     box already signals nesting. */
+  /* group/sub-group summary rows (details.drill>summary, details.drill-2>summary)
+     stay display:flex, not the leaf-prose grid -- but a group can ALSO carry a
+     prose second value (e.g. a repeated short status word wrapping ugly at
+     132px, "safe to / delete"). This minimal fallback just frees the width
+     and left-aligns; it does not attempt full cross-row column alignment
+     (group rows are headline text, not a data column a reader scans down). */
+  .dnums .v.prose{width:auto; text-align:left; white-space:normal; font-family:var(--sans);
+    font-variant-numeric:normal; font-weight:400;}
+  .drill-leaf.leaf-prose{display:flex; align-items:baseline; gap:16px; padding:10px 20px;}
+  .drill-leaf.leaf-prose>span:first-child{flex:0 0 190px; max-width:190px; overflow-wrap:anywhere;}
+  .drill-leaf.leaf-prose .dnums{flex:1 1 auto; display:flex; align-items:baseline; gap:16px; min-width:0;}
+  .drill-leaf.leaf-prose .dnums .c{flex:0 0 44px; width:44px; text-align:right;}
+  .drill-leaf.leaf-prose .dnums .v.prose{flex:1 1 auto; min-width:0; width:auto; text-align:left;
+    white-space:normal; font-family:var(--sans); font-variant-numeric:normal; font-weight:400;
+    color:var(--ink-soft); font-size:.92rem;}
+  .drill-head.head-prose{display:flex; align-items:baseline; gap:16px; padding:2px 20px 8px;}
+  .drill-head.head-prose .lhead{flex:0 0 190px; margin-right:0; text-align:left;}
+  .drill-head.head-prose .c{flex:0 0 44px; width:44px; text-align:right;}
+  .drill-head.head-prose .v.prose{flex:1 1 auto; width:auto; text-align:left;}
+
+  /* KICKBACK H (owner 2026-07-17): a narrative that names an exemption or
+     soft-flag field (recognized convention, not a genuine violation) but
+     doesn't ALSO show it as a row reads as a bug when a reader drills in and
+     can't find it. .noncounted marks a leaf that is shown for transparency
+     but does NOT count toward its group's header total -- muted + an
+     explicit "Not counted" tag so the count/row mismatch is self-explanatory
+     rather than silent. */
+  .drill-leaf.noncounted{opacity:.7;}
+  .tag-noncounted{display:inline-block; font-family:var(--mono); font-size:9.5px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--surface-2);
+    border:1px solid var(--line); border-radius:5px; padding:1px 6px; margin-right:8px; white-space:nowrap;}
+
+  /* KICKBACK B/C/F (owner 2026-07-17): the field-level population bar +
+     classification badge, shared by render_field_usage.py's object pages
+     AND this file's field_object_drill() so both render targets carry
+     identical field rows without a parallel template. */
+  .pct-wrap{display:inline-flex; align-items:center; gap:10px;}
+  .pct-bar{width:60px; height:6px; border-radius:3px; background:var(--surface-2);
+    border:1px solid var(--line-soft); overflow:hidden; flex:none;}
+  .pct-fill{display:block; height:100%; border-radius:3px;}
+  .pct-fill.clean{background:var(--accent);}
+  .pct-fill.watch{background:var(--amber);}
+  .pct-fill.risk{background:var(--rose);}
+  .pct-num{font-family:var(--mono); font-size:.8rem; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pct-na,.cell-na{color:var(--ink-faint); font-family:var(--mono); font-size:.8rem;}
+  /* KICKBACK F fix-up: white-space:nowrap on a classification badge ("Referenced,
+     unused", ~136px) beat table.field-tbl's fixed ~90px Classification column,
+     bleeding cell content past the column boundary (38 overflowing cells,
+     measured) even with table-layout:fixed + overflow-wrap:anywhere on the
+     cell -- nowrap always wins over wrapping. Let the badge wrap. */
+  .cls-badge{display:inline-block; font-family:var(--mono); font-size:.66rem; letter-spacing:.03em;
+    text-transform:uppercase; padding:2px 8px; border-radius:20px; white-space:normal;
+    line-height:1.3; font-weight:700;}
+  .cls-badge.safe{background:var(--accent-wash); color:var(--accent-2);}
+  .cls-badge.referenced{background:var(--amber-wash); color:var(--amber);}
+  .cls-badge.managed{background:var(--surface-2); color:var(--ink-faint); font-weight:600;}
+  .cls-badge.inuse{background:var(--surface-2); color:var(--ink-soft);}
+  .cls-badge.tier-unref{background:var(--amber-wash); color:var(--amber);}
+  .cls-badge.tier-ref{background:var(--surface-2); color:var(--ink-soft);}
+  .cls-badge.consistent{background:var(--accent-wash); color:var(--accent-2);}
+  .cls-badge.na{background:transparent; color:var(--ink-faint); font-weight:500; padding-left:0;}
+
+  /* KICKBACK F (owner 2026-07-17): a field table (up to 9 columns) sized
+     itself to content (table-layout:auto, the default) and overflowed its
+     .tbl-scroll container by ~300px at 902px content width -- Populated /
+     Created / Created By / References / Classification needed a silent
+     horizontal scroll with no visible affordance (no scrollbar on macOS
+     until you touch the trackpad), reading as "the table is broken" / field
+     names clipped. table-layout:fixed + a percentage <colgroup> makes the
+     table strictly respect its container width (content width is constant at
+     BOTH 1440x900 and 1920x1080, because .wrap caps by max-width regardless of
+     viewport: 902px here, and 1184px on render_field_usage.py's object pages,
+     which widen .wrap to 1240px in their own EXTRA_CSS as of 2026-07-25);
+     overflow-wrap:anywhere lets any cell wrap
+     (even one unbroken token, e.g. a long API name) instead of forcing the
+     table wider. Field Label / API Name / Type / % Populated / Populated
+     get the first, widest, guaranteed-visible-without-scroll columns;
+     Created / Created By / References / Classification take the remainder.
+     table-layout:fixed also then removes the generic table{min-width:460px}
+     floor for this table -- no min-width mismatch with the fixed columns. */
+  table.field-tbl{table-layout:fixed; min-width:0;}
+  table.field-tbl td,table.field-tbl th{overflow-wrap:anywhere; word-break:break-word;}
+  table.field-tbl td,table.field-tbl th{padding:10px 8px;}
+  /* 9-column shape: object pages (render_field_usage.py) -- Field/API/Type/
+     %Populated/Populated guaranteed visible without scroll; Created/Created
+     By/References/Classification fill the remainder. */
+  table.field-tbl.cols-9 col.col-label{width:19%;} table.field-tbl.cols-9 col.col-api{width:15%;}
+  table.field-tbl.cols-9 col.col-type{width:7%;} table.field-tbl.cols-9 col.col-pct{width:15%;}
+  table.field-tbl.cols-9 col.col-populated{width:9%;} table.field-tbl.cols-9 col.col-created{width:9%;}
+  table.field-tbl.cols-9 col.col-createdby{width:10%;} table.field-tbl.cols-9 col.col-refs{width:6%;}
+  table.field-tbl.cols-9 col.col-class{width:10%;}
+  /* 7-column shape: the field-usage drilldown's field_object_drill (KICKBACK
+     B) -- no Created/Created By, that detail stays on the object page. */
+  table.field-tbl.cols-7 col.col-label{width:24%;} table.field-tbl.cols-7 col.col-api{width:18%;}
+  table.field-tbl.cols-7 col.col-type{width:8%;} table.field-tbl.cols-7 col.col-pct{width:18%;}
+  table.field-tbl.cols-7 col.col-populated{width:12%;} table.field-tbl.cols-7 col.col-refs{width:8%;}
+  table.field-tbl.cols-7 col.col-class{width:12%;}
+
+  /* rule_catalog -- the validation-rule browser. Two category rows
+     (details.drill.vr-cat) -> a rule list, each rule a nested
+     details.drill-2.vr-rule. Owner decision 2026-11-18: the category row and
+     the rule row share one collapsible header idiom (chevron ::before, label
+     left, count badge right) because the old 3-column grid row gave no sign
+     a rule could expand. The rule header is the mono rule name (the Setup
+     link) and the badge; the body opens with the what-it-enforces and
+     error-message lines, then the
+     collapsed "Fields referenced" list and the collapsed "Formula" section
+     (both the shared .blk-sub idiom; the formula block inside is unchanged)
+     ; the rule name in the header is the Setup deep-link. Native details/summary, zero
+     JS, inherits every dossier token so it themes for free. */
+  details.vr-cat>summary{font-family:var(--serif);}
+  .vr-cat>summary .dnums{gap:.45em;}
+  .vr-cat>summary .dnums .c,.vr-cat>summary .dnums .v{width:auto; text-align:left;}
+  .vr-cat>summary .dnums .c{font-weight:700;}
+  details.vr-cat>summary::before,details.drill-2.vr-rule>summary::before{content:"\25b8"; font-size:10px;
+    color:var(--ink-soft); line-height:1; flex:0 0 auto; align-self:center;}
+  details.vr-cat[open]>summary::before,details.drill-2.vr-rule[open]>summary::before{content:"\25be";}
+  details.vr-cat>summary>span:first-of-type{margin-right:auto;}
+  /* (0,2,2) so it keeps beating details.drill-2>summary (0,1,2), the cascade
+     trap the owner caught live on 2026-07-15 */
+  details.drill-2.vr-rule>summary{display:flex; align-items:center; gap:12px; font-weight:400;
+    cursor:pointer; padding:12px 20px 12px 20px; list-style:none; border-top:1px solid var(--line-soft);
+    color:var(--ink-soft); font-size:.9rem;}
+  details.vr-rule>summary::-webkit-details-marker{display:none;}
+  details.vr-rule>summary:hover{background:color-mix(in srgb, var(--accent-wash) 45%, var(--surface));}
+  details.vr-rule[open]>summary{color:var(--ink); background:var(--surface-2);}
+  .vr-rule .vr-name{min-width:0; flex:1 1 auto; overflow-wrap:anywhere; font-family:var(--mono); font-weight:600; color:var(--ink); font-size:.92rem;}
+  .vr-rule>summary .dnums{flex:0 0 auto; gap:.45em; color:var(--ink-soft); align-self:center;}
+  .vr-rule>summary .dnums .c,.vr-rule>summary .dnums .v{width:auto; text-align:left;}
+  .vr-rule-body{padding:12px 20px 16px 20px; border-top:1px solid var(--line-soft); background:var(--surface);}
+  .vr-line{display:flex; gap:14px; align-items:baseline; font-size:.9rem;}
+  .vr-line+.vr-line{margin-top:8px;}
+  .vr-line .vr-k{min-width:11ch;}
+  .vr-line .vr-k{flex:0 0 auto; font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink-faint); padding-top:2px;}
+  .vr-rule .vr-sum,.vr-rule .vr-err{min-width:0; overflow-wrap:anywhere; color:var(--ink-soft); font-size:.88rem; line-height:1.5;}
+  .vr-rule .vr-sum{color:var(--ink); font-weight:500;}
+  .vr-fields.blk-sub{margin-top:12px;}
+  .vr-formula.blk-sub{margin-top:8px;}
+  .vr-formula .blk-sub-body{padding-right:0;}
+  ul.vr-field-list{list-style:none; margin:4px 0 2px; padding:0; display:flex; flex-wrap:wrap; gap:6px 8px;}
+  li.vr-field{display:inline-flex; align-items:baseline; gap:8px; font-size:.8rem; color:var(--ink); background:var(--surface-2);
+    border:1px solid var(--line-soft); border-radius:6px; padding:3px 8px; overflow-wrap:anywhere;}
+  li.vr-field .vr-fl{font-family:var(--sans); font-weight:600; color:var(--ink);}
+  li.vr-field .vr-fa{font-family:var(--mono); color:var(--ink-soft);}
+  a.vr-link{color:inherit; text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--accent) 55%, transparent);
+    text-underline-offset:3px;}
+  a.vr-link:hover{color:var(--accent); text-decoration-color:var(--accent);}
+  @media (max-width:640px){ details.drill-2.vr-rule>summary{flex-wrap:wrap;}
+    .vr-rule>summary .dnums{margin-left:22px;} .vr-line{flex-direction:column; gap:4px;} }
+
+  /* pure-CSS tabs (radio inputs; keyboard: focus a label's radio, arrow keys switch). Structural
+     rules only -- the per-instance ":checked" selectors that light the active label and reveal its
+     panel are emitted next to each tabs block (see tabs() in the template), so any number of tab
+     sets can coexist on one page without pre-registered ids. Ported from render_field_usage.py. */
+  .tabs{margin:14px 0 4px; position:relative;}
+  .tabs>input[type=radio]{position:absolute; opacity:0; pointer-events:none;}
+  .tab-labels{display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:10px;}
+  .tab-labels label{font-family:var(--mono); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase;
+    font-weight:600; color:var(--ink-faint); padding:8px 14px; cursor:pointer; border:1px solid transparent;
+    border-bottom:none; border-radius:10px 10px 0 0; position:relative; top:1px;}
+  .tab-labels label:hover{color:var(--ink);}
+  .tab-labels label .tcount{color:var(--accent-2); margin-left:6px; font-variant-numeric:tabular-nums;}
+  .tab-panel{display:none;}
+  .tabs>input[type=radio]:focus-visible + * {outline:2px solid var(--accent); outline-offset:2px;}
+
+  footer{padding:38px 0 56px; color:var(--ink-faint); font-size:.84rem;}
+  footer .fmono{font-family:var(--mono); font-size:.78rem; margin:0;}
+  hr.soft{border:none; border-top:1px solid var(--line-soft); margin:32px 0;}
+
+  @media print{
+    body{background:#fff;}
+    nav.toc{display:none;}
+    .finding,.tbl-scroll,.metrics{break-inside:avoid; page-break-inside:avoid;}
+  }
+
+:root,[data-theme]{--serif:var(--sans);}
+.cmp-p{max-width:78ch; line-height:1.55; margin:10px 0;}
+.cmp-ul{max-width:78ch; line-height:1.55; margin:8px 0 12px 20px;}
+.cmp-h3{font-size:1rem; margin:22px 0 6px;}
+.cmp-area{margin:12px 0;}
+.cmp-area .f-head{margin-bottom:-4px;}
+.blk-sub-body .tbl-scroll{margin:10px 0;}
+</style>
+<style>/* client brand palette override (audit-run-all styling parameters) */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--accent:#1d4b93;--accent-2:#7cc0ff;--brand-primary:#1d4b93;--brand-secondary:#7cc0ff;}
+@media (prefers-color-scheme: dark){:root{--accent:#1d4b93;--accent-2:#7cc0ff;--brand-primary:#1d4b93;--brand-secondary:#7cc0ff;}}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--accent-wash:#2f6fd6;--paper:#edf3fa;--accent-2:#1d4b93;}:root:not([data-theme="dark"]) header.mast{background:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, #7cc0ff 30%, transparent) 0%, transparent 60%),linear-gradient(135deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-bottom-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 30px -18px color-mix(in srgb, #1d4b93 70%, transparent);}:root:not([data-theme="dark"]) header.mast .eyebrow{color:rgba(255,255,255,.7);}:root:not([data-theme="dark"]) header.mast .eyebrow .dot{background:#7cc0ff;}:root:not([data-theme="dark"]) .metrics .metric{background:linear-gradient(160deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, #1d4b93 65%, transparent);}:root:not([data-theme="dark"]) .metrics .metric .val{color:#7cc0ff;}:root:not([data-theme="dark"]) .metrics .metric .cap{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast h1.title{color:#ffffff;}:root:not([data-theme="dark"]) header.mast h1.title span{color:#7cc0ff;}:root:not([data-theme="dark"]) header.mast .lede{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast .gb-mark{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast .pill{background:#ffffff;}:root:not([data-theme="dark"]) header.mast .pill.clean{color:#1d4b93;border-color:#1d4b93;}:root:not([data-theme="dark"]) .pill.clean{color:#1d4b93;}}
+:root[data-theme="light"]{--accent-wash:#2f6fd6;--paper:#edf3fa;--accent-2:#1d4b93;}
+:root[data-theme="light"] header.mast{background:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, #7cc0ff 30%, transparent) 0%, transparent 60%),linear-gradient(135deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-bottom-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 30px -18px color-mix(in srgb, #1d4b93 70%, transparent);}:root[data-theme="light"] header.mast .eyebrow{color:rgba(255,255,255,.7);}:root[data-theme="light"] header.mast .eyebrow .dot{background:#7cc0ff;}:root[data-theme="light"] .metrics .metric{background:linear-gradient(160deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, #1d4b93 65%, transparent);}:root[data-theme="light"] .metrics .metric .val{color:#7cc0ff;}:root[data-theme="light"] .metrics .metric .cap{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast h1.title{color:#ffffff;}:root[data-theme="light"] header.mast h1.title span{color:#7cc0ff;}:root[data-theme="light"] header.mast .lede{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast .gb-mark{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast .pill{background:#ffffff;}:root[data-theme="light"] header.mast .pill.clean{color:#1d4b93;border-color:#1d4b93;}:root[data-theme="light"] .pill.clean{color:#1d4b93;}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap mast-inner">
+  <p class="eyebrow"><span class="dot"></span> Great Blue &middot; Audit suites &middot; 2026-12-03</p>
+  <h1 class="title">Salesforce and HubSpot <span>Audits Compared</span></h1>
+  <p class="lede">What the HubSpot audit suite checks, how each check maps to the Salesforce suite you know, how we proved it, and where it differs.</p>
+</div></header>
+<nav class="toc"><div class="wrap toc-inner"><a href="#summary"><span class="num">01</span>Summary</a><a href="#concepts"><span class="num">02</span>Concepts for Salesforce people</a><a href="#areas"><span class="num">03</span>Area by area</a><a href="#issues"><span class="num">04</span>Issue types</a><a href="#validation"><span class="num">05</span>How it was validated</a><a href="#gaps"><span class="num">06</span>Where it is not one-to-one</a><a href="#speed"><span class="num">07</span>Speed and cost</a><span class="spacer"></span><button id="themeToggle" aria-label="Toggle color theme">Theme</button></div></nav>
+<main class="wrap">
+  <section class="stream" id="summary">
+    <div class="sec-head"><h2 class="sec-title">Summary</h2></div>
+    <p class="sec-sub">What we built and how it did.</p>
+    <p class="cmp-p">We built a HubSpot audit suite that runs the same way as the Salesforce suite. It reads the account through the API, never writes, and gives one report per area plus a run index page, in the same Great Blue theme.</p><div class="metrics"><div class="metric"><div class="val">12</div><div class="cap">HubSpot areas</div></div><div class="metric"><div class="val">10</div><div class="cap">Salesforce areas mapped</div></div><div class="metric"><div class="val">10 of 10</div><div class="cap">areas with plants at the pass bar (Professional)</div></div><div class="metric"><div class="val">0</div><div class="cap">false alarms after fixes (1 arguable)</div></div></div><p class="cmp-p">It has 12 areas: 3 direct ports, 6 re-scoped to the closest HubSpot risk, and 3 areas that only HubSpot needs.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce area</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot area</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Translation</th></tr></thead><tbody><tr data-i="0"><td class="name">Flow Catalog</td><td>Workflow catalog</td><td>Direct port</td></tr><tr data-i="1"><td class="name">Field Usage</td><td>Property usage</td><td>Direct port</td></tr><tr data-i="2"><td class="name">Validation Rules</td><td>Data rules</td><td>Re-scoped</td></tr><tr data-i="3"><td class="name">User Inventory</td><td>Users and teams</td><td>Direct port</td></tr><tr data-i="4"><td class="name">Email Alerts</td><td>Notifications</td><td>Re-scoped</td></tr><tr data-i="5"><td class="name">Workflows and Processes</td><td>Legacy assets</td><td>Re-scoped</td></tr><tr data-i="6"><td class="name">Installed Packages and API Usage</td><td>Apps and API usage</td><td>Re-scoped</td></tr><tr data-i="7"><td class="name">Report Hygiene</td><td>Reports and dashboards</td><td>Re-scoped</td></tr><tr data-i="8"><td class="name">Storage Trend</td><td>Records and limits</td><td>Re-scoped</td></tr><tr data-i="9"><td class="name">Duplicates</td><td>Duplicates</td><td>HubSpot-only area</td></tr><tr data-i="10"><td class="name">(none)</td><td>Associations</td><td>HubSpot-only area</td></tr><tr data-i="11"><td class="name">(none)</td><td>Lifecycle and ownership</td><td>HubSpot-only area</td></tr></tbody></table></div><script>
+  (function(){
+    var DATE=/^\d{4}-\d{2}-\d{2}/;
+    function isSortTh(el){
+      return el && el.nodeType===1 && el.tagName==='TH' && /(^|\s)sortable(\s|$)/.test(el.className||'');
+    }
+    function hit(e){
+      var el=e.target;
+      while(el && el.nodeType!==9 && !isSortTh(el)) el=el.parentNode;
+      return isSortTh(el)?el:null;
+    }
+    function groupRows(tbody){
+      var groups=[], byKey={}, trs=tbody.children, i, tr, k, n, g;
+      for(i=0;i<trs.length;i++){
+        tr=trs[i]; k=tr.getAttribute('data-i');
+        if(k===null) k='pos'+i;
+        g=byKey[k];
+        if(!g){
+          n=parseInt(k,10);
+          g={idx:isNaN(n)?i:n, trs:[], key:''};
+          byKey[k]=g; groups.push(g);
+        }
+        g.trs.push(tr);
+      }
+      return groups;
+    }
+    function sortBy(th){
+      var hrow=th.parentNode, table=th, tbody, col=-1, c, ths, t, cur, next, groups, g, cell, dateLike=false;
+      while(table && table.tagName!=='TABLE') table=table.parentNode;
+      if(!table || !table.tBodies.length) return;
+      tbody=table.tBodies[0];
+      for(c=0;c<hrow.children.length;c++){ if(hrow.children[c]===th){ col=c; break; } }
+      if(col<0) return;
+      cur=th.getAttribute('aria-sort');
+      next=cur==='ascending'?'descending':(cur==='descending'?'none':'ascending');
+      ths=hrow.querySelectorAll('th.sortable');
+      for(t=0;t<ths.length;t++) ths[t].setAttribute('aria-sort','none');
+      th.setAttribute('aria-sort',next);
+      groups=groupRows(tbody);
+      for(g=0;g<groups.length;g++){
+        cell=groups[g].trs[0].cells[col];
+        groups[g].key=cell?String(cell.textContent||cell.innerText||'').replace(/^\s+|\s+$/g,''):'';
+        if(DATE.test(groups[g].key)) dateLike=true;
+      }
+      groups.sort(function(a,b){
+        var r=0, am, bm, ak, bk;
+        if(next!=='none'){
+          if(dateLike){
+            am=DATE.exec(a.key); bm=DATE.exec(b.key);
+            ak=am?am[0]:''; bk=bm?bm[0]:'';   /* '' (e.g. "Never") sorts before every date */
+            r=ak<bk?-1:(ak>bk?1:0);
+          } else {
+            r=a.key.localeCompare(b.key, undefined, {sensitivity:'base', numeric:true});
+          }
+          if(next==='descending') r=-r;
+        }
+        return r || (a.idx-b.idx);
+      });
+      for(g=0;g<groups.length;g++){
+        for(t=0;t<groups[g].trs.length;t++) tbody.appendChild(groups[g].trs[t]);
+      }
+    }
+    document.addEventListener('click', function(e){
+      var th=hit(e); if(th){ sortBy(th); }
+    });
+    document.addEventListener('keydown', function(e){
+      var th=hit(e), k;
+      if(!th) return;
+      k=e.key||e.keyCode;
+      if(k==='Enter'||k===' '||k==='Spacebar'||k===13||k===32){ e.preventDefault(); sortBy(th); }
+    });
+  })();
+</script><h3 class="cmp-h3">Headline result</h3><p class="cmp-p">We tested the suite blind on seeded test accounts. The scores are from the Professional account. The Enterprise account was spot-checked, and full Enterprise scoring is the next step. On Professional, every area that had planted issues met the pass bar: every High issue found, 90% or more found overall, and no false alarms. Two areas, users and teams and apps and API usage, had no plants because the test accounts cannot hold them.</p><p class="cmp-p">A full run of all 12 areas on the Professional account gives 4 Risk, 4 Watch and 4 Clean areas, with 12 High, 41 Medium and 114 Low flags.</p><h3 class="cmp-h3">What is not one-to-one</h3><ul class="cmp-ul"><li>HubSpot has no formula validation rules, no workflow versions, no loops and no storage meter, so those Salesforce checks have no counterpart.</li><li>Some facts have no API: workflow error counts, installed apps, seats, the contact tier. These show as Limited Data.</li><li>HubSpot links records with associations, not lookup fields, so it needs its own Associations area.</li><li>Section 6 lists every gap.</li></ul>
+  </section>
+  <section class="stream" id="concepts">
+    <div class="sec-head"><h2 class="sec-title">Concepts for Salesforce people</h2></div>
+    <p class="sec-sub">The words change. Most ideas carry over.</p>
+    <p class="cmp-p">Each Salesforce idea and its HubSpot match. The last column says what behaves differently.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">What is different</th></tr></thead><tbody><tr data-i="0"><td class="name">Org</td><td>Account (also called a portal)</td><td>Identified by a number, the portal id. One account can hold several hubs (Marketing, Sales, Service, Data), each with its own tier.</td></tr><tr data-i="1"><td class="name">Account</td><td>Company</td><td>Same idea. A contact can be on more than one company.</td></tr><tr data-i="2"><td class="name">Contact</td><td>Contact</td><td>Same idea. Most HubSpot data hangs off contacts.</td></tr><tr data-i="3"><td class="name">Lead</td><td>Contact at lifecycle stage Lead</td><td>HubSpot tracks the funnel on the contact itself with a lifecycle stage. There is no lead conversion step.</td></tr><tr data-i="4"><td class="name">Opportunity</td><td>Deal</td><td>Deals live in pipelines. Each deal stage has a win probability.</td></tr><tr data-i="5"><td class="name">Case</td><td>Ticket</td><td>Tickets also live in pipelines, with open and closed stages.</td></tr><tr data-i="6"><td class="name">Field</td><td>Property</td><td>HubSpot ships many default properties. The audit measures them but never calls them cleanup candidates.</td></tr><tr data-i="7"><td class="name">Picklist</td><td>Enumeration property (options)</td><td>A value that is not an option is accepted by some paths, so the audit checks values written by workflows.</td></tr><tr data-i="8"><td class="name">Formula field, roll-up summary</td><td>Calculation property, rollup property</td><td>Rollups add up values from associated records.</td></tr><tr data-i="9"><td class="name">Lookup, master-detail</td><td>Association</td><td>A separate link between two records, not a field on either. See the note below.</td></tr><tr data-i="10"><td class="name">Validation rule</td><td>Property validation rule</td><td>One property at a time: number range, length, decimals, regex. No formulas and no on/off switch.</td></tr><tr data-i="11"><td class="name">Sales process, stages</td><td>Pipeline and stages</td><td>Closed won is a stage at 100%, closed lost a stage at 0%.</td></tr><tr data-i="12"><td class="name">Flow</td><td>Workflow</td><td>Triggered by filters, events, a schedule or by hand. Re-enrollment is off by default.</td></tr><tr data-i="13"><td class="name">Workflow Rule, Process Builder</td><td>Classic contact workflow</td><td>The older workflow engine. Still runs, still listed by a legacy API.</td></tr><tr data-i="14"><td class="name">Apex</td><td>Custom code action</td><td>JavaScript or Python inside one workflow step. Secrets are attached to the step, not stored in the code.</td></tr><tr data-i="15"><td class="name">Email alert</td><td>Internal notification action</td><td>A workflow step that emails, notifies or assigns a task to users, teams or the record owner.</td></tr><tr data-i="16"><td class="name">License</td><td>Seat</td><td>Which paid tools a user can use. The API does not return seats.</td></tr><tr data-i="17"><td class="name">Profile, permission set</td><td>Permissions, super admin</td><td>A super admin can do everything, like Modify All Data.</td></tr><tr data-i="18"><td class="name">Role hierarchy, public groups</td><td>Teams (and roles on Enterprise)</td><td>Teams decide whose records a user can see.</td></tr><tr data-i="19"><td class="name">Record owner</td><td>Owner property</td><td>A deactivated user stays behind as an archived owner, still on records.</td></tr><tr data-i="20"><td class="name">Managed package</td><td>Marketplace app</td><td>No API lists the apps installed in an account.</td></tr><tr data-i="21"><td class="name">Report last run date</td><td>Report last viewed date</td><td>Read through the Reporting API, which is still in beta.</td></tr><tr data-i="22"><td class="name">Data and file storage</td><td>Record limits and the marketing contact tier</td><td>HubSpot bills on marketing contacts, not on storage.</td></tr><tr data-i="23"><td class="name">Sandbox</td><td>Developer test account</td><td>Free, up to 10, set to the tier we want to test. Enterprise also has a standard sandbox.</td></tr><tr data-i="24"><td class="name">sf CLI</td><td>HubSpot CLI plus a service key</td><td>The audit reads with a service key: read-only scopes, chosen per key.</td></tr><tr data-i="25"><td class="name">SOQL</td><td>Search API</td><td>Filters only, no joins, 10,000 results at most. HubSpot allows 5 Search calls per second, and the audit runs at about 4 to stay under it.</td></tr><tr data-i="26"><td class="name">Duplicate rules</td><td>Duplicate management</td><td>Contacts and companies only. A merge cannot be undone.</td></tr></tbody></table></div><h3 class="cmp-h3">Associations, in plain words</h3><p class="cmp-p">In Salesforce a link is a field. An Opportunity has one AccountId. People on the Opportunity are added as Contact Roles.</p><p class="cmp-p">In HubSpot a link is an association. It is a record of its own that joins two records. A deal is linked to a company, and separately to each contact on the deal. Nothing forces the two to agree: a deal can have contacts and no company, or a company and no contacts.</p><p class="cmp-p">Associations can carry labels, such as Primary. A contact on three companies should have one Primary company. Reports, views and rollups follow the associations, so a missing link hides the record from them.</p><p class="cmp-p">This is why the HubSpot suite has its own Associations area. Salesforce needs no such check, because the lookup field is on the record.</p>
+  </section>
+  <section class="stream" id="areas">
+    <div class="sec-head"><h2 class="sec-title">Area by area</h2></div>
+    <p class="sec-sub">Each Salesforce area, its HubSpot counterpart, and the checks side by side.</p>
+    <p class="cmp-p">One card per area. Open a card to see the checks side by side and one example from each platform. Translation types: a direct port runs the same checks on new data, re-scoped checks the closest HubSpot risk, HubSpot-only covers a risk Salesforce does not have or does not run.</p><div class="cmp-area" id="area-workflow-catalog"><div class="f-head"><span class="pill clean">Direct port</span></div><details class="blk-sub"><summary>Flow Catalog to Workflow catalog<span class="blk-sub-count">7 same, 9 close, 5 HubSpot-only, 3 no HubSpot equivalent</span></summary><div class="blk-sub-body"><p class="cmp-p">Same job: read every automation as data, score its size, and tier each problem High, Medium or Low.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">Hardcoded Id that no longer resolves (High)</td><td>Hardcoded owner, user or team id that is deactivated or does not exist (High)</td><td>Same</td><td></td></tr><tr data-i="1"><td class="name">Hardcoded Id that resolves today (Medium)</td><td>Hardcoded id that resolves today (Medium)</td><td>Same</td><td></td></tr><tr data-i="2"><td class="name">Empty variable written to a record, blanking data (High)</td><td>Edit record step that writes an empty value (High), with how many records hold a value today</td><td>Same</td><td></td></tr><tr data-i="3"><td class="name">Self-triggering re-entry (High)</td><td>Re-enrollment loop that flips a value (High), re-enrollment on a watched property (Medium)</td><td>Close</td><td>HubSpot loops come from re-enrollment.</td></tr><tr data-i="4"><td class="name">No entry criteria on a record-triggered flow (Medium)</td><td>No enrollment criteria, or criteria every record meets (Medium)</td><td>Close</td><td>HubSpot also catches filters that match everything.</td></tr><tr data-i="5"><td class="name">Unreachable rule or dead logic (Medium)</td><td>Criteria that can never match (High or Medium), branch that can never run (Medium)</td><td>Close</td><td></td></tr><tr data-i="6"><td class="name">Incomplete field mapping, address without Country (Medium)</td><td>Copy step that fills only part of the address group (Medium)</td><td>Same</td><td></td></tr><tr data-i="7"><td class="name">Missing null guard (Medium)</td><td>Copy from an associated record with no &quot;is known&quot; check (Medium)</td><td>Close</td><td></td></tr><tr data-i="8"><td class="name">Boundary and date logic errors (Medium)</td><td>Fixed date already in the past written to a date property (High)</td><td>Close</td><td></td></tr><tr data-i="9"><td class="name">Record operations with no fault path (shown in the summary)</td><td>Custom code or webhook step with no failure handling (Medium)</td><td>Close</td><td>HubSpot flags each step.</td></tr><tr data-i="10"><td class="name">Overlap with another flow doing the same job (Low)</td><td>Two workflows writing different values to one property (Medium or Low), duplicate workflows (Low)</td><td>Close</td><td></td></tr><tr data-i="11"><td class="name">Obsolete or DEPRECATED flow (Low)</td><td>Workflow that is off, or named as retired (Low)</td><td>Same</td><td></td></tr><tr data-i="12"><td class="name">Scheduled flow whose run date passed (Low)</td><td>Delay-until-date step whose date passed (Low)</td><td>Same</td><td></td></tr><tr data-i="13"><td class="name">Leftover build artifacts, label typos (Low)</td><td>Leftover copy names such as &quot;Copy of&quot; (Low)</td><td>Close</td><td></td></tr><tr data-i="14"><td class="name">Unused variables and formulas (Low)</td><td>Steps not connected to the start, no actions (Low)</td><td>Close</td><td></td></tr><tr data-i="15"><td class="name">Weighted size score and tiers</td><td>Same weights and tiers, line count scaled to match</td><td>Same</td><td>One HubSpot action is about 17 JSON lines against about 58 XML lines.</td></tr><tr data-i="16"><td class="name">Active version behind latest (Medium)</td><td>(none) HubSpot workflows have no versions</td><td>No HubSpot equivalent</td><td>No versions to compare.</td></tr><tr data-i="17"><td class="name">Update or create inside a loop (High)</td><td>(none) HubSpot workflows have no loops</td><td>No HubSpot equivalent</td><td>No loop step exists.</td></tr><tr data-i="18"><td class="name">Flow Errors section (failed interviews)</td><td>(none) workflow error counts</td><td>No HubSpot equivalent</td><td>Error counts are shown only in the HubSpot app. No API.</td></tr><tr data-i="19"><td class="name">(none)</td><td>Credential-looking literal in custom code (High), shown masked</td><td>HubSpot-only</td><td></td></tr><tr data-i="20"><td class="name">(none)</td><td>Active workflow that sends records to a workflow that is off (High)</td><td>HubSpot-only</td><td></td></tr><tr data-i="21"><td class="name">(none)</td><td>Custom code that reads a secret that is not attached (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="22"><td class="name">(none)</td><td>Value that is not an option of the property, or fails its validation rule (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="23"><td class="name">(none)</td><td>Workflow that is off while a list still filters on it (Medium)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>A client org: a sample of about one flow in six. About 100 flags in the sample, roughly one in ten High and half Medium. No record operation in the sample had a fault path. A few hardcoded record ids.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Test account: 56 workflows cataloged. 7 High, 17 Medium and 78 Low flags, for example empty values written over data, loops that flip a value, and credentials in code.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-property-usage"><div class="f-head"><span class="pill clean">Direct port</span></div><details class="blk-sub"><summary>Field Usage to Property usage<span class="blk-sub-count">4 same, 3 close, 1 HubSpot-only</span></summary><div class="blk-sub-body"><p class="cmp-p">Same job: how full each field is, what uses it, and which fields are dead weight.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">Population percent per custom field</td><td>Fill percent per property, one Search count each</td><td>Same</td><td></td></tr><tr data-i="1"><td class="name">Delete candidates: unused and not referenced</td><td>Under 1% filled, no reference found</td><td>Same</td><td></td></tr><tr data-i="2"><td class="name">Unused but referenced</td><td>Under 1% filled, at least one reference</td><td>Same</td><td></td></tr><tr data-i="3"><td class="name">Managed package fields set aside</td><td>App-owned properties set aside (read-only or an integration&#x27;s group)</td><td>Close</td><td></td></tr><tr data-i="4"><td class="name">Formula and roll-up fields</td><td>Calculation, rollup and score properties</td><td>Same</td><td></td></tr><tr data-i="5"><td class="name">References from automation, layouts and reports</td><td>References from workflows, lists, forms and calculated properties</td><td>Close</td><td>The Reporting API does not say which properties a report uses.</td></tr><tr data-i="6"><td class="name">Custom fields only</td><td>All properties measured, default ones shown apart and never in a cleanup bucket</td><td>Close</td><td></td></tr><tr data-i="7"><td class="name">(none)</td><td>Near-duplicate labels, extra spaces, default-style names (Low)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>A client org: about 4,800 custom fields on about 220 objects. About 17% unused: about 100 delete candidates and about 140 unused but still referenced.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Professional test account: 8 delete candidates among the custom properties. Enterprise: 10 delete candidates among the custom properties.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-data-rules"><div class="f-head"><span class="pill watch">Re-scoped</span></div><details class="blk-sub"><summary>Validation Rules to Data rules<span class="blk-sub-count">4 close, 5 HubSpot-only, 2 no HubSpot equivalent</span></summary><div class="blk-sub-body"><p class="cmp-p">HubSpot has no formula validation rules. The area checks the rules HubSpot does have, required form fields, the pipelines, and the bad data those rules should stop.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">Validation rule catalog (formulas)</td><td>Property validation rules: number range, length, decimals, regex</td><td>Close</td><td>No formulas in HubSpot.</td></tr><tr data-i="1"><td class="name">Share of rules inactive (Watch over 20%)</td><td>(none) rule on/off state</td><td>No HubSpot equivalent</td><td>HubSpot rules have no on/off switch.</td></tr><tr data-i="2"><td class="name">Same rule name on several objects with different states</td><td>(none)</td><td>No HubSpot equivalent</td><td>No rule names or states.</td></tr><tr data-i="3"><td class="name">Formula overlap, contradiction, bypass</td><td>Impossible bounds or a regex that does not compile (High), a rule that rejects nothing (Low)</td><td>Close</td><td></td></tr><tr data-i="4"><td class="name">Stale field references in formulas</td><td>Required form field that maps to a removed property (Medium)</td><td>Close</td><td></td></tr><tr data-i="5"><td class="name">Opportunity stage matrix (required fields per stage)</td><td>Deal and ticket stage matrix: probability, won and lost stages, order, empty stages</td><td>Close</td><td>Required-on-stage properties have no API.</td></tr><tr data-i="6"><td class="name">(none)</td><td>Current values that would fail a rule at the next save (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="7"><td class="name">(none)</td><td>Required hidden form field with no default (High)</td><td>HubSpot-only</td><td></td></tr><tr data-i="8"><td class="name">(none)</td><td>Deal amount far above the pipeline median (High)</td><td>HubSpot-only</td><td></td></tr><tr data-i="9"><td class="name">(none)</td><td>Won deals with no amount or close date, late-stage deals at 0, stale close dates (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="10"><td class="name">(none)</td><td>Email domains one or two letters off a common provider (Medium)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>A client org: about 4 in 10 validation rules were inactive, which made the area Watch.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Test account: 72 rules, required fields and stages checked. 2 High, 10 Medium, 13 Low, for example a deal pipeline with no won stage and amount outliers.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-users-teams"><div class="f-head"><span class="pill clean">Direct port</span></div><details class="blk-sub"><summary>User Inventory to Users and teams<span class="blk-sub-count">4 same, 1 close, 2 HubSpot-only, 1 no HubSpot equivalent</span></summary><div class="blk-sub-body"><p class="cmp-p">Same job: who can get in, who has full rights, and which accounts look like integrations.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">Active user inventory in tabs</td><td>Same tabs, plus No Team and Stale Users</td><td>Same</td><td></td></tr><tr data-i="1"><td class="name">Count of System Administrators</td><td>Count of super admins (Watch over 5, or over 10% of 20+ users)</td><td>Same</td><td></td></tr><tr data-i="2"><td class="name">Integration users by name (api, integration, svc)</td><td>Same patterns, whole word only</td><td>Same</td><td></td></tr><tr data-i="3"><td class="name">Stale users (no login in 90 days)</td><td>Login history API, 90 days</td><td>Same</td><td></td></tr><tr data-i="4"><td class="name">Elevated profiles and permission sets</td><td>Super admin flag and roles (Enterprise)</td><td>Close</td><td>Per-user permission detail is not read.</td></tr><tr data-i="5"><td class="name">License type per user</td><td>(none) seats</td><td>No HubSpot equivalent</td><td>The users API does not return seats.</td></tr><tr data-i="6"><td class="name">(none)</td><td>Records still owned by deactivated owners (Risk)</td><td>HubSpot-only</td><td></td></tr><tr data-i="7"><td class="name">(none)</td><td>Users with no team when teams exist (Watch)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>A client org: a handful of System Administrators among about 150 active users, and a couple of integration users.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Test account: 1 user, Clean. A test account holds one user, so the checks were not tested with planted issues.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-notifications"><div class="f-head"><span class="pill watch">Re-scoped</span></div><details class="blk-sub"><summary>Email Alerts to Notifications<span class="blk-sub-count">3 same, 1 close, 5 HubSpot-only</span></summary><div class="blk-sub-body"><p class="cmp-p">HubSpot has no stand-alone email alert. Notifications are workflow steps, form settings, email senders and sequences.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">Alert recipient inactive or deleted</td><td>Recipient user deactivated or missing (High)</td><td>Same</td><td></td></tr><tr data-i="1"><td class="name">Active alerts only (derived)</td><td>A workflow that is off drops each flag one step</td><td>Same</td><td></td></tr><tr data-i="2"><td class="name">Alerts naming specific users</td><td>Hardcoded active user recipient (Medium)</td><td>Same</td><td></td></tr><tr data-i="3"><td class="name">Used by flows and workflow rules</td><td>Each notification lists its workflow</td><td>Close</td><td></td></tr><tr data-i="4"><td class="name">(none)</td><td>Team that is missing or empty, or no recipient at all (High)</td><td>HubSpot-only</td><td></td></tr><tr data-i="5"><td class="name">(none)</td><td>Email address outside every user&#x27;s domain (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="6"><td class="name">(none)</td><td>Marketing email reply-to of a deactivated owner, sequences of a deactivated user (High)</td><td>HubSpot-only</td><td></td></tr><tr data-i="7"><td class="name">(none)</td><td>Form submission notifications, same rules</td><td>HubSpot-only</td><td></td></tr><tr data-i="8"><td class="name">(none)</td><td>Two workflows sending the same notification (Low)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>A client org: a few dozen email alerts. One was routed to an inactive user, and that alert was itself inactive, so the area was Clean.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Test account: 27 notification actions. 1 Medium and 2 Low, for example a notification with no recipient.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-legacy-assets"><div class="f-head"><span class="pill watch">Re-scoped</span></div><details class="blk-sub"><summary>Workflows and Processes to Legacy assets<span class="blk-sub-count">2 close, 5 HubSpot-only</span></summary><div class="blk-sub-body"><p class="cmp-p">Both list what should be migrated. Salesforce has Workflow Rules and Process Builder. HubSpot has classic workflows, legacy forms, classic emails and static lists.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">Active Workflow Rules and processes (Watch)</td><td>Classic contact workflow still on (Medium), workflow only the legacy API lists (Low)</td><td>Close</td><td></td></tr><tr data-i="1"><td class="name">Overlap with Flows on the same object</td><td>Covered by the workflow catalog&#x27;s same-property check</td><td>Close</td><td></td></tr><tr data-i="2"><td class="name">(none)</td><td>Legacy-editor and legacy-type forms, classic template emails</td><td>HubSpot-only</td><td></td></tr><tr data-i="3"><td class="name">(none)</td><td>Assets named as retired or old, still in use (Medium) or not (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="4"><td class="name">(none)</td><td>Empty static lists, static lists copying an active list (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="5"><td class="name">(none)</td><td>Forms with no submissions that nothing uses (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="6"><td class="name">(none)</td><td>Retired API key parameter in a webhook or code (Medium)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>A client org: a few dozen active legacy automations, mostly Workflow Rules with a few processes, on a handful of objects.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Test account: 13 legacy or retired-looking assets. 1 Medium (still in use) and 12 Low.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-apps-api"><div class="f-head"><span class="pill watch">Re-scoped</span></div><details class="blk-sub"><summary>Installed Packages and API Usage to Apps and API usage<span class="blk-sub-count">2 close, 4 HubSpot-only, 1 no HubSpot equivalent</span></summary><div class="blk-sub-body"><p class="cmp-p">API usage carries over. Installed apps do not, because HubSpot has no API that lists them. The area reads what connects to the account instead.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">API calls vs the daily limit (Watch 70%, Risk 90%)</td><td>API calls vs the daily limit (Medium at 80%)</td><td>Close</td><td>Thresholds differ.</td></tr><tr data-i="1"><td class="name">Installed packages and versions, over 2 majors behind</td><td>(none) installed apps</td><td>No HubSpot equivalent</td><td>No API lists installed apps. Shown as Limited Data.</td></tr><tr data-i="2"><td class="name">Package purpose for each package</td><td>Apps and keys seen in security activity</td><td>Close</td><td></td></tr><tr data-i="3"><td class="name">(none)</td><td>Webhook on plain http, or to a tunnel or test host (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="4"><td class="name">(none)</td><td>More than 5 webhook hosts (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="5"><td class="name">(none)</td><td>Integration-style user with super admin (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="6"><td class="name">(none)</td><td>Custom code secrets and integration-created properties (inventory)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>A client org: a few dozen installed packages, about a quarter of them behind the current version. API use under 1% of the daily limit.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Test account: 0.0% of the daily API limit, Clean. Installed apps shown as Limited Data.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-reports-dashboards"><div class="f-head"><span class="pill watch">Re-scoped</span></div><details class="blk-sub"><summary>Report Hygiene to Reports and dashboards<span class="blk-sub-count">2 close, 3 HubSpot-only</span></summary><div class="blk-sub-body"><p class="cmp-p">Same goal, deletion candidates. HubSpot&#x27;s Reporting API is a public beta, read only, and returns less than Salesforce.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">Report never run, or stale past 12 months</td><td>Report never viewed, or stale past the window (Low)</td><td>Close</td><td>The beta returned no last-viewed date, so this shows as Limited Data today.</td></tr><tr data-i="1"><td class="name">Candidates grouped by folder with owner</td><td>Report owned by a deactivated user (Low)</td><td>Close</td><td>The beta returned no owner.</td></tr><tr data-i="2"><td class="name">Dashboard staleness (not measurable)</td><td>Dashboard with no reports (Medium), owned by a deactivated user (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="3"><td class="name">(none)</td><td>Report on no dashboard with no view (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="4"><td class="name">(none)</td><td>Reports with the same name, unedited copies (Low)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>A client org: about three in four reports were deletion candidates. Most were stale, about one in five had never run.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Test account: 27 reports. 5 Low, for example copies on no dashboard and two reports with the same name.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-records-limits"><div class="f-head"><span class="pill watch">Re-scoped</span></div><details class="blk-sub"><summary>Storage Trend to Records and limits<span class="blk-sub-count">2 close, 3 HubSpot-only, 1 no HubSpot equivalent</span></summary><div class="blk-sub-body"><p class="cmp-p">HubSpot does not bill on storage. The closest risks are record and object limits and the marketing contact tier.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">Data and file storage vs limit (Watch 70%, Risk 85%)</td><td>Records, custom objects, properties, pipelines, labels and lists vs limit (Medium at 80%)</td><td>Close</td><td></td></tr><tr data-i="1"><td class="name">One object at 25% or more of data storage</td><td>(none)</td><td>No HubSpot equivalent</td><td>No storage meter per object.</td></tr><tr data-i="2"><td class="name">Growth by year (records and files)</td><td>Records by year created, files by upload year (counts, not MB)</td><td>Close</td><td></td></tr><tr data-i="3"><td class="name">(none)</td><td>Marketing vs non-marketing contacts</td><td>HubSpot-only</td><td>The tier paid for has no API.</td></tr><tr data-i="4"><td class="name">(none)</td><td>Placeholder or junk contacts that count toward the tier (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="5"><td class="name">(none)</td><td>Non-marketing contacts that were sent marketing email (Low)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>A client org: data storage under 10% used, file storage under 5%. The largest object was under 20% of data storage, so no concentration.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Professional test account: 1,200 contacts. 1 Low, placeholder contacts. Enterprise: 2,600 contacts. 1 Low, placeholder contacts.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-duplicates"><div class="f-head"><span class="pill clean">HubSpot-only area</span></div><details class="blk-sub"><summary>Duplicates to Duplicates<span class="blk-sub-count">1 same, 1 close, 3 HubSpot-only, 1 no HubSpot equivalent</span></summary><div class="blk-sub-body"><p class="cmp-p">The Salesforce skill matches Contacts and Leads by email, reports counts only, and is left out of the standard run. In HubSpot it is cheap and in the standard run, with a link to each record.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">Contacts and Leads by email (counts only)</td><td>Contacts by email, by plus-address variant, by name and company</td><td>Close</td><td></td></tr><tr data-i="1"><td class="name">Risk when 10% or more of records are in groups</td><td>Same rule</td><td>Same</td><td></td></tr><tr data-i="2"><td class="name">Split by created before or after 2020</td><td>(none)</td><td>No HubSpot equivalent</td><td>Not asked for yet.</td></tr><tr data-i="3"><td class="name">(none)</td><td>Companies by domain and by name</td><td>HubSpot-only</td><td></td></tr><tr data-i="4"><td class="name">(none)</td><td>Deals by name and company, tickets by subject and contact</td><td>HubSpot-only</td><td></td></tr><tr data-i="5"><td class="name">(none)</td><td>Look-alikes set aside with the reason</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>Not in the standard Salesforce run, so no client figure.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Professional test account: 22 duplicate groups, each with links to every record. Enterprise: 18 duplicate groups, each with links to every record.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-associations"><div class="f-head"><span class="pill clean">HubSpot-only area</span></div><details class="blk-sub"><summary>Associations (HubSpot only)<span class="blk-sub-count">6 HubSpot-only</span></summary><div class="blk-sub-body"><p class="cmp-p">Salesforce lookups are fields on the record. HubSpot links are separate associations that can be missing or wrong.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">(none)</td><td>Open deals with no contact and no company (High)</td><td>HubSpot-only</td><td></td></tr><tr data-i="1"><td class="name">(none)</td><td>Business contacts with no company, deals with no contact or no company (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="2"><td class="name">(none)</td><td>Contact on a company that does not match its email domain (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="3"><td class="name">(none)</td><td>Record on 2 or more companies with no Primary label (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="4"><td class="name">(none)</td><td>Free-mail contacts with no company, tickets with no contact, empty companies (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="5"><td class="name">(none)</td><td>Association labels in use, per object pair</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>No Salesforce area.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Professional test account: 38 records missing a link or on the wrong company. 1 High. Enterprise: 36 records missing a link or on the wrong company. 1 High.</td></tr></tbody></table></div></div></details></div><div class="cmp-area" id="area-lifecycle-ownership"><div class="f-head"><span class="pill clean">HubSpot-only area</span></div><details class="blk-sub"><summary>Lifecycle and ownership (HubSpot only)<span class="blk-sub-count">5 HubSpot-only</span></summary><div class="blk-sub-body"><p class="cmp-p">HubSpot keeps the funnel on the contact as a lifecycle stage, so stages can disagree with deals.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Parity</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Note</th></tr></thead><tbody><tr data-i="0"><td class="name">(none)</td><td>Contacts on a won deal still at an early stage (High)</td><td>HubSpot-only</td><td></td></tr><tr data-i="1"><td class="name">(none)</td><td>Open high or urgent tickets with no owner (High)</td><td>HubSpot-only</td><td></td></tr><tr data-i="2"><td class="name">(none)</td><td>Customers with no won deal (tiered by share)</td><td>HubSpot-only</td><td></td></tr><tr data-i="3"><td class="name">(none)</td><td>Opportunity contacts with no deal, stages stuck 180 days, stages that moved back (Medium)</td><td>HubSpot-only</td><td></td></tr><tr data-i="4"><td class="name">(none)</td><td>Lead status that does not fit the stage, funnel contacts with no owner (Medium)</td><td>HubSpot-only</td><td></td></tr></tbody></table></div><div class="tbl-scroll"><table><thead><tr><th scope="col">Platform</th><th scope="col">Example</th></tr></thead><tbody><tr data-i="0"><td class="name">Salesforce</td><td>No Salesforce area.</td></tr><tr data-i="1"><td class="name">HubSpot</td><td>Professional test account: 12 records flagged High, for example won-deal contacts still at lead. Enterprise: 7 records flagged High, for example won-deal contacts still at lead.</td></tr></tbody></table></div></div></details></div>
+  </section>
+  <section class="stream" id="issues">
+    <div class="sec-head"><h2 class="sec-title">Issue types</h2></div>
+    <p class="sec-sub">Every Salesforce issue type and where it went.</p>
+    <p class="cmp-p">Every issue type the Salesforce reports flag, and the HubSpot check that covers it. 56 issue types: 19 same, 27 close, 1 HubSpot-only, 9 no HubSpot equivalent. Click a header to sort.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce issue type</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Salesforce area</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">HubSpot check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Status</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Why</th></tr></thead><tbody><tr data-i="0"><td class="name">Hardcoded Id that no longer resolves (High)</td><td>Flow Catalog</td><td>Hardcoded owner, user or team id that is deactivated or does not exist (High)</td><td>Same</td><td></td></tr><tr data-i="1"><td class="name">Hardcoded Id that resolves today (Medium)</td><td>Flow Catalog</td><td>Hardcoded id that resolves today (Medium)</td><td>Same</td><td></td></tr><tr data-i="2"><td class="name">Empty variable written to a record, blanking data (High)</td><td>Flow Catalog</td><td>Edit record step that writes an empty value (High), with how many records hold a value today</td><td>Same</td><td></td></tr><tr data-i="3"><td class="name">Self-triggering re-entry (High)</td><td>Flow Catalog</td><td>Re-enrollment loop that flips a value (High), re-enrollment on a watched property (Medium)</td><td>Close</td><td>HubSpot loops come from re-enrollment.</td></tr><tr data-i="4"><td class="name">No entry criteria on a record-triggered flow (Medium)</td><td>Flow Catalog</td><td>No enrollment criteria, or criteria every record meets (Medium)</td><td>Close</td><td>HubSpot also catches filters that match everything.</td></tr><tr data-i="5"><td class="name">Unreachable rule or dead logic (Medium)</td><td>Flow Catalog</td><td>Criteria that can never match (High or Medium), branch that can never run (Medium)</td><td>Close</td><td></td></tr><tr data-i="6"><td class="name">Incomplete field mapping, address without Country (Medium)</td><td>Flow Catalog</td><td>Copy step that fills only part of the address group (Medium)</td><td>Same</td><td></td></tr><tr data-i="7"><td class="name">Missing null guard (Medium)</td><td>Flow Catalog</td><td>Copy from an associated record with no &quot;is known&quot; check (Medium)</td><td>Close</td><td></td></tr><tr data-i="8"><td class="name">Boundary and date logic errors (Medium)</td><td>Flow Catalog</td><td>Fixed date already in the past written to a date property (High)</td><td>Close</td><td></td></tr><tr data-i="9"><td class="name">Record operations with no fault path (shown in the summary)</td><td>Flow Catalog</td><td>Custom code or webhook step with no failure handling (Medium)</td><td>Close</td><td>HubSpot flags each step.</td></tr><tr data-i="10"><td class="name">Overlap with another flow doing the same job (Low)</td><td>Flow Catalog</td><td>Two workflows writing different values to one property (Medium or Low), duplicate workflows (Low)</td><td>Close</td><td></td></tr><tr data-i="11"><td class="name">Obsolete or DEPRECATED flow (Low)</td><td>Flow Catalog</td><td>Workflow that is off, or named as retired (Low)</td><td>Same</td><td></td></tr><tr data-i="12"><td class="name">Scheduled flow whose run date passed (Low)</td><td>Flow Catalog</td><td>Delay-until-date step whose date passed (Low)</td><td>Same</td><td></td></tr><tr data-i="13"><td class="name">Leftover build artifacts, label typos (Low)</td><td>Flow Catalog</td><td>Leftover copy names such as &quot;Copy of&quot; (Low)</td><td>Close</td><td></td></tr><tr data-i="14"><td class="name">Unused variables and formulas (Low)</td><td>Flow Catalog</td><td>Steps not connected to the start, no actions (Low)</td><td>Close</td><td></td></tr><tr data-i="15"><td class="name">Weighted size score and tiers</td><td>Flow Catalog</td><td>Same weights and tiers, line count scaled to match</td><td>Same</td><td>One HubSpot action is about 17 JSON lines against about 58 XML lines.</td></tr><tr data-i="16"><td class="name">Active version behind latest (Medium)</td><td>Flow Catalog</td><td>(none) HubSpot workflows have no versions</td><td>No HubSpot equivalent</td><td>No versions to compare.</td></tr><tr data-i="17"><td class="name">Update or create inside a loop (High)</td><td>Flow Catalog</td><td>(none) HubSpot workflows have no loops</td><td>No HubSpot equivalent</td><td>No loop step exists.</td></tr><tr data-i="18"><td class="name">Flow Errors section (failed interviews)</td><td>Flow Catalog</td><td>(none) workflow error counts</td><td>No HubSpot equivalent</td><td>Error counts are shown only in the HubSpot app. No API.</td></tr><tr data-i="19"><td class="name">Population percent per custom field</td><td>Field Usage</td><td>Fill percent per property, one Search count each</td><td>Same</td><td></td></tr><tr data-i="20"><td class="name">Delete candidates: unused and not referenced</td><td>Field Usage</td><td>Under 1% filled, no reference found</td><td>Same</td><td></td></tr><tr data-i="21"><td class="name">Unused but referenced</td><td>Field Usage</td><td>Under 1% filled, at least one reference</td><td>Same</td><td></td></tr><tr data-i="22"><td class="name">Managed package fields set aside</td><td>Field Usage</td><td>App-owned properties set aside (read-only or an integration&#x27;s group)</td><td>Close</td><td></td></tr><tr data-i="23"><td class="name">Formula and roll-up fields</td><td>Field Usage</td><td>Calculation, rollup and score properties</td><td>Same</td><td></td></tr><tr data-i="24"><td class="name">References from automation, layouts and reports</td><td>Field Usage</td><td>References from workflows, lists, forms and calculated properties</td><td>Close</td><td>The Reporting API does not say which properties a report uses.</td></tr><tr data-i="25"><td class="name">Custom fields only</td><td>Field Usage</td><td>All properties measured, default ones shown apart and never in a cleanup bucket</td><td>Close</td><td></td></tr><tr data-i="26"><td class="name">Validation rule catalog (formulas)</td><td>Validation Rules</td><td>Property validation rules: number range, length, decimals, regex</td><td>Close</td><td>No formulas in HubSpot.</td></tr><tr data-i="27"><td class="name">Share of rules inactive (Watch over 20%)</td><td>Validation Rules</td><td>(none) rule on/off state</td><td>No HubSpot equivalent</td><td>HubSpot rules have no on/off switch.</td></tr><tr data-i="28"><td class="name">Same rule name on several objects with different states</td><td>Validation Rules</td><td>(none)</td><td>No HubSpot equivalent</td><td>No rule names or states.</td></tr><tr data-i="29"><td class="name">Formula overlap, contradiction, bypass</td><td>Validation Rules</td><td>Impossible bounds or a regex that does not compile (High), a rule that rejects nothing (Low)</td><td>Close</td><td></td></tr><tr data-i="30"><td class="name">Stale field references in formulas</td><td>Validation Rules</td><td>Required form field that maps to a removed property (Medium)</td><td>Close</td><td></td></tr><tr data-i="31"><td class="name">Opportunity stage matrix (required fields per stage)</td><td>Validation Rules</td><td>Deal and ticket stage matrix: probability, won and lost stages, order, empty stages</td><td>Close</td><td>Required-on-stage properties have no API.</td></tr><tr data-i="32"><td class="name">Active user inventory in tabs</td><td>User Inventory</td><td>Same tabs, plus No Team and Stale Users</td><td>Same</td><td></td></tr><tr data-i="33"><td class="name">Count of System Administrators</td><td>User Inventory</td><td>Count of super admins (Watch over 5, or over 10% of 20+ users)</td><td>Same</td><td></td></tr><tr data-i="34"><td class="name">Integration users by name (api, integration, svc)</td><td>User Inventory</td><td>Same patterns, whole word only</td><td>Same</td><td></td></tr><tr data-i="35"><td class="name">Stale users (no login in 90 days)</td><td>User Inventory</td><td>Login history API, 90 days</td><td>Same</td><td></td></tr><tr data-i="36"><td class="name">Elevated profiles and permission sets</td><td>User Inventory</td><td>Super admin flag and roles (Enterprise)</td><td>Close</td><td>Per-user permission detail is not read.</td></tr><tr data-i="37"><td class="name">License type per user</td><td>User Inventory</td><td>(none) seats</td><td>No HubSpot equivalent</td><td>The users API does not return seats.</td></tr><tr data-i="38"><td class="name">Alert recipient inactive or deleted</td><td>Email Alerts</td><td>Recipient user deactivated or missing (High)</td><td>Same</td><td></td></tr><tr data-i="39"><td class="name">Active alerts only (derived)</td><td>Email Alerts</td><td>A workflow that is off drops each flag one step</td><td>Same</td><td></td></tr><tr data-i="40"><td class="name">Alerts naming specific users</td><td>Email Alerts</td><td>Hardcoded active user recipient (Medium)</td><td>Same</td><td></td></tr><tr data-i="41"><td class="name">Used by flows and workflow rules</td><td>Email Alerts</td><td>Each notification lists its workflow</td><td>Close</td><td></td></tr><tr data-i="42"><td class="name">Active Workflow Rules and processes (Watch)</td><td>Workflows and Processes</td><td>Classic contact workflow still on (Medium), workflow only the legacy API lists (Low)</td><td>Close</td><td></td></tr><tr data-i="43"><td class="name">Overlap with Flows on the same object</td><td>Workflows and Processes</td><td>Covered by the workflow catalog&#x27;s same-property check</td><td>Close</td><td></td></tr><tr data-i="44"><td class="name">API calls vs the daily limit (Watch 70%, Risk 90%)</td><td>Installed Packages and API Usage</td><td>API calls vs the daily limit (Medium at 80%)</td><td>Close</td><td>Thresholds differ.</td></tr><tr data-i="45"><td class="name">Installed packages and versions, over 2 majors behind</td><td>Installed Packages and API Usage</td><td>(none) installed apps</td><td>No HubSpot equivalent</td><td>No API lists installed apps. Shown as Limited Data.</td></tr><tr data-i="46"><td class="name">Package purpose for each package</td><td>Installed Packages and API Usage</td><td>Apps and keys seen in security activity</td><td>Close</td><td></td></tr><tr data-i="47"><td class="name">Report never run, or stale past 12 months</td><td>Report Hygiene</td><td>Report never viewed, or stale past the window (Low)</td><td>Close</td><td>The beta returned no last-viewed date, so this shows as Limited Data today.</td></tr><tr data-i="48"><td class="name">Candidates grouped by folder with owner</td><td>Report Hygiene</td><td>Report owned by a deactivated user (Low)</td><td>Close</td><td>The beta returned no owner.</td></tr><tr data-i="49"><td class="name">Dashboard staleness (not measurable)</td><td>Report Hygiene</td><td>Dashboard with no reports (Medium), owned by a deactivated user (Low)</td><td>HubSpot-only</td><td></td></tr><tr data-i="50"><td class="name">Data and file storage vs limit (Watch 70%, Risk 85%)</td><td>Storage Trend</td><td>Records, custom objects, properties, pipelines, labels and lists vs limit (Medium at 80%)</td><td>Close</td><td></td></tr><tr data-i="51"><td class="name">One object at 25% or more of data storage</td><td>Storage Trend</td><td>(none)</td><td>No HubSpot equivalent</td><td>No storage meter per object.</td></tr><tr data-i="52"><td class="name">Growth by year (records and files)</td><td>Storage Trend</td><td>Records by year created, files by upload year (counts, not MB)</td><td>Close</td><td></td></tr><tr data-i="53"><td class="name">Contacts and Leads by email (counts only)</td><td>Duplicates</td><td>Contacts by email, by plus-address variant, by name and company</td><td>Close</td><td></td></tr><tr data-i="54"><td class="name">Risk when 10% or more of records are in groups</td><td>Duplicates</td><td>Same rule</td><td>Same</td><td></td></tr><tr data-i="55"><td class="name">Split by created before or after 2020</td><td>Duplicates</td><td>(none)</td><td>No HubSpot equivalent</td><td>Not asked for yet.</td></tr></tbody></table></div><p class="cmp-p">Status: same means the same check on HubSpot data. Close means the nearest HubSpot risk. HubSpot-only means the Salesforce area names it but HubSpot goes further. No HubSpot equivalent gives the reason in the last column.</p>
+  </section>
+  <section class="stream" id="validation">
+    <div class="sec-head"><h2 class="sec-title">How it was validated</h2></div>
+    <p class="sec-sub">A blind test with a hidden answer key, then repeat runs, tests and a page gate.</p>
+    <h3 class="cmp-h3">The blind test</h3><ul class="cmp-ul"><li>We seeded two HubSpot developer test accounts, one at Professional and one at Enterprise.</li><li>We planted issues in them. Each plant is modeled on a real finding from a Salesforce audit, moved to its HubSpot form.</li><li>Next to each plant we placed a look-alike decoy that is clean and must not be flagged.</li><li>The answer key lives in a separate private repository. The people and agents building the skills never saw it.</li><li>Each skill ran on the Professional account, then a scorer then marked each plant Found (issue type named and at least 80% of its records), Partial (counts as half) or Missed.</li><li>Pass bar: every High plant found, 90% or more found overall, and no false alarms. The bar is meant to hold on both accounts. Today it is proven on Professional, and Enterprise was spot-checked.</li><li>After a failed score, builders got feedback by check type only, never by record name. Then the skill ran again.</li></ul><h3 class="cmp-h3">Scores per skill on Professional, first run and after fix rounds</h3><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Skill</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Plants</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">First run found</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">First run High</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Final found</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Final High</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Final false alarms</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Fix rounds</th></tr></thead><tbody><tr data-i="0"><td class="name">Workflow catalog</td><td>22</td><td>5.5 (25%)</td><td>2 of 5</td><td>21 (95%)</td><td>5 of 5</td><td>1 of 14, arguable</td><td>1</td></tr><tr data-i="1"><td class="name">Property usage</td><td>7</td><td>3 (43%)</td><td>none planted</td><td>7 (100%)</td><td>none planted</td><td>0 of 7</td><td>1</td></tr><tr data-i="2"><td class="name">Data rules</td><td>14</td><td>6.5 (46%)</td><td>1 of 2</td><td>14 (100%)</td><td>2 of 2</td><td>0 of 12</td><td>1</td></tr><tr data-i="3"><td class="name">Duplicates</td><td>7</td><td>5.5 (79%)</td><td>1 of 1</td><td>7 (100%)</td><td>1 of 1</td><td>0 of 6</td><td>1</td></tr><tr data-i="4"><td class="name">Associations</td><td>7</td><td>6 (86%)</td><td>2 of 2</td><td>7 (100%)</td><td>2 of 2</td><td>0 of 5</td><td>1</td></tr><tr data-i="5"><td class="name">Lifecycle and ownership</td><td>5</td><td>2.5 (50%)</td><td>0 of 1</td><td>4.5 (90%)</td><td>1 of 1</td><td>0 of 6</td><td>1</td></tr><tr data-i="6"><td class="name">Notifications</td><td>1</td><td>0</td><td>none planted</td><td>1 (100%)</td><td>none planted</td><td>0 of 4</td><td>1</td></tr><tr data-i="7"><td class="name">Legacy assets</td><td>4</td><td>0.5 (12%)</td><td>none planted</td><td>4 (100%)</td><td>none planted</td><td>0 of 4</td><td>1</td></tr><tr data-i="8"><td class="name">Records and limits</td><td>1</td><td>0</td><td>none planted</td><td>1 (100%)</td><td>none planted</td><td>0 of 3</td><td>1</td></tr><tr data-i="9"><td class="name">Reports and dashboards</td><td>1</td><td>1 (100%)</td><td>none planted</td><td>1 (100%)</td><td>none planted</td><td>0</td><td>0</td></tr><tr data-i="10"><td class="name">Users and teams</td><td>0</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0 of 2</td><td>0</td></tr><tr data-i="11"><td class="name">Apps and API usage</td><td>0</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>0 of 1</td><td>0</td></tr></tbody></table></div><p class="cmp-p">The one arguable false alarm: two workflows with exclusive enrollment were each flagged against other workflows that write the same property. That finding is true, so the scorer did not count it. The lifecycle half-score is an open product decision, see section 6. Some plants could not be made (HubSpot refused them) or were deferred, and are not in the counts.</p><h3 class="cmp-h3">Other proof</h3><div class="tbl-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead><tbody><tr data-i="0"><td class="name">Repeat runs</td><td>Byte-identical output on a second run with the same data.</td></tr><tr data-i="1"><td class="name">Unit tests</td><td>317 tests on real captured HubSpot data, not mocks (python3 -m unittest discover -s tests).</td></tr><tr data-i="2"><td class="name">Conformance gate, Professional</td><td>782 checks, 0 violations.</td></tr><tr data-i="3"><td class="name">Conformance gate, Enterprise</td><td>774 checks, 0 violations.</td></tr></tbody></table></div><p class="cmp-p">The conformance gate compares every report page with the data block it came from, and checks the shared copy rules, such as no em dashes. A run passes only when the gate passes.</p>
+  </section>
+  <section class="stream" id="gaps">
+    <div class="sec-head"><h2 class="sec-title">Where it is not one-to-one</h2></div>
+    <p class="sec-sub">The honest list.</p>
+    <h3 class="cmp-h3">Shown as Limited Data</h3><p class="cmp-p">When the API cannot answer, the report says so in a Limited Data note. It never reports a clean pass for a check that did not run.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Item</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Why</th></tr></thead><tbody><tr data-i="0"><td class="name">Workflow error counts</td><td>Shown only in the HubSpot app. No API.</td></tr><tr data-i="1"><td class="name">Installed marketplace apps</td><td>No API lists the apps installed in an account. We list apps seen in security activity instead.</td></tr><tr data-i="2"><td class="name">Report last viewed and owner</td><td>The Reporting API beta returned neither on the test accounts. Recheck on a client account.</td></tr><tr data-i="3"><td class="name">Report data source and filters</td><td>The Reporting API does not return them.</td></tr><tr data-i="4"><td class="name">Marketing contact tier</td><td>Not in any API we can read. Contacts are counted but not compared with the tier.</td></tr><tr data-i="5"><td class="name">Seats</td><td>The users API does not return seats.</td></tr><tr data-i="6"><td class="name">Required properties per pipeline stage</td><td>Set in pipeline settings, not returned by the pipelines API.</td></tr><tr data-i="7"><td class="name">Workflows on custom objects</td><td>The workflows API does not return them.</td></tr><tr data-i="8"><td class="name">Growth by year</td><td>Record created dates cannot be set when seeding, so all test records are from this year. The year checks are untested.</td></tr><tr data-i="9"><td class="name">Stuck lifecycle stages</td><td>Test contacts are under 180 days old, so the check shows Limited Data.</td></tr></tbody></table></div><h3 class="cmp-h3">Enterprise-only items on Professional</h3><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Item</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">On Professional</th></tr></thead><tbody><tr data-i="0"><td class="name">Roles</td><td>Enterprise only. The Role column reads n/a.</td></tr><tr data-i="1"><td class="name">Custom objects</td><td>Enterprise only. Property usage shows a note.</td></tr><tr data-i="2"><td class="name">Regex validation rules</td><td>Professional and up. Legacy forms skip regex rules.</td></tr><tr data-i="3"><td class="name">Standard sandbox</td><td>Enterprise only. Test on a developer test account set to the client&#x27;s tier.</td></tr></tbody></table></div><h3 class="cmp-h3">Untested areas</h3><ul class="cmp-ul"><li>Users and teams: plants need a second user or teams, which a test account does not have.</li><li>Apps and API usage: plants need installed apps or keys that the seed cannot make.</li><li>Both areas ran clean on the test accounts with no false alarms, but no planted issue proves them.</li></ul><h3 class="cmp-h3">Still to do</h3><ul class="cmp-ul"><li>Score the blind test in full on the Enterprise account.</li><li>Score a second account, seeded differently, so the skills are not tuned to one data set.</li><li>Repeat the scored runs on fresh data.</li></ul><h3 class="cmp-h3">Open product decisions</h3><ul class="cmp-ul"><li>Does a contact count as having a deal when only its company has one? Today it does, which hides some contacts. Decide on the first client run.</li><li>Customers with no won deal: when most customers have none, the report gives one Medium note with the share, not one flag per record. Confirm this on client data.</li></ul>
+  </section>
+  <section class="stream" id="speed">
+    <div class="sec-head"><h2 class="sec-title">Speed and cost</h2></div>
+    <p class="sec-sub">Timed runs on both test accounts.</p>
+    <div class="tbl-scroll"><table><thead><tr><th scope="col">Measure</th><th scope="col">HubSpot Professional</th><th scope="col">HubSpot Enterprise</th><th scope="col">Salesforce</th></tr></thead><tbody><tr data-i="0"><td class="name">Full run, wall time</td><td>877 s (about 15 min)</td><td>952 s (about 16 min)</td><td>Not measured</td></tr><tr data-i="1"><td class="name">API calls</td><td>1,410</td><td>1,510</td><td>Not measured</td></tr><tr data-i="2"><td class="name">Of which Search calls</td><td>1,243</td><td>1,287</td><td>Not applicable</td></tr><tr data-i="3"><td class="name">Retries and rate-limit errors</td><td>0</td><td>0</td><td>Not measured</td></tr><tr data-i="4"><td class="name">Cached rerun</td><td>2.4 s, 1 call</td><td>2.58 s, 1 call</td><td>Not measured</td></tr><tr data-i="5"><td class="name">Repeat run output</td><td>Byte-identical</td><td>Byte-identical</td><td>Not measured</td></tr><tr data-i="6"><td class="name">Longest single area</td><td>Property usage, about 85% of run time</td><td>Property usage, about 85% of run time</td><td>Field usage capture, about 3.5 hours on one client org</td></tr></tbody></table></div><ul class="cmp-ul"><li>Property usage takes most of the time because it counts how full each property is with one Search call per property, and HubSpot allows 5 Search calls per second, and the audit runs at about 4 to stay under it.</li><li>A cached rerun reads the saved captures, so it needs one call, the account check.</li><li>The Salesforce run notes do not record whole-run time or API calls. They record that the field usage capture took about 3.5 hours on one large client org.</li><li>Cost: the HubSpot run is scripts. A model writes only the workflow purpose lines and the run summary.</li></ul>
+  </section>
+  <footer><p class="fmono">Compiled 2026-12-03</p></footer>
+</main>
+<script>
+  (function(){
+    var btn=document.getElementById('themeToggle'), root=document.documentElement;
+    btn.addEventListener('click', function(){
+      var cur=root.getAttribute('data-theme');
+      if(!cur) cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+      var next=cur==='dark'?'light':'dark';
+      root.setAttribute('data-theme', next);
+      btn.textContent=next==='dark'?'Light':'Dark';
+    });
+  })();
+</script>
+</body>
+</html>
