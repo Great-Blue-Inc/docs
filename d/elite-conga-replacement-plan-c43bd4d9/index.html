@@ -606,7 +606,7 @@
 <header class="mast"><div class="wrap mast-inner">
   <p class="eyebrow"><span class="dot"></span> Great Blue &middot; Elite ISI &middot; 2026-12-04</p>
   <h1 class="title">Conga Replacement <span>Build Plan</span></h1>
-  <p class="lede">Our own document generation in Salesforce, signed through DocuSign. Every risk was checked against Elite's live org before the build starts Monday.</p>
+  <p class="lede">Our own document generation in Salesforce (PDFs built in Elite's org, no conversion service), signed through DocuSign. Every risk was checked against Elite's live org before the build starts Monday.</p>
 </div></header>
 <nav class="toc"><div class="wrap toc-inner"><a href="#checked"><span class="num">01</span>What we checked</a><a href="#screen"><span class="num">02</span>Rules screen</a><a href="#monday"><span class="num">03</span>Monday plan</a><a href="#questions"><span class="num">04</span>Scope</a></div></nav>
 <main class="wrap">
@@ -614,12 +614,13 @@
     <div class="sec-head"><h2 class="sec-title">What we checked</h2></div>
     <p class="sec-sub">Real prod data, read-only. Nothing in the org was changed.</p>
     <div class="tbl-scroll"><table><thead><tr><th scope="col">Requirement</th><th scope="col">How we checked it</th><th scope="col">Result</th></tr></thead><tbody>
-    <tr><td>Same look as today</td><td>Filled the templates behind Conga's 11/25 contract for Q-06826 with that quote's data, converted through DocuSign (uses Microsoft Word), compared page by page with Conga's PDF</td><td>Same fields, prices and tables. Invoice has no visible difference. Same 8-page MSA, with 2 single lines landing on the next page (Conga breaks lines slightly differently from Word)</td></tr>
+    <tr><td>Same content as today</td><td>Filled the templates behind Conga's 11/25 contract for Q-06826 with that quote's data and compared with Conga's PDF</td><td>Every field, price and table identical</td></tr>
+    <tr><td>Same look as today</td><td>Templates are rebuilt for Salesforce's built-in PDF output (same Helvetica font Conga's PDFs use) and compared page by page with Conga's real PDFs</td><td>First build task Monday (invoice and MSA from Q-06826), then every template</td></tr>
     <tr><td>Replace the template formulas</td><td>Rebuilt the contract, preview, BOM and invoice formulas as simple rules; ran them against all 4,855 quotes in prod</td><td>0 differences</td></tr>
-    <tr><td>Templates stay Word</td><td>Scanned all 49 Word templates for the merge tags they use</td><td>All standard tags; current templates carry over as they are</td></tr>
+    <tr><td>Changes come in as Word</td><td>As agreed on the call: Dan hands us a Word document, we update the template</td><td>Same workflow Dan described</td></tr>
     <tr><td>Previews</td><td>Compared the 10 preview copies with their live templates</td><td>Same text minus signing fields. One template with a DRAFT watermark replaces the copies</td></tr>
     <tr><td>Proposal (39.5 MB)</td><td>Removed old Word backup data, rendered before and after</td><td>Pixel-identical on all 10 pages, about half the size</td></tr>
-    <tr><td>Signing fields</td><td>Inventoried the Conga Sign markers in 29 templates</td><td>Signature, initial and date markers plus 148 fill-in fields that save back to Salesforce. All map to DocuSign</td></tr>
+    <tr><td>Signing and write-back</td><td>Sent Conga's real 11/25 PDF to DocuSign as a draft (never sent) with tabs on its existing signer markers, then read the values back</td><td>Every signature, initial, date, name and title spot found on the right page; all 11 fill-in fields placed and returned with their Salesforce field names. Our code saves them to the Quote (and Account) when signing completes</td></tr>
     </tbody></table></div>
   </section>
   <section class="stream" id="screen">
@@ -628,7 +629,7 @@
     <ul class="cmp-ul">
       <li><b>Rules read like sentences:</b> "When Type is ReSign and Quote Type is Elite Owned, use ReSign Elite Owned + Scope Limitation + Invoice." Dropdowns to edit, drag to reorder.</li>
       <li><b>Test with a quote:</b> pick any quote, see which documents it gets, preview them.</li>
-      <li><b>Templates:</b> edit in Word and upload a new version. The upload flags any merge field that would come out blank.</li>
+      <li><b>Template changes:</b> Dan sends the change in Word; we update the template and check it against the previous output.</li>
       <li><b>Quote page:</b> shows which documents will generate, plus Preview, Send for Signature, Bill of Materials and Proposal buttons.</li>
     </ul>
   </section>
@@ -637,8 +638,8 @@
     <p class="sec-sub">Built in the partial sandbox; prod only after approval.</p>
     <ol class="cmp-ul">
       <li>Build the rules screen and load the rules proven above.</li>
-      <li>Build the document engine; reproduce Q-06826 in the sandbox.</li>
-      <li>Connect DocuSign: send, signing fields, values saved back to Salesforce.</li>
+      <li>Rebuild the Q-06826 invoice and MSA as Salesforce PDFs and match them page by page against Conga's.</li>
+      <li>Connect DocuSign: send the PDF, signer tabs from the existing markers, values saved back to Salesforce.</li>
       <li>Move every template and the 20 Conga flows, checking each rule's output side by side against Conga.</li>
       <li>Review with Dan, Elite testing, then go live.</li>
     </ol>
@@ -654,7 +655,7 @@
       <li><b>Bill of Materials and Invoice:</b> Word versions plus the two Excel exports.</li>
     </ul>
     <h3 class="cmp-h3">One question for Dan</h3>
-    <p class="cmp-p">Can we go with DocuSign <b>Business Pro</b>? Word-to-PDF conversion works on every plan, but DocuSign recommends Business Pro for its Salesforce integration, and it includes DocuSign's own Salesforce document generation as a fallback.</p>
+    <p class="cmp-p">Can we go with DocuSign <b>Business Pro</b>? We only use DocuSign for signing. Business Pro is what DocuSign recommends for Salesforce and covers everything we use; we'll confirm API and completion notifications are included when signing up.</p>
   </section>
   <footer><p class="fmono">Compiled 2026-12-04</p></footer>
 </main>
