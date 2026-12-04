@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifecycle and Ownership - audit-test-pro - 2026-12-03</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128203;</text></svg>">
+<style>
+  :root {
+    --paper:#f6f7f4; --surface:#ffffff; --surface-2:#eef1ec;
+    --ink:#16201d; --ink-soft:#3c4a45; --ink-faint:#6d7b75;
+    --line:#d7ddd4; --line-soft:#e5e9e1;
+    --accent:#0d7a6e; --accent-2:#0a5f56; --accent-wash:#e2efeb;
+    --amber:#a35a12; --amber-wash:#f4e9d9; --rose:#a3323f; --rose-wash:#f3e0e1;
+    --code-bg:#f0f3ee;
+    --shadow:0 1px 2px rgba(22,32,29,.05), 0 8px 28px -18px rgba(22,32,29,.35);
+    --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","SFMono-Regular","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){ :root{
+    --paper:#101614; --surface:#161e1b; --surface-2:#1c2723;
+    --ink:#e7ede9; --ink-soft:#b3c0ba; --ink-faint:#7f8f88;
+    --line:#2a3631; --line-soft:#222d29;
+    --accent:#4fd0be; --accent-2:#6fdccb; --accent-wash:#16302b;
+    --amber:#d89a4e; --amber-wash:#322414; --rose:#e08893; --rose-wash:#331b1e;
+    --code-bg:#131b18;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px -20px rgba(0,0,0,.8);
+  }}
+  :root[data-theme="light"]{
+    --paper:#f6f7f4; --surface:#ffffff; --surface-2:#eef1ec; --ink:#16201d; --ink-soft:#3c4a45;
+    --ink-faint:#6d7b75; --line:#d7ddd4; --line-soft:#e5e9e1; --accent:#0d7a6e; --accent-2:#0a5f56;
+    --accent-wash:#e2efeb; --amber:#a35a12; --amber-wash:#f4e9d9; --rose:#a3323f; --rose-wash:#f3e0e1;
+    --code-bg:#f0f3ee; --shadow:0 1px 2px rgba(22,32,29,.05), 0 8px 28px -18px rgba(22,32,29,.35);
+  }
+  :root[data-theme="dark"]{
+    --paper:#101614; --surface:#161e1b; --surface-2:#1c2723; --ink:#e7ede9; --ink-soft:#b3c0ba;
+    --ink-faint:#7f8f88; --line:#2a3631; --line-soft:#222d29; --accent:#4fd0be; --accent-2:#6fdccb;
+    --accent-wash:#16302b; --amber:#d89a4e; --amber-wash:#322414; --rose:#e08893; --rose-wash:#331b1e;
+    --code-bg:#131b18; --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 34px -20px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{transition:none !important;} }
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;}
+  .wrap{max-width:960px; margin:0 auto; padding:0 28px;}
+
+  /* masthead */
+  header.mast{border-bottom:1px solid var(--line);
+    background:radial-gradient(120% 140% at 88% -20%, var(--accent-wash) 0%, transparent 55%), var(--surface);}
+  .mast-inner{padding:48px 0 38px;}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent-2); margin:0 0 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--accent);}
+  .eyebrow .spacer{flex:1;}
+  .gb-mark{display:inline-flex; align-items:center; gap:10px; color:var(--ink-faint); font-weight:500;}
+  .gb-mark img{width:40px; height:40px; display:block; padding:6px; background:#ffffff; border-radius:10px;
+    box-shadow:0 1px 2px rgba(0,0,0,.18), 0 8px 20px -12px rgba(0,0,0,.5);}
+  h1.title{font-family:var(--serif); font-weight:600; font-size:clamp(2.1rem,5vw,3.1rem);
+    line-height:1.06; letter-spacing:-.015em; margin:0 0 16px; text-wrap:balance;}
+  h1.title span{color:var(--accent-2);}
+  .mast-mini h1.title{font-size:clamp(1.7rem,4vw,2.4rem); margin-bottom:12px;}
+  .mast-mini .mast-inner{padding:36px 0 32px;}
+  .lede{font-size:1.08rem; color:var(--ink-soft); max-width:62ch; margin:0 0 28px; line-height:1.6;}
+  .mast-mini .lede{margin-bottom:0; margin-top:16px;}
+  .pill-row{display:flex; gap:8px; flex-wrap:wrap;}
+
+  /* slim nav bar (toc pattern) */
+  nav.toc{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .toc-inner{display:flex; gap:4px; flex-wrap:wrap; padding:10px 0; align-items:center;}
+  .toc a{font-size:.82rem; color:var(--ink-soft); text-decoration:none; padding:6px 12px;
+    border-radius:999px; font-weight:500; transition:background .15s,color .15s; white-space:nowrap;}
+  .toc a:hover{background:var(--surface-2); color:var(--ink);}
+  .toc a .num{font-family:var(--mono); font-size:.72rem; color:var(--accent-2); margin-right:6px;}
+  .toc .spacer{flex:1;}
+  #themeToggle{font-family:var(--sans); font-size:.82rem; font-weight:600;
+    background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer;}
+  #themeToggle:hover{color:var(--ink); border-color:var(--accent);}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
+
+  /* sections */
+  section.stream{padding:44px 0 12px; border-bottom:1px solid var(--line-soft);}
+  section.stream:last-of-type{border-bottom:none;}
+  .sec-head{display:flex; align-items:baseline; gap:16px; margin-bottom:8px; flex-wrap:wrap;}
+  h2.sec-title{font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3.2vw,1.9rem);
+    letter-spacing:-.01em; margin:0; line-height:1.1; text-wrap:balance;}
+  .sec-sub{color:var(--ink-faint); font-size:.95rem; margin:6px 0 20px; max-width:66ch;}
+
+  /* status pills (severity vocabulary: clean / watch / risk / limited) */
+  .pill{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px;
+    letter-spacing:.05em; text-transform:uppercase; font-weight:600; padding:4px 10px; border-radius:999px;
+    border:1px solid transparent; white-space:nowrap;}
+  .pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor;}
+  .pill.clean{color:var(--accent-2); background:var(--accent-wash); border-color:color-mix(in srgb, var(--accent) 30%, transparent);}
+  .pill.watch{color:var(--amber); background:var(--amber-wash); border-color:color-mix(in srgb, var(--amber) 30%, transparent);}
+  .pill.risk{color:var(--rose); background:var(--rose-wash); border-color:color-mix(in srgb, var(--rose) 30%, transparent);}
+  .pill.limited{color:var(--ink-faint); background:var(--surface-2); border-color:var(--line);}
+
+  p{margin:0 0 14px;} p,li{color:var(--ink-soft);}
+  strong{color:var(--ink); font-weight:650;}
+  code{font-family:var(--mono); font-size:.84em; background:var(--code-bg); padding:1.5px 6px; border-radius:5px; color:var(--ink); border:1px solid var(--line-soft);}
+
+  /* metric tiles as stat cards (homepage polish pass 2026-09-08): one radius,
+     one gap, one shadow recipe; gradient fill + top hairline highlight. The
+     --card-* tokens default to the theme's own surfaces (dark mode keeps
+     them); a branded light run overrides them via brand_style(). */
+  :root{--card-radius:14px; --card-gap:20px;
+    --card-bg:linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%); --card-line:var(--line);
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.35), 0 12px 28px -18px rgba(0,0,0,.8);
+    --card-num:var(--ink); --card-cap:var(--ink-faint);}
+  @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px -18px rgba(0,0,0,.25);} }
+  :root[data-theme="light"]{
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.06), 0 12px 28px -18px rgba(0,0,0,.25);}
+  .metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:var(--card-gap); margin:18px 0;}
+  .metric{background:var(--card-bg); border:1px solid var(--card-line); border-radius:var(--card-radius); box-shadow:var(--card-shadow); padding:20px 18px 18px;}
+  .metric .val{font-family:var(--serif); font-size:2rem; font-weight:600; color:var(--card-num); line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums;}
+  .metric .cap{font-size:.86rem; color:var(--card-cap); margin-top:6px; line-height:1.4;}
+
+  /* finding rows */
+  .finding{display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:20px; align-items:start;
+    padding:22px 0; border-bottom:1px solid var(--line-soft);}
+  .finding:last-of-type{border-bottom:none;}
+  .f-num{font-family:var(--mono); font-size:.88rem; color:var(--accent-2); font-weight:600; padding-top:5px;}
+  .f-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .f-title{font-family:var(--serif); font-weight:600; font-size:1.15rem; color:var(--ink); letter-spacing:-.005em;}
+  .f-body{font-size:.9rem; color:var(--ink-soft); line-height:1.6; max-width:58ch; margin:0;}
+  .f-link{display:inline-block; margin-top:8px; font-family:var(--mono); font-size:.74rem; letter-spacing:.04em;
+    color:var(--accent-2); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--accent) 40%, transparent);}
+  .f-link:hover{border-bottom-color:var(--accent);}
+  .tbl-link{color:inherit; text-decoration:none; border-bottom:1px dotted var(--accent-2);}
+  .tbl-link:hover{color:var(--accent); border-bottom:1px solid var(--accent);}
+  .f-metric{text-align:right; padding-top:2px;}
+  .f-metric b{display:block; font-family:var(--mono); font-size:1.35rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .f-metric span{display:block; font-size:.74rem; color:var(--ink-faint); margin-top:3px; max-width:16ch; margin-left:auto; line-height:1.4;}
+  @media (max-width:640px){
+    .finding{grid-template-columns:30px minmax(0,1fr);}
+    .f-metric{grid-column:1 / -1; text-align:left; padding-top:8px;}
+    .f-metric span{margin-left:0;}
+  }
+
+  /* field-population chart */
+  .pop-row{display:grid; grid-template-columns:170px minmax(0,1fr) 46px 58px; align-items:center; gap:14px; padding:8px 0;}
+  .pop-row .label{font-family:var(--mono); font-size:.74rem; color:var(--ink-soft);}
+  .pop-track{height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--line-soft); overflow:hidden;}
+  .pop-fill{height:100%; border-radius:3px;}
+  .pop-fill.clean{background:var(--accent);}
+  .pop-fill.watch{background:var(--amber);}
+  .pop-fill.risk{background:var(--rose);}
+  .pop-fill.limited{background:var(--ink-faint);}
+  .pop-row .count,.pop-row .pct{font-family:var(--mono); font-size:.74rem; color:var(--ink); text-align:right; font-variant-numeric:tabular-nums;}
+  .pop-row .count{color:var(--ink-faint);}
+  @media (max-width:560px){
+    .pop-row{grid-template-columns:minmax(0,1fr) 46px 58px;}
+    .pop-row .label{grid-column:1 / -1; padding-bottom:2px;}
+  }
+
+  /* legend */
+  .legend{margin-top:26px; display:flex; flex-wrap:wrap; gap:18px;}
+  .legend span{display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:.7rem;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint);}
+  .legend span::before{content:""; width:6px; height:6px; border-radius:50%;}
+  .legend .clean::before{background:var(--accent);}
+  .legend .watch::before{background:var(--amber);}
+  .legend .risk::before{background:var(--rose);}
+  .legend .limited::before{background:var(--ink-faint);}
+
+  /* footnote */
+  .note{margin-top:28px; padding-left:16px; border-left:2px solid var(--line);
+    font-size:.84rem; color:var(--ink-faint); line-height:1.6; max-width:62ch;}
+
+  /* callouts */
+  .callout{border-left:3px solid var(--ink-faint); background:var(--surface-2); padding:14px 18px; border-radius:0 10px 10px 0; margin:18px 0;}
+  .callout .lbl{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; margin-bottom:6px; color:var(--ink);}
+  .callout p{margin:0; font-size:.92rem; color:var(--ink-soft); max-width:70ch;}
+
+  /* kicker labels */
+  .kicker{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); font-weight:600; margin:32px 0 2px;}
+  .kicker-hd{font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3.2vw,1.9rem);
+    letter-spacing:-.01em; color:var(--ink); line-height:1.1; text-wrap:balance; margin:36px 0 8px;}
+
+  /* prose block (drill-down) */
+  .prose{font-size:1rem; color:var(--ink-soft); max-width:68ch; line-height:1.65; margin:18px 0;}
+  /* consecutive prose lines inside a drill body read as a tight list (the
+     email-alert card's Template / Object / Sender lines, owner decision
+     2026-11-17); the kicker above keeps its own 2px bottom margin */
+  .drill-body p.prose{margin:4px 0;}
+
+  /* tables */
+  .tbl-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:var(--card-radius); margin:16px 0; background:var(--surface); box-shadow:var(--shadow);}
+  table{width:100%; border-collapse:collapse; font-size:.88rem; min-width:460px;}
+  thead th{font-family:var(--mono); font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint);
+    text-align:left; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--surface-2); font-weight:600;}
+  tbody td{padding:11px 16px; border-bottom:1px solid var(--line-soft); color:var(--ink-soft); vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  td.mono{font-family:var(--mono); font-size:.8rem; color:var(--ink); font-variant-numeric:tabular-nums;}
+  td.name{color:var(--ink); font-weight:600;}
+  tbody tr:hover td{background:color-mix(in srgb, var(--accent-wash) 40%, transparent);}
+
+  /* click-to-sort headers (table() 'sortable', owner request 2026-09-08):
+     the indicator is a ::after glyph driven by aria-sort, ink tokens only. */
+  thead th.sortable{cursor:pointer; user-select:none; -webkit-user-select:none; white-space:nowrap;}
+  thead th.sortable::after{display:inline-block; margin-left:6px; font-family:var(--sans); letter-spacing:0;}
+  thead th.sortable[aria-sort="none"]::after{content:"↕"; color:var(--ink-faint); opacity:.55;}
+  thead th.sortable[aria-sort="ascending"]::after{content:"▲"; color:var(--ink);}
+  thead th.sortable[aria-sort="descending"]::after{content:"▼"; color:var(--ink);}
+  thead th.sortable:hover, thead th.sortable:focus-visible{color:var(--ink);}
+
+  /* stacked prose sub-row (KICKBACK recurrence, 2026-07-17): table()'s
+     'stack_cols' pulls a long prose/list column (e.g. Permission Sets) OUT of
+     the <td> grid and renders it as full-width wrapped "Label: value" lines
+     under the row instead, so the table never widens past its .tbl-scroll
+     container -- that container-level overflow used to clip the column at
+     the frame's right edge with zero visible scroll affordance on macOS. */
+  tr.tbl-mainstack td{border-bottom:none;}
+  tr.tbl-substack td{padding:0 16px 10px; border-bottom:2px solid var(--line);}
+  tr.tbl-substack:last-child td{border-bottom:none;}
+  tr.tbl-substack:hover td{background:none;}
+  /* each stacked column is its own collapsible section (owner feedback,
+     2026-08-04): closed by default so rows stay scannable, caret affordance,
+     NO surface-2 fill -- that background read as a second header band. */
+  details.tbl-stack-drill+details.tbl-stack-drill{border-top:1px solid var(--line-soft);}
+  details.tbl-stack-drill>summary{cursor:pointer; list-style:none; display:flex; align-items:baseline; gap:8px; padding:7px 0;}
+  details.tbl-stack-drill>summary::-webkit-details-marker{display:none;}
+  details.tbl-stack-drill>summary::before{content:"▸"; font-size:9px; color:var(--ink-faint); line-height:1;}
+  details.tbl-stack-drill[open]>summary::before{content:"▾";}
+  .tbl-stack-lbl{flex:0 0 auto; font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint); white-space:nowrap;}
+  .tbl-stack-val{color:var(--ink-soft); font-size:.86rem; padding:0 0 8px 17px;
+    line-height:1.55; overflow-wrap:anywhere;}
+  /* inside a drill card the .tbl-scroll frame doubled up (border-in-border,
+     20px inset each side): bleed it to the card edges and drop the inner
+     frame so the table uses the full card width (owner feedback, 2026-08-04).
+     details.drill has overflow:hidden, so the card's rounded corners clip
+     the full-bleed table cleanly. */
+  .drill-body .tbl-scroll{border:none; border-radius:0; box-shadow:none; margin:10px -20px 0;}
+  .drill-body .tbl-scroll:last-child{margin-bottom:-16px;}
+  /* collapsible block (details.blk-sub, owner decision 2026-11-17): the flow
+     catalog's .fc-sub expander family (render_flow_catalog.py) ported as a
+     shared block so any page can nest a collapsed section inside a card or
+     drill body: chevron ::before, mono show/hide ::after hint, hover wash */
+  .blk-sub{margin-top:12px;}
+  .blk-sub+.blk-sub{margin-top:8px;}
+  .blk-sub>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; background:var(--surface-2); border:1px solid var(--line-soft);
+    border-radius:8px; padding:8px 12px; font-size:.84rem; font-weight:600; color:var(--ink);}
+  .blk-sub>summary::-webkit-details-marker{display:none;}
+  .blk-sub>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .blk-sub[open]>summary::before{content:"\25be";}
+  .blk-sub>summary::after{content:"show"; margin-left:auto; font-family:var(--mono);
+    font-size:.68rem; font-weight:400; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint);}
+  .blk-sub[open]>summary::after{content:"hide";}
+  .blk-sub-count{font-family:var(--mono); font-size:.72rem; font-weight:400; color:var(--ink-faint); margin-left:8px;}
+  .blk-sub>summary:hover{background:color-mix(in srgb, var(--accent-wash) 60%, var(--surface-2));
+    border-color:color-mix(in srgb, var(--accent) 40%, var(--line-soft));}
+  .blk-sub-body{padding:4px 12px 4px 26px;}
+  /* a table nested in a collapsible inside a drill body keeps normal margins
+     (the .drill-body .tbl-scroll negative margins would bleed it past the
+     collapsible's border) */
+  .drill-body .blk-sub .tbl-scroll{margin:8px 0 0; border:1px solid var(--line); border-radius:var(--card-radius);}
+  .drill-body .blk-sub .tbl-scroll:last-child{margin-bottom:0;}
+
+  /* start-conditions breakdown under the Trigger one-liner (owner request
+     2026-11-10; shared since 2026-11-18 with the workflows page's rules and
+     processes): rendered from a structural `start` object; quiet, .82rem,
+     inline small-caps labels, conditions list bordered --blue, the schedule
+     block --cyan, scheduled paths --indigo (same four-way tokens as .fc-cat) */
+  .fc-start{margin-top:6px; font-size:.82rem; line-height:1.55; color:var(--ink-soft);
+    max-width:90ch;}
+  .fc-start-grp{margin-top:6px;}
+  .fc-start-lbl{font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint);}
+  .fc-start-sched{border-left:3px solid var(--cyan); padding-left:10px;}
+  .fc-start-list{margin:4px 0 0 2px; padding-left:24px; border-left:3px solid var(--blue);}
+  .fc-start-list li{color:var(--ink-soft); margin-bottom:2px;}
+  ol.fc-start-list{list-style:decimal;}
+  ul.fc-start-list{list-style:disc;}
+  ul.fc-paths{border-left-color:var(--indigo);}
+  .fc-start-note{margin-top:4px; font-style:italic;}
+  pre.fc-formula{font-family:var(--mono); font-size:.78rem; line-height:1.5; margin:4px 0 0 2px;
+    padding:8px 10px; white-space:pre-wrap; overflow-wrap:anywhere; max-width:90ch;
+    border-left:3px solid var(--blue); background:var(--surface-2); border-radius:0 6px 6px 0;
+    color:var(--ink-soft);}
+  /* flow-catalog expander family (fc-sub / fc-tier / fc-cat / fc-items / fc-cnt),
+     moved here 2026-11-18 so the installed-packages page can render Flags in
+     the flow catalog's structure. Class names unchanged. */
+  .fc-sub{margin-top:12px;}
+  .fc-sub+.fc-sub{margin-top:8px;}
+  .fc-sub>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; background:var(--surface-2); border:1px solid var(--line-soft);
+    border-radius:8px; padding:8px 12px; font-size:.84rem; font-weight:600; color:var(--ink);}
+  .fc-sub>summary::-webkit-details-marker{display:none;}
+  .fc-sub>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-sub[open]>summary::before{content:"\25be";}
+  .fc-sub>summary::after{content:"show"; margin-left:auto; font-family:var(--mono);
+    font-size:.68rem; font-weight:400; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint);}
+  .fc-sub[open]>summary::after{content:"hide";}
+  .fc-sub>summary:hover{background:color-mix(in srgb, var(--accent-wash) 60%, var(--surface-2));
+    border-color:color-mix(in srgb, var(--accent) 40%, var(--line-soft));}
+  .fc-sub>.fc-val{padding:10px 12px 4px 26px;}
+
+  /* flag tier counts on the second facts row (owner decision 2026-10-29) */
+  .fc-cnt.high{color:var(--rose); font-weight:700;}
+  .fc-cnt.medium{color:var(--amber); font-weight:700;}
+  .fc-cnt.low{color:var(--ink-soft); font-weight:700;}
+
+  /* one collapsible per non-empty tier inside the Flags expander: like
+     .fc-sub but lighter (chevron only, no show/hide hint, 6px radius, nested
+     indent), bullet items inside */
+  .fc-tier{margin:8px 0 0 14px;}
+  .fc-tier>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; border:1px solid var(--line-soft); border-radius:6px; padding:6px 10px;
+    font-size:.82rem; font-weight:600; color:var(--ink);}
+  .fc-tier>summary::-webkit-details-marker{display:none;}
+  .fc-tier>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-tier[open]>summary::before{content:"\25be";}
+  .fc-tier>summary:hover{background:var(--surface-2);}
+  .fc-tier-n{font-family:var(--mono); font-size:.72rem; font-weight:500; color:var(--ink-soft);}
+  .fc-tier-high>summary{border-left:3px solid var(--rose);}
+  .fc-tier-medium>summary{border-left:3px solid var(--amber);}
+  .fc-tier-low>summary{border-left:3px solid var(--ink-faint);}
+
+  /* one collapsible per non-empty Logic category inside the Logic expander
+     (owner decision 2026-11-02): the .fc-tier rules with a cool left-border
+     palette, Updates blue / Creates cyan / Actions indigo / Emails violet */
+  .fc-cat{margin:8px 0 0 14px;}
+  .fc-cat>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+    user-select:none; border:1px solid var(--line-soft); border-radius:6px; padding:6px 10px;
+    font-size:.82rem; font-weight:600; color:var(--ink);}
+  .fc-cat>summary::-webkit-details-marker{display:none;}
+  .fc-cat>summary::before{content:"\25b8"; font-size:9px; color:var(--ink-soft); line-height:1;}
+  .fc-cat[open]>summary::before{content:"\25be";}
+  .fc-cat>summary:hover{background:var(--surface-2);}
+  .fc-cat-n{font-family:var(--mono); font-size:.72rem; font-weight:500; color:var(--ink-soft);}
+  .fc-cat-updates>summary{border-left:3px solid var(--blue);}
+  .fc-cat-creates>summary{border-left:3px solid var(--cyan);}
+  .fc-cat-actions>summary{border-left:3px solid var(--indigo);}
+  .fc-cat-emails>summary{border-left:3px solid var(--violet);}
+  .fc-cat-updates .fc-cat-n{color:var(--blue);}
+  .fc-cat-creates .fc-cat-n{color:var(--cyan);}
+  .fc-cat-actions .fc-cat-n{color:var(--indigo);}
+  .fc-cat-emails .fc-cat-n{color:var(--violet);}
+  ul.fc-items{margin:6px 0 4px; padding-left:34px;}
+  ul.fc-items li{color:var(--ink-soft); font-size:.86rem; line-height:1.6; max-width:88ch;
+    margin-bottom:6px;}
+
+  /* formula block -- verbatim errorConditionFormula in a scrollable code frame.
+     Shares the .tbl-scroll frame; pre.formula keeps whitespace, wraps long lines only via
+     horizontal scroll so the page body never scrolls sideways. */
+  pre.formula{margin:0; padding:14px 18px; font-family:var(--mono); font-size:.82rem; line-height:1.55;
+    color:var(--ink); background:var(--surface); white-space:pre; tab-size:4; min-width:460px; white-space:pre-wrap; overflow-wrap:anywhere;}
+
+  /* drill-down table -- collapsible roll-up with aligned numeric columns (native details/summary, no JS).
+     .drill-head labels the columns even when every group is collapsed. Fixed-width right-aligned
+     .dnums .c/.v keep numbers in one straight column at every depth; left-padding steps (20 -> 34 -> 46)
+     signal hierarchy while right padding stays 20 so the number columns line up across all levels.
+     Inherits every dossier token, so it themes light/dark for free. Ported from the /dossier skill
+     (claude-skills/dossier.md §7/§8), do not restyle without re-checking that source. */
+  .drill-head{display:flex; justify-content:flex-end; gap:22px; padding:2px 20px 8px; color:var(--ink-faint);
+    font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;}
+  .drill-head .lhead{margin-right:auto; text-align:left;}
+  .dnums{font-family:var(--mono); font-variant-numeric:tabular-nums; display:inline-flex; gap:22px;}
+  .dnums .c,.drill-head .c{width:56px; text-align:right;} .dnums .v,.drill-head .v{width:132px; text-align:right;}
+  .dnums .p,.drill-head .p{width:88px; text-align:right;}
+  details.drill{border:1px solid var(--line); border-radius:var(--card-radius); margin:12px 0; background:var(--surface); box-shadow:var(--shadow); overflow:hidden;}
+  details.drill>summary{cursor:pointer; padding:14px 20px; font-family:var(--serif); font-size:1.15rem; font-weight:600;
+    color:var(--ink); list-style:none; display:flex; justify-content:space-between; gap:16px; align-items:baseline; background:var(--surface-2);}
+  details.drill>summary::-webkit-details-marker{display:none;} details.drill>summary .dnums{color:var(--ink-soft);}
+  .drill-sub{font-family:var(--mono); font-size:.72rem; font-weight:400; color:var(--ink-faint); margin-left:10px; letter-spacing:.02em; vertical-align:middle;}
+  details.drill-2>summary{cursor:pointer; padding:10px 20px 10px 34px; font-weight:600; color:var(--ink-soft);
+    list-style:none; display:flex; justify-content:space-between; gap:16px; border-top:1px solid var(--line-soft);}
+  details.drill-2>summary::-webkit-details-marker{display:none;} details.drill-2[open]>summary{color:var(--ink);}
+  .drill-leaf{display:flex; justify-content:space-between; gap:16px; padding:8px 20px 8px 46px;
+    border-top:1px solid var(--line-soft); color:var(--ink-soft); font-size:.9rem;}
+
+  /* KICKBACK I (owner, 2026-07-17 run copy review): a drill group's optional
+     `body` (nested detail blocks shown when the group expands, e.g. a
+     process-automation object's plain-language "what this fires on" prose --
+     the Case card was the reported case) was spliced straight into
+     details.drill with no inset of its own. details.drill only pads its
+     >summary; .prose/.tbl-scroll/.callout each bring their own vertical
+     margin but NONE bring horizontal padding, so bare prose text ran flush
+     against the drill's rounded border. .drill-body wraps every group body
+     (whatever block types it holds) in the same 20px horizontal inset the
+     summary/leaf rows already use, so it reads as part of the card instead
+     of bleeding to its edge. Gated in verify_render_conformance.py
+     (check_drill_body_padding): every group body must be wrapped, and the
+     CSS rule itself must carry non-zero horizontal padding. */
+  .drill-body{padding:4px 20px 16px; border-top:1px solid var(--line-soft);}
+  .drill-body>:first-child{margin-top:14px;}
+  .drill-body>:last-child{margin-bottom:2px;}
+
+  /* single inline count+label badge (e.g. a per-flow "Inefficiencies (N)" line)
+     that is NOT part of an aligned drill-head/leaf column set -- the plain
+     .dnums .c/.v fixed widths (tuned for those aligned columns) leave a dead
+     gap ("7        finding(s)"). Ported here from render_flow_detail.py's
+     local KICKBACK 2 fix (2026-07-17) so every renderer shares one definition
+     instead of drifting copies (KICKBACK E sweep, 2026-07-17). */
+  .dnums-solo{gap:6px;}
+  .dnums-solo .c,.dnums-solo .v{width:auto; text-align:left;}
+
+  /* KICKBACK D/E (owner 2026-07-17): a drill leaf's second value sometimes
+     carries PROSE (a sentence -- "wired into 6 page layouts...") instead of a
+     short number/word. The shared .dnums .c/.v fixed widths (56px/132px,
+     right-aligned) squeezed that prose to ~1 word/line, right-aligned,
+     unreadable. Opt in per drill block with "value_style":"prose" (drill()
+     below); REFS-style short values stay in the tight .c column either way.
+     Label column is FIXED width (not shrink-to-content) so the .c/.v columns
+     land at the same x on every row regardless of label length -- the same
+     alignment requirement drill-head labels must satisfy (KICKBACK E: header
+     labels must sit exactly over their value columns). Left padding matches
+     drill-head/group-summary (20px), trading the leaf's usual extra 26px
+     indent step for that alignment guarantee -- the bordered details.drill
+     box already signals nesting. */
+  /* group/sub-group summary rows (details.drill>summary, details.drill-2>summary)
+     stay display:flex, not the leaf-prose grid -- but a group can ALSO carry a
+     prose second value (e.g. a repeated short status word wrapping ugly at
+     132px, "safe to / delete"). This minimal fallback just frees the width
+     and left-aligns; it does not attempt full cross-row column alignment
+     (group rows are headline text, not a data column a reader scans down). */
+  .dnums .v.prose{width:auto; text-align:left; white-space:normal; font-family:var(--sans);
+    font-variant-numeric:normal; font-weight:400;}
+  .drill-leaf.leaf-prose{display:flex; align-items:baseline; gap:16px; padding:10px 20px;}
+  .drill-leaf.leaf-prose>span:first-child{flex:0 0 190px; max-width:190px; overflow-wrap:anywhere;}
+  .drill-leaf.leaf-prose .dnums{flex:1 1 auto; display:flex; align-items:baseline; gap:16px; min-width:0;}
+  .drill-leaf.leaf-prose .dnums .c{flex:0 0 44px; width:44px; text-align:right;}
+  .drill-leaf.leaf-prose .dnums .v.prose{flex:1 1 auto; min-width:0; width:auto; text-align:left;
+    white-space:normal; font-family:var(--sans); font-variant-numeric:normal; font-weight:400;
+    color:var(--ink-soft); font-size:.92rem;}
+  .drill-head.head-prose{display:flex; align-items:baseline; gap:16px; padding:2px 20px 8px;}
+  .drill-head.head-prose .lhead{flex:0 0 190px; margin-right:0; text-align:left;}
+  .drill-head.head-prose .c{flex:0 0 44px; width:44px; text-align:right;}
+  .drill-head.head-prose .v.prose{flex:1 1 auto; width:auto; text-align:left;}
+
+  /* KICKBACK H (owner 2026-07-17): a narrative that names an exemption or
+     soft-flag field (recognized convention, not a genuine violation) but
+     doesn't ALSO show it as a row reads as a bug when a reader drills in and
+     can't find it. .noncounted marks a leaf that is shown for transparency
+     but does NOT count toward its group's header total -- muted + an
+     explicit "Not counted" tag so the count/row mismatch is self-explanatory
+     rather than silent. */
+  .drill-leaf.noncounted{opacity:.7;}
+  .tag-noncounted{display:inline-block; font-family:var(--mono); font-size:9.5px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--surface-2);
+    border:1px solid var(--line); border-radius:5px; padding:1px 6px; margin-right:8px; white-space:nowrap;}
+
+  /* KICKBACK B/C/F (owner 2026-07-17): the field-level population bar +
+     classification badge, shared by render_field_usage.py's object pages
+     AND this file's field_object_drill() so both render targets carry
+     identical field rows without a parallel template. */
+  .pct-wrap{display:inline-flex; align-items:center; gap:10px;}
+  .pct-bar{width:60px; height:6px; border-radius:3px; background:var(--surface-2);
+    border:1px solid var(--line-soft); overflow:hidden; flex:none;}
+  .pct-fill{display:block; height:100%; border-radius:3px;}
+  .pct-fill.clean{background:var(--accent);}
+  .pct-fill.watch{background:var(--amber);}
+  .pct-fill.risk{background:var(--rose);}
+  .pct-num{font-family:var(--mono); font-size:.8rem; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pct-na,.cell-na{color:var(--ink-faint); font-family:var(--mono); font-size:.8rem;}
+  /* KICKBACK F fix-up: white-space:nowrap on a classification badge ("Referenced,
+     unused", ~136px) beat table.field-tbl's fixed ~90px Classification column,
+     bleeding cell content past the column boundary (38 overflowing cells,
+     measured) even with table-layout:fixed + overflow-wrap:anywhere on the
+     cell -- nowrap always wins over wrapping. Let the badge wrap. */
+  .cls-badge{display:inline-block; font-family:var(--mono); font-size:.66rem; letter-spacing:.03em;
+    text-transform:uppercase; padding:2px 8px; border-radius:20px; white-space:normal;
+    line-height:1.3; font-weight:700;}
+  .cls-badge.safe{background:var(--accent-wash); color:var(--accent-2);}
+  .cls-badge.referenced{background:var(--amber-wash); color:var(--amber);}
+  .cls-badge.managed{background:var(--surface-2); color:var(--ink-faint); font-weight:600;}
+  .cls-badge.inuse{background:var(--surface-2); color:var(--ink-soft);}
+  .cls-badge.tier-unref{background:var(--amber-wash); color:var(--amber);}
+  .cls-badge.tier-ref{background:var(--surface-2); color:var(--ink-soft);}
+  .cls-badge.consistent{background:var(--accent-wash); color:var(--accent-2);}
+  .cls-badge.na{background:transparent; color:var(--ink-faint); font-weight:500; padding-left:0;}
+
+  /* KICKBACK F (owner 2026-07-17): a field table (up to 9 columns) sized
+     itself to content (table-layout:auto, the default) and overflowed its
+     .tbl-scroll container by ~300px at 902px content width -- Populated /
+     Created / Created By / References / Classification needed a silent
+     horizontal scroll with no visible affordance (no scrollbar on macOS
+     until you touch the trackpad), reading as "the table is broken" / field
+     names clipped. table-layout:fixed + a percentage <colgroup> makes the
+     table strictly respect its container width (content width is constant at
+     BOTH 1440x900 and 1920x1080, because .wrap caps by max-width regardless of
+     viewport: 902px here, and 1184px on render_field_usage.py's object pages,
+     which widen .wrap to 1240px in their own EXTRA_CSS as of 2026-07-25);
+     overflow-wrap:anywhere lets any cell wrap
+     (even one unbroken token, e.g. a long API name) instead of forcing the
+     table wider. Field Label / API Name / Type / % Populated / Populated
+     get the first, widest, guaranteed-visible-without-scroll columns;
+     Created / Created By / References / Classification take the remainder.
+     table-layout:fixed also then removes the generic table{min-width:460px}
+     floor for this table -- no min-width mismatch with the fixed columns. */
+  table.field-tbl{table-layout:fixed; min-width:0;}
+  table.field-tbl td,table.field-tbl th{overflow-wrap:anywhere; word-break:break-word;}
+  table.field-tbl td,table.field-tbl th{padding:10px 8px;}
+  /* 9-column shape: object pages (render_field_usage.py) -- Field/API/Type/
+     %Populated/Populated guaranteed visible without scroll; Created/Created
+     By/References/Classification fill the remainder. */
+  table.field-tbl.cols-9 col.col-label{width:19%;} table.field-tbl.cols-9 col.col-api{width:15%;}
+  table.field-tbl.cols-9 col.col-type{width:7%;} table.field-tbl.cols-9 col.col-pct{width:15%;}
+  table.field-tbl.cols-9 col.col-populated{width:9%;} table.field-tbl.cols-9 col.col-created{width:9%;}
+  table.field-tbl.cols-9 col.col-createdby{width:10%;} table.field-tbl.cols-9 col.col-refs{width:6%;}
+  table.field-tbl.cols-9 col.col-class{width:10%;}
+  /* 7-column shape: the field-usage drilldown's field_object_drill (KICKBACK
+     B) -- no Created/Created By, that detail stays on the object page. */
+  table.field-tbl.cols-7 col.col-label{width:24%;} table.field-tbl.cols-7 col.col-api{width:18%;}
+  table.field-tbl.cols-7 col.col-type{width:8%;} table.field-tbl.cols-7 col.col-pct{width:18%;}
+  table.field-tbl.cols-7 col.col-populated{width:12%;} table.field-tbl.cols-7 col.col-refs{width:8%;}
+  table.field-tbl.cols-7 col.col-class{width:12%;}
+
+  /* rule_catalog -- the validation-rule browser. Two category rows
+     (details.drill.vr-cat) -> a rule list, each rule a nested
+     details.drill-2.vr-rule. Owner decision 2026-11-18: the category row and
+     the rule row share one collapsible header idiom (chevron ::before, label
+     left, count badge right) because the old 3-column grid row gave no sign
+     a rule could expand. The rule header is the mono rule name (the Setup
+     link) and the badge; the body opens with the what-it-enforces and
+     error-message lines, then the
+     collapsed "Fields referenced" list and the collapsed "Formula" section
+     (both the shared .blk-sub idiom; the formula block inside is unchanged)
+     ; the rule name in the header is the Setup deep-link. Native details/summary, zero
+     JS, inherits every dossier token so it themes for free. */
+  details.vr-cat>summary{font-family:var(--serif);}
+  .vr-cat>summary .dnums{gap:.45em;}
+  .vr-cat>summary .dnums .c,.vr-cat>summary .dnums .v{width:auto; text-align:left;}
+  .vr-cat>summary .dnums .c{font-weight:700;}
+  details.vr-cat>summary::before,details.drill-2.vr-rule>summary::before{content:"\25b8"; font-size:10px;
+    color:var(--ink-soft); line-height:1; flex:0 0 auto; align-self:center;}
+  details.vr-cat[open]>summary::before,details.drill-2.vr-rule[open]>summary::before{content:"\25be";}
+  details.vr-cat>summary>span:first-of-type{margin-right:auto;}
+  /* (0,2,2) so it keeps beating details.drill-2>summary (0,1,2), the cascade
+     trap the owner caught live on 2026-07-15 */
+  details.drill-2.vr-rule>summary{display:flex; align-items:center; gap:12px; font-weight:400;
+    cursor:pointer; padding:12px 20px 12px 20px; list-style:none; border-top:1px solid var(--line-soft);
+    color:var(--ink-soft); font-size:.9rem;}
+  details.vr-rule>summary::-webkit-details-marker{display:none;}
+  details.vr-rule>summary:hover{background:color-mix(in srgb, var(--accent-wash) 45%, var(--surface));}
+  details.vr-rule[open]>summary{color:var(--ink); background:var(--surface-2);}
+  .vr-rule .vr-name{min-width:0; flex:1 1 auto; overflow-wrap:anywhere; font-family:var(--mono); font-weight:600; color:var(--ink); font-size:.92rem;}
+  .vr-rule>summary .dnums{flex:0 0 auto; gap:.45em; color:var(--ink-soft); align-self:center;}
+  .vr-rule>summary .dnums .c,.vr-rule>summary .dnums .v{width:auto; text-align:left;}
+  .vr-rule-body{padding:12px 20px 16px 20px; border-top:1px solid var(--line-soft); background:var(--surface);}
+  .vr-line{display:flex; gap:14px; align-items:baseline; font-size:.9rem;}
+  .vr-line+.vr-line{margin-top:8px;}
+  .vr-line .vr-k{min-width:11ch;}
+  .vr-line .vr-k{flex:0 0 auto; font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink-faint); padding-top:2px;}
+  .vr-rule .vr-sum,.vr-rule .vr-err{min-width:0; overflow-wrap:anywhere; color:var(--ink-soft); font-size:.88rem; line-height:1.5;}
+  .vr-rule .vr-sum{color:var(--ink); font-weight:500;}
+  .vr-fields.blk-sub{margin-top:12px;}
+  .vr-formula.blk-sub{margin-top:8px;}
+  .vr-formula .blk-sub-body{padding-right:0;}
+  ul.vr-field-list{list-style:none; margin:4px 0 2px; padding:0; display:flex; flex-wrap:wrap; gap:6px 8px;}
+  li.vr-field{display:inline-flex; align-items:baseline; gap:8px; font-size:.8rem; color:var(--ink); background:var(--surface-2);
+    border:1px solid var(--line-soft); border-radius:6px; padding:3px 8px; overflow-wrap:anywhere;}
+  li.vr-field .vr-fl{font-family:var(--sans); font-weight:600; color:var(--ink);}
+  li.vr-field .vr-fa{font-family:var(--mono); color:var(--ink-soft);}
+  a.vr-link{color:inherit; text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--accent) 55%, transparent);
+    text-underline-offset:3px;}
+  a.vr-link:hover{color:var(--accent); text-decoration-color:var(--accent);}
+  @media (max-width:640px){ details.drill-2.vr-rule>summary{flex-wrap:wrap;}
+    .vr-rule>summary .dnums{margin-left:22px;} .vr-line{flex-direction:column; gap:4px;} }
+
+  /* pure-CSS tabs (radio inputs; keyboard: focus a label's radio, arrow keys switch). Structural
+     rules only -- the per-instance ":checked" selectors that light the active label and reveal its
+     panel are emitted next to each tabs block (see tabs() in the template), so any number of tab
+     sets can coexist on one page without pre-registered ids. Ported from render_field_usage.py. */
+  .tabs{margin:14px 0 4px; position:relative;}
+  .tabs>input[type=radio]{position:absolute; opacity:0; pointer-events:none;}
+  .tab-labels{display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:10px;}
+  .tab-labels label{font-family:var(--mono); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase;
+    font-weight:600; color:var(--ink-faint); padding:8px 14px; cursor:pointer; border:1px solid transparent;
+    border-bottom:none; border-radius:10px 10px 0 0; position:relative; top:1px;}
+  .tab-labels label:hover{color:var(--ink);}
+  .tab-labels label .tcount{color:var(--accent-2); margin-left:6px; font-variant-numeric:tabular-nums;}
+  .tab-panel{display:none;}
+  .tabs>input[type=radio]:focus-visible + * {outline:2px solid var(--accent); outline-offset:2px;}
+
+  footer{padding:38px 0 56px; color:var(--ink-faint); font-size:.84rem;}
+  footer .fmono{font-family:var(--mono); font-size:.78rem; margin:0;}
+  hr.soft{border:none; border-top:1px solid var(--line-soft); margin:32px 0;}
+
+  @media print{
+    body{background:#fff;}
+    nav.toc{display:none;}
+    .finding,.tbl-scroll,.metrics{break-inside:avoid; page-break-inside:avoid;}
+  }
+
+.hs-dl{font-family:var(--sans); font-size:.82rem; font-weight:600; background:transparent; color:var(--ink);
+  border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; margin-right:8px;}
+.hs-dl:hover{border-color:var(--accent);}
+.idx-side .hs-dl{width:100%; margin:0 0 14px; padding:9px 12px;}
+details.hs-wu{margin:0;}
+details.hs-wu>summary{cursor:pointer; font-size:.84rem; color:var(--ink-soft); padding:2px 0;}
+details.hs-wu>summary:hover{color:var(--ink);}
+details.hs-wu ul{margin:6px 0 4px; padding-left:18px; font-size:.86rem; line-height:1.5;}
+details.hs-wu .hs-wu-kind{font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--ink-soft); margin-right:6px;}
+details.hs-wu .hs-wu-none{margin:6px 0 4px; font-size:.86rem; color:var(--ink-soft);}
+details.hs-wu .hs-wu-note{margin:4px 0 2px; font-size:.8rem; color:var(--ink-soft);}
+tr.hs-wu-row>td{padding-top:0; padding-bottom:8px;}
+tr.hs-wu-main>td{border-bottom:0;}
+ul.obs details.hs-wu{margin-top:4px;}
+@media print{
+  .toc, #themeToggle, .hs-dl, .tab-labels, .tabs>input{display:none !important;}
+  html, body{background:#fff !important;}
+  details>summary{list-style:none;}
+  details>summary::-webkit-details-marker{display:none;}
+  details::details-content{content-visibility:visible !important; display:contents;}
+  .tab-panel{display:block !important;}
+  .tab-panel::before{content:attr(aria-label); display:block; font-weight:700; margin:14px 0 6px;}
+  .tbl-scroll{overflow:visible !important; max-height:none !important;}
+  table{page-break-inside:auto;}
+  thead{display:table-header-group;}
+  tr, .callout, .metric, .idx-card, .idx-panel, li{break-inside:avoid; page-break-inside:avoid;}
+  h1, h2, h3, .kicker, .kicker-hd, .sec-head{break-after:avoid; page-break-after:avoid;}
+  a{color:inherit; text-decoration:none;}
+}
+
+details.hs-fix{margin:4px 0;}
+details.hs-fix>summary{cursor:pointer; font-size:.84rem; font-weight:600; color:var(--accent); padding:2px 0;}
+details.hs-fix>summary:hover{color:var(--ink);}
+.hs-fix-body{margin:6px 0 6px; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
+  background:var(--surface); font-size:.86rem; line-height:1.5; color:var(--ink);}
+.hs-fix-body p{margin:0 0 6px;}
+.hs-fix-body ol{margin:4px 0 8px; padding-left:20px;}
+.hs-fix-body .hs-fix-title{font-weight:700; margin-top:8px;}
+.hs-fix-body .hs-fix-risk{color:var(--ink);}
+.hs-fix-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px;}
+.hs-fix-copy{font-family:var(--sans); font-size:.82rem; font-weight:600; background:transparent; color:var(--ink);
+  border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer;}
+.hs-fix-copy:hover{border-color:var(--accent);}
+.hs-fix-status{font-size:.8rem; color:var(--ink-soft);}
+textarea.hs-fix-prompt{display:none; width:100%; min-height:180px; margin-top:8px; font-family:var(--mono);
+  font-size:12px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:8px;}
+textarea.hs-fix-prompt.show{display:block;}
+.hs-fix-all{margin:6px 0 10px;}
+details.hs-fix-group>summary{font-size:.88rem;}
+tr.hs-fix-row>td{padding-top:0; padding-bottom:8px;}
+tr:has(+ tr.hs-fix-row)>td{border-bottom:0;}
+ul.fc-items details.hs-fix{margin:2px 0 6px;}
+@media print{ .hs-fix-actions, textarea.hs-fix-prompt{display:none !important;} }
+</style>
+<style>/* client brand palette override (audit-run-all styling parameters) */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--accent:#1d4b93;--accent-2:#7cc0ff;--brand-primary:#1d4b93;--brand-secondary:#7cc0ff;}
+@media (prefers-color-scheme: dark){:root{--accent:#1d4b93;--accent-2:#7cc0ff;--brand-primary:#1d4b93;--brand-secondary:#7cc0ff;}}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--accent-wash:#2f6fd6;--paper:#edf3fa;--accent-2:#1d4b93;}:root:not([data-theme="dark"]) header.mast{background:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, #7cc0ff 30%, transparent) 0%, transparent 60%),linear-gradient(135deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-bottom-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 30px -18px color-mix(in srgb, #1d4b93 70%, transparent);}:root:not([data-theme="dark"]) header.mast .eyebrow{color:rgba(255,255,255,.7);}:root:not([data-theme="dark"]) header.mast .eyebrow .dot{background:#7cc0ff;}:root:not([data-theme="dark"]) .metrics .metric{background:linear-gradient(160deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, #1d4b93 65%, transparent);}:root:not([data-theme="dark"]) .metrics .metric .val{color:#7cc0ff;}:root:not([data-theme="dark"]) .metrics .metric .cap{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast h1.title{color:#ffffff;}:root:not([data-theme="dark"]) header.mast h1.title span{color:#7cc0ff;}:root:not([data-theme="dark"]) header.mast .lede{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast .gb-mark{color:rgba(255,255,255,.84);}:root:not([data-theme="dark"]) header.mast .pill{background:#ffffff;}:root:not([data-theme="dark"]) header.mast .pill.clean{color:#1d4b93;border-color:#1d4b93;}:root:not([data-theme="dark"]) .pill.clean{color:#1d4b93;}}
+:root[data-theme="light"]{--accent-wash:#2f6fd6;--paper:#edf3fa;--accent-2:#1d4b93;}
+:root[data-theme="light"] header.mast{background:radial-gradient(60% 140% at 92% -10%, color-mix(in srgb, #7cc0ff 30%, transparent) 0%, transparent 60%),linear-gradient(135deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-bottom-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 30px -18px color-mix(in srgb, #1d4b93 70%, transparent);}:root[data-theme="light"] header.mast .eyebrow{color:rgba(255,255,255,.7);}:root[data-theme="light"] header.mast .eyebrow .dot{background:#7cc0ff;}:root[data-theme="light"] .metrics .metric{background:linear-gradient(160deg, #1d4b93 0%, color-mix(in srgb, #1d4b93 86%, #000) 100%);border-color:color-mix(in srgb, #1d4b93 80%, #000);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.28), 0 16px 34px -16px color-mix(in srgb, #1d4b93 65%, transparent);}:root[data-theme="light"] .metrics .metric .val{color:#7cc0ff;}:root[data-theme="light"] .metrics .metric .cap{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast h1.title{color:#ffffff;}:root[data-theme="light"] header.mast h1.title span{color:#7cc0ff;}:root[data-theme="light"] header.mast .lede{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast .gb-mark{color:rgba(255,255,255,.84);}:root[data-theme="light"] header.mast .pill{background:#ffffff;}:root[data-theme="light"] header.mast .pill.clean{color:#1d4b93;border-color:#1d4b93;}:root[data-theme="light"] .pill.clean{color:#1d4b93;}
+</style>
+</head>
+<body>
+<!-- account: audit-test-pro · portal: 248227279 · run date: 2026-12-03 · mode: all (full sweep) -->
+
+<nav class="toc"><div class="wrap toc-inner">
+  <a href="../index.html"><span class="num">&larr;</span>Back to run index</a>
+  <span class="spacer"></span>
+  <button type="button" id="hsDownload" class="hs-dl" aria-label="Download this page as one HTML file">Download</button>
+  <button id="themeToggle" aria-label="Toggle color theme">Theme</button>
+</div></nav>
+
+<header class="mast mast-mini"><div class="wrap mast-inner">
+  <p class="eyebrow"><span class="dot"></span> audit-test-pro &middot; Lifecycle and Ownership &middot; 2026-12-03 <span class="spacer"></span> <span class="gb-mark"><img src="data:image/png;base64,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" alt=""><span>Great Blue Inc</span></span></p>
+  <h1 class="title">Lifecycle and <span>Ownership</span></h1>
+  <div class="pill-row"><span class="pill risk">Risk</span></div>
+</div></header>
+
+<main class="wrap">
+<div class="callout"><div class="lbl">Limited Data</div><p>Stuck stages are not judged: the oldest contact on this account was created less than 180 days before the run date, so no contact can have sat in a stage that long.</p></div><div class="metrics"><div class="metric"><div class="val">1,200</div><div class="cap">Contacts checked</div></div><div class="metric"><div class="val">260</div><div class="cap">Deals checked</div></div><div class="metric"><div class="val">424</div><div class="cap">Companies checked</div></div><div class="metric"><div class="val">2</div><div class="cap">High flags</div></div><div class="metric"><div class="val">7</div><div class="cap">Medium flags</div></div><div class="metric"><div class="val">0</div><div class="cap">Low flags</div></div></div><p class="kicker-hd">Findings</p><div class="tabs"><input type="radio" name="tabset2" id="tabset2-0" checked><input type="radio" name="tabset2" id="tabset2-1"><input type="radio" name="tabset2" id="tabset2-2"><div class="tab-labels"><label for="tabset2-0">High<span class="tcount">2</span></label><label for="tabset2-1">Medium<span class="tcount">7</span></label><label for="tabset2-2">Low<span class="tcount">0</span></label></div><section class="tab-panel panel-tabset2-0" role="tabpanel" aria-label="High"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Item</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Area</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name">Contacts on a closed won deal still at an early stage</td><td>Lifecycle and deals</td></tr><tr class="tbl-substack" data-i="0"><td colspan="2"><details class="tbl-stack-drill" open><summary><span class="tbl-stack-lbl">Finding</span></summary><div class="tbl-stack-val">8 of 823 contacts at subscriber, lead, MQL or SQL (1%): contacts are on a closed won deal but still sit at an early stage, so they keep getting prospect emails and are missing from customer lists.</div></details></td></tr><tr class="hs-fix-row" data-i="0"><td colspan="2"><details class="hs-fix" data-fix-type="lifecycle-ownership.won_early"><summary>How to fix</summary><div class="hs-fix-body"><p><strong>What is wrong:</strong> Contacts on a closed won deal still sit at subscriber, lead, MQL or SQL.</p><p><strong>Why it matters:</strong> They keep getting prospect emails and are missing from customer lists.</p><ol class="hs-fix-steps"><li>Open each contact and confirm the won deal.</li><li>Set the lifecycle stage to Customer.</li><li>Add a workflow that sets Customer when an associated deal closes won.</li></ol><div class="hs-fix-actions"><button type="button" class="hs-fix-copy" data-prompt="Help me fix an issue found by a read-only audit of a HubSpot account.
+
+HubSpot account: audit-test-pro (account id 248227279)
+Severity: High
+Flagged item: Contacts on a closed won deal still at an early stage
+Finding: 8 of 823 contacts at subscriber, lead, MQL or SQL (1%): contacts are on a closed won deal but still sit at an early stage, so they keep getting prospect emails and are missing from customer lists.
+
+Issue type: lifecycle-ownership.won_early (Won-deal contacts at an early stage)
+What is wrong: Contacts on a closed won deal still sit at subscriber, lead, MQL or SQL.
+Why it matters: They keep getting prospect emails and are missing from customer lists.
+Suggested fix steps:
+1. Open each contact and confirm the won deal.
+2. Set the lifecycle stage to Customer.
+3. Add a workflow that sets Customer when an associated deal closes won.
+
+Affected records (8):
+- Camila Zielinski: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196590
+- Maria Lopez: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134295
+- Rafael Andersson: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135330
+- Giselle Whitlock: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164666085
+- Aaron Desai: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164667088
+- Selma Banerjee: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164667093
+- Dalia Adeyemi: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164668094
+- Jamal Montague: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612182250220
+
+How to work:
+- Start read-only: look up each record or setting above and confirm the issue still applies.
+- Propose the exact changes for my review before making any. Make no change until I approve.
+- Try the change in a sandbox or test account first, and in production only after I confirm.">Copy for Claude</button><span class="hs-fix-status" aria-live="polite"></span></div><textarea class="hs-fix-prompt" readonly aria-label="Prompt for Claude"></textarea></div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name">Open high and urgent priority tickets with no owner</td><td>Ownership</td></tr><tr class="tbl-substack" data-i="1"><td colspan="2"><details class="tbl-stack-drill" open><summary><span class="tbl-stack-lbl">Finding</span></summary><div class="tbl-stack-val">4 of 26 open high and urgent priority tickets (15%): open tickets at high or urgent priority have no owner, so the most pressing customer issues sit in no one&#x27;s queue and miss their response targets.</div></details></td></tr><tr class="hs-fix-row" data-i="1"><td colspan="2"><details class="hs-fix" data-fix-type="lifecycle-ownership.urgent_tickets_no_owner"><summary>How to fix</summary><div class="hs-fix-body"><p><strong>What is wrong:</strong> Open high and urgent priority tickets have no owner.</p><p><strong>Why it matters:</strong> The most pressing customer issues sit in no one&#x27;s queue and miss their response targets.</p><ol class="hs-fix-steps"><li>Assign an owner to each ticket now.</li><li>Add ticket routing (a workflow or team rotation) so new urgent tickets get an owner.</li></ol><div class="hs-fix-actions"><button type="button" class="hs-fix-copy" data-prompt="Help me fix an issue found by a read-only audit of a HubSpot account.
+
+HubSpot account: audit-test-pro (account id 248227279)
+Severity: High
+Flagged item: Open high and urgent priority tickets with no owner
+Finding: 4 of 26 open high and urgent priority tickets (15%): open tickets at high or urgent priority have no owner, so the most pressing customer issues sit in no one&#x27;s queue and miss their response targets.
+
+Issue type: lifecycle-ownership.urgent_tickets_no_owner (Urgent tickets with no owner)
+What is wrong: Open high and urgent priority tickets have no owner.
+Why it matters: The most pressing customer issues sit in no one&#x27;s queue and miss their response targets.
+Suggested fix steps:
+1. Assign an owner to each ticket now.
+2. Add ticket routing (a workflow or team rotation) so new urgent tickets get an owner.
+
+Affected records (4):
+- Password reset link not working: https://app-na2.hubspot.com/contacts/248227279/record/0-5/365325537986
+- Product sample #3142 did not arrive: https://app-na2.hubspot.com/contacts/248227279/record/0-5/365325537990
+- Integration sync stopped overnight: https://app-na2.hubspot.com/contacts/248227279/record/0-5/365325539014
+- Product sample #1261 did not arrive: https://app-na2.hubspot.com/contacts/248227279/record/0-5/365325539016
+
+How to work:
+- Start read-only: look up each record or setting above and confirm the issue still applies.
+- Propose the exact changes for my review before making any. Make no change until I approve.
+- Try the change in a sandbox or test account first, and in production only after I confirm.">Copy for Claude</button><span class="hs-fix-status" aria-live="polite"></span></div><textarea class="hs-fix-prompt" readonly aria-label="Prompt for Claude"></textarea></div></details></td></tr></tbody></table></div><script>
+  (function(){
+    var DATE=/^\d{4}-\d{2}-\d{2}/;
+    function isSortTh(el){
+      return el && el.nodeType===1 && el.tagName==='TH' && /(^|\s)sortable(\s|$)/.test(el.className||'');
+    }
+    function hit(e){
+      var el=e.target;
+      while(el && el.nodeType!==9 && !isSortTh(el)) el=el.parentNode;
+      return isSortTh(el)?el:null;
+    }
+    function groupRows(tbody){
+      var groups=[], byKey={}, trs=tbody.children, i, tr, k, n, g;
+      for(i=0;i<trs.length;i++){
+        tr=trs[i]; k=tr.getAttribute('data-i');
+        if(k===null) k='pos'+i;
+        g=byKey[k];
+        if(!g){
+          n=parseInt(k,10);
+          g={idx:isNaN(n)?i:n, trs:[], key:''};
+          byKey[k]=g; groups.push(g);
+        }
+        g.trs.push(tr);
+      }
+      return groups;
+    }
+    function sortBy(th){
+      var hrow=th.parentNode, table=th, tbody, col=-1, c, ths, t, cur, next, groups, g, cell, dateLike=false;
+      while(table && table.tagName!=='TABLE') table=table.parentNode;
+      if(!table || !table.tBodies.length) return;
+      tbody=table.tBodies[0];
+      for(c=0;c<hrow.children.length;c++){ if(hrow.children[c]===th){ col=c; break; } }
+      if(col<0) return;
+      cur=th.getAttribute('aria-sort');
+      next=cur==='ascending'?'descending':(cur==='descending'?'none':'ascending');
+      ths=hrow.querySelectorAll('th.sortable');
+      for(t=0;t<ths.length;t++) ths[t].setAttribute('aria-sort','none');
+      th.setAttribute('aria-sort',next);
+      groups=groupRows(tbody);
+      for(g=0;g<groups.length;g++){
+        cell=groups[g].trs[0].cells[col];
+        groups[g].key=cell?String(cell.textContent||cell.innerText||'').replace(/^\s+|\s+$/g,''):'';
+        if(DATE.test(groups[g].key)) dateLike=true;
+      }
+      groups.sort(function(a,b){
+        var r=0, am, bm, ak, bk;
+        if(next!=='none'){
+          if(dateLike){
+            am=DATE.exec(a.key); bm=DATE.exec(b.key);
+            ak=am?am[0]:''; bk=bm?bm[0]:'';   /* '' (e.g. "Never") sorts before every date */
+            r=ak<bk?-1:(ak>bk?1:0);
+          } else {
+            r=a.key.localeCompare(b.key, undefined, {sensitivity:'base', numeric:true});
+          }
+          if(next==='descending') r=-r;
+        }
+        return r || (a.idx-b.idx);
+      });
+      for(g=0;g<groups.length;g++){
+        for(t=0;t<groups[g].trs.length;t++) tbody.appendChild(groups[g].trs[t]);
+      }
+    }
+    document.addEventListener('click', function(e){
+      var th=hit(e); if(th){ sortBy(th); }
+    });
+    document.addEventListener('keydown', function(e){
+      var th=hit(e), k;
+      if(!th) return;
+      k=e.key||e.keyCode;
+      if(k==='Enter'||k===' '||k==='Spacebar'||k===13||k===32){ e.preventDefault(); sortBy(th); }
+    });
+  })();
+</script></section><section class="tab-panel panel-tabset2-1" role="tabpanel" aria-label="Medium"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Item</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Area</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name">Customers with no closed won deal</td><td>Lifecycle and deals</td></tr><tr class="tbl-substack" data-i="0"><td colspan="2"><details class="tbl-stack-drill" open><summary><span class="tbl-stack-lbl">Finding</span></summary><div class="tbl-stack-val">224 of 261 customers (86%): customers have no closed won deal on them or on any company they belong to, so revenue reports and the lifecycle funnel disagree about who has bought. 184 of them have no deal at all. This covers most customers, so it is one pattern rather than a problem with each record: the customer stage is most likely set by an import or integration rather than by closed won deals.</div></details></td></tr><tr class="hs-fix-row" data-i="0"><td colspan="2"><details class="hs-fix" data-fix-type="lifecycle-ownership.customers_no_won"><summary>How to fix</summary><div class="hs-fix-body"><p><strong>What is wrong:</strong> Contacts at Customer have no closed won deal on them or their company.</p><p><strong>Why it matters:</strong> Revenue reports and the lifecycle funnel disagree about who has bought.</p><ol class="hs-fix-steps"><li>Check how contacts reach Customer (import, integration or workflow) using the stage history on a few records.</li><li>Attach the won deal where one exists, or move contacts that never bought back to the right stage.</li><li>Fix the import, integration or workflow that sets Customer without a won deal.</li></ol><p class="hs-fix-risk"><strong>Risk:</strong> HubSpot does not move stages backward on its own; clearing and resetting a stage changes funnel reports.</p><div class="hs-fix-actions"><button type="button" class="hs-fix-copy" data-prompt="Help me fix an issue found by a read-only audit of a HubSpot account.
+
+HubSpot account: audit-test-pro (account id 248227279)
+Severity: Medium
+Flagged item: Customers with no closed won deal
+Finding: 224 of 261 customers (86%): customers have no closed won deal on them or on any company they belong to, so revenue reports and the lifecycle funnel disagree about who has bought. 184 of them have no deal at all. This covers most customers, so it is one pattern rather than a problem with each record: the customer stage is most likely set by an import or integration rather than by closed won deals.
+
+Issue type: lifecycle-ownership.customers_no_won (Customers with no closed won deal)
+What is wrong: Contacts at Customer have no closed won deal on them or their company.
+Why it matters: Revenue reports and the lifecycle funnel disagree about who has bought.
+Suggested fix steps:
+1. Check how contacts reach Customer (import, integration or workflow) using the stage history on a few records.
+2. Attach the won deal where one exists, or move contacts that never bought back to the right stage.
+3. Fix the import, integration or workflow that sets Customer without a won deal.
+Risk: HubSpot does not move stages backward on its own; clearing and resetting a stage changes funnel reports.
+
+Affected records (224):
+- Carlos Fairbanks: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196588
+- Joaquin Halvorsen: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196589
+- Adrian Jankowski: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196596
+- Tomas Hargrove: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197562
+- Nathan Eriksen: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197572
+- Damon Farouk: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197574
+- Keisha Eriksen: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197584
+- Wen Rasmussen: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197585
+- Alana Castellano: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197586
+- Jamal Jankowski: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197596
+- Chloe Novak: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197597
+- Cedric Fontaine: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197599
+- Paloma Novak: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197601
+- Keisha Dlamini: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197603
+- Lars Grimaldi: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197609
+- Alec Zielinski: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197614
+- Felix Salazar: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197618
+- Fiona Figueroa: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197620
+- Viktor Quintero: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198594
+- Elijah Rasmussen: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198596
+- Delia Hargrove: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198597
+- Carlos Pellegrini: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198601
+- Zane Bakshi: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121724643
+- Elena Yamamoto: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121724645
+- Antonio Oyelaran: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121724646
+- and 199 more (listed in the audit report)
+
+How to work:
+- Start read-only: look up each record or setting above and confirm the issue still applies.
+- Propose the exact changes for my review before making any. Make no change until I approve.
+- Try the change in a sandbox or test account first, and in production only after I confirm.">Copy for Claude</button><span class="hs-fix-status" aria-live="polite"></span></div><textarea class="hs-fix-prompt" readonly aria-label="Prompt for Claude"></textarea></div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name">Opportunity contacts with no deal</td><td>Lifecycle and deals</td></tr><tr class="tbl-substack" data-i="1"><td colspan="2"><details class="tbl-stack-drill" open><summary><span class="tbl-stack-lbl">Finding</span></summary><div class="tbl-stack-val">3 of 116 opportunity contacts (3%): contacts at opportunity have no deal on them or on any company they belong to, so the pipeline and forecast miss an opportunity the lifecycle stage says exists.</div></details></td></tr><tr class="hs-fix-row" data-i="1"><td colspan="2"><details class="hs-fix" data-fix-type="lifecycle-ownership.opps_no_deal"><summary>How to fix</summary><div class="hs-fix-body"><p><strong>What is wrong:</strong> Contacts at Opportunity have no deal on them or their company.</p><p><strong>Why it matters:</strong> The pipeline and forecast miss an opportunity the lifecycle stage says exists.</p><ol class="hs-fix-steps"><li>Ask each contact&#x27;s owner whether there is a live opportunity.</li><li>Create and associate the deal, or move the contact back to the right stage.</li></ol><div class="hs-fix-actions"><button type="button" class="hs-fix-copy" data-prompt="Help me fix an issue found by a read-only audit of a HubSpot account.
+
+HubSpot account: audit-test-pro (account id 248227279)
+Severity: Medium
+Flagged item: Opportunity contacts with no deal
+Finding: 3 of 116 opportunity contacts (3%): contacts at opportunity have no deal on them or on any company they belong to, so the pipeline and forecast miss an opportunity the lifecycle stage says exists.
+
+Issue type: lifecycle-ownership.opps_no_deal (Opportunity contacts with no deal)
+What is wrong: Contacts at Opportunity have no deal on them or their company.
+Why it matters: The pipeline and forecast miss an opportunity the lifecycle stage says exists.
+Suggested fix steps:
+1. Ask each contact&#x27;s owner whether there is a live opportunity.
+2. Create and associate the deal, or move the contact back to the right stage.
+
+Affected records (3):
+- Tomas Takahashi: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133295
+- Ethan Madrigal: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133298
+- Aaliyah Kapoor: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134279
+
+How to work:
+- Start read-only: look up each record or setting above and confirm the issue still applies.
+- Propose the exact changes for my review before making any. Make no change until I approve.
+- Try the change in a sandbox or test account first, and in production only after I confirm.">Copy for Claude</button><span class="hs-fix-status" aria-live="polite"></span></div><textarea class="hs-fix-prompt" readonly aria-label="Prompt for Claude"></textarea></div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name">Contacts whose lifecycle stage moved backwards</td><td>Lifecycle</td></tr><tr class="tbl-substack" data-i="2"><td colspan="2"><details class="tbl-stack-drill" open><summary><span class="tbl-stack-lbl">Finding</span></summary><div class="tbl-stack-val">46 of 1,200 contacts with stage history (4%): contacts moved to an earlier lifecycle stage. HubSpot only moves stages forward on its own, so a clear-and-set by an import, integration or workflow did this, and funnel reports count these people twice. Moves by source: integration 46.</div></details></td></tr><tr class="hs-fix-row" data-i="2"><td colspan="2"><details class="hs-fix" data-fix-type="lifecycle-ownership.backward"><summary>How to fix</summary><div class="hs-fix-body"><p><strong>What is wrong:</strong> Contacts moved to an earlier lifecycle stage.</p><p><strong>Why it matters:</strong> Something cleared and reset the stage, and funnel reports count these people twice.</p><ol class="hs-fix-steps"><li>Use the source named in the finding (import, integration, workflow) to find what reset the stage.</li><li>Stop that process from clearing the lifecycle stage.</li><li>Correct the affected contacts&#x27; stage.</li></ol><div class="hs-fix-actions"><button type="button" class="hs-fix-copy" data-prompt="Help me fix an issue found by a read-only audit of a HubSpot account.
+
+HubSpot account: audit-test-pro (account id 248227279)
+Severity: Medium
+Flagged item: Contacts whose lifecycle stage moved backwards
+Finding: 46 of 1,200 contacts with stage history (4%): contacts moved to an earlier lifecycle stage. HubSpot only moves stages forward on its own, so a clear-and-set by an import, integration or workflow did this, and funnel reports count these people twice. Moves by source: integration 46.
+
+Issue type: lifecycle-ownership.backward (Lifecycle stage moved backward)
+What is wrong: Contacts moved to an earlier lifecycle stage.
+Why it matters: Something cleared and reset the stage, and funnel reports count these people twice.
+Suggested fix steps:
+1. Use the source named in the finding (import, integration, workflow) to find what reset the stage.
+2. Stop that process from clearing the lifecycle stage.
+3. Correct the affected contacts&#x27; stage.
+
+Affected records (46):
+- Soren Raghavan: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612100953829
+- Jolene Tremblay: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612100954835
+- Jamal Figueroa: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196586
+- Camila Zielinski: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196590
+- Rhea Madrigal: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196594
+- Alec Zielinski: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197573
+- Valeria Raghavan: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197606
+- Gabriel Gallagher: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198595
+- Lucia Calloway: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121725626
+- Keisha Gutierrez: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121725627
+- Elena Iyer: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121725655
+- Nathan Barros: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121726656
+- Rhea Montague: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133304
+- Tariq Bellamy: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134268
+- Jolene Kapoor: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134285
+- Nadia Volkov: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134290
+- Maria Lopez: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134295
+- Gabriel Raghavan: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134304
+- Elena Contestabile: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134312
+- Wen Halvorsen: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134325
+- Zelda Ibarra: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135328
+- Rafael Andersson: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135330
+- Dmitri Oyelaran: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135343
+- Giselle Whitlock: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164666085
+- Esme Banerjee: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164667067
+- and 21 more (listed in the audit report)
+
+How to work:
+- Start read-only: look up each record or setting above and confirm the issue still applies.
+- Propose the exact changes for my review before making any. Make no change until I approve.
+- Try the change in a sandbox or test account first, and in production only after I confirm.">Copy for Claude</button><span class="hs-fix-status" aria-live="polite"></span></div><textarea class="hs-fix-prompt" readonly aria-label="Prompt for Claude"></textarea></div></details></td></tr><tr class="tbl-mainstack" data-i="3"><td class="name">Open deals with no owner</td><td>Ownership</td></tr><tr class="tbl-substack" data-i="3"><td colspan="2"><details class="tbl-stack-drill" open><summary><span class="tbl-stack-lbl">Finding</span></summary><div class="tbl-stack-val">5 of 204 open deals (2%): open deals have no owner, so nobody is accountable and they fall out of rep forecasts.</div></details></td></tr><tr class="hs-fix-row" data-i="3"><td colspan="2"><details class="hs-fix" data-fix-type="lifecycle-ownership.open_deals_no_owner"><summary>How to fix</summary><div class="hs-fix-body"><p><strong>What is wrong:</strong> Open deals have no owner.</p><p><strong>Why it matters:</strong> Nobody is accountable and the deals fall out of rep forecasts.</p><ol class="hs-fix-steps"><li>Assign an owner to each deal.</li><li>Make Deal owner required on deal creation or set it with a workflow.</li></ol><div class="hs-fix-actions"><button type="button" class="hs-fix-copy" data-prompt="Help me fix an issue found by a read-only audit of a HubSpot account.
+
+HubSpot account: audit-test-pro (account id 248227279)
+Severity: Medium
+Flagged item: Open deals with no owner
+Finding: 5 of 204 open deals (2%): open deals have no owner, so nobody is accountable and they fall out of rep forecasts.
+
+Issue type: lifecycle-ownership.open_deals_no_owner (Open deals with no owner)
+What is wrong: Open deals have no owner.
+Why it matters: Nobody is accountable and the deals fall out of rep forecasts.
+Suggested fix steps:
+1. Assign an owner to each deal.
+2. Make Deal owner required on deal creation or set it with a workflow.
+
+Affected records (5):
+- Orchard Catering - Equipment refresh 2027: https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293000947
+- Kingsley Electric - Expansion order 2027: https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001935
+- Saltmarsh Electric - Software license 2028: https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001948
+- Palisade Marine - Pilot program 2027: https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001972
+- Glacier Veterinary - Supply agreement 2028: https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293002955
+
+How to work:
+- Start read-only: look up each record or setting above and confirm the issue still applies.
+- Propose the exact changes for my review before making any. Make no change until I approve.
+- Try the change in a sandbox or test account first, and in production only after I confirm.">Copy for Claude</button><span class="hs-fix-status" aria-live="polite"></span></div><textarea class="hs-fix-prompt" readonly aria-label="Prompt for Claude"></textarea></div></details></td></tr><tr class="tbl-mainstack" data-i="4"><td class="name">Lead, MQL, SQL and opportunity contacts with no owner</td><td>Ownership</td></tr><tr class="tbl-substack" data-i="4"><td colspan="2"><details class="tbl-stack-drill" open><summary><span class="tbl-stack-lbl">Finding</span></summary><div class="tbl-stack-val">14 of 759 lead, MQL, SQL and opportunity contacts (2%): contacts at lead, MQL, SQL or opportunity have no owner, so a person in the sales funnel has nobody assigned to follow up.</div></details></td></tr><tr class="hs-fix-row" data-i="4"><td colspan="2"><details class="hs-fix" data-fix-type="lifecycle-ownership.sales_contacts_no_owner"><summary>How to fix</summary><div class="hs-fix-body"><p><strong>What is wrong:</strong> Lead, MQL, SQL and opportunity contacts have no owner.</p><p><strong>Why it matters:</strong> A person in the sales funnel has nobody assigned to follow up.</p><ol class="hs-fix-steps"><li>Assign owners (directly or with a rotation workflow).</li><li>Check the lead routing that should have set the owner.</li></ol><div class="hs-fix-actions"><button type="button" class="hs-fix-copy" data-prompt="Help me fix an issue found by a read-only audit of a HubSpot account.
+
+HubSpot account: audit-test-pro (account id 248227279)
+Severity: Medium
+Flagged item: Lead, MQL, SQL and opportunity contacts with no owner
+Finding: 14 of 759 lead, MQL, SQL and opportunity contacts (2%): contacts at lead, MQL, SQL or opportunity have no owner, so a person in the sales funnel has nobody assigned to follow up.
+
+Issue type: lifecycle-ownership.sales_contacts_no_owner (Sales-stage contacts with no owner)
+What is wrong: Lead, MQL, SQL and opportunity contacts have no owner.
+Why it matters: A person in the sales funnel has nobody assigned to follow up.
+Suggested fix steps:
+1. Assign owners (directly or with a rotation workflow).
+2. Check the lead routing that should have set the owner.
+
+Affected records (14):
+- Carmen Figueroa: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133285
+- Cedric Banerjee: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133289
+- Giselle Underhill: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133294
+- Leif Castellano: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134266
+- Santiago Gutierrez: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134273
+- Fiona Adeyemi: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134284
+- Caleb Quintero: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134287
+- Maya Figueroa: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134293
+- Gabriel Adeyemi: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134298
+- Gabriel Raghavan: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134304
+- Camila Kowalczyk: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134317
+- Pedro Banerjee: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134318
+- Damon Fairbanks: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134322
+- Layla Mbeki: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134328
+
+How to work:
+- Start read-only: look up each record or setting above and confirm the issue still applies.
+- Propose the exact changes for my review before making any. Make no change until I approve.
+- Try the change in a sandbox or test account first, and in production only after I confirm.">Copy for Claude</button><span class="hs-fix-status" aria-live="polite"></span></div><textarea class="hs-fix-prompt" readonly aria-label="Prompt for Claude"></textarea></div></details></td></tr><tr class="tbl-mainstack" data-i="5"><td class="name">Companies with open deals and no owner</td><td>Ownership</td></tr><tr class="tbl-substack" data-i="5"><td colspan="2"><details class="tbl-stack-drill" open><summary><span class="tbl-stack-lbl">Finding</span></summary><div class="tbl-stack-val">16 of 163 companies with open deals (10%): companies with open deals have no owner, so account-level reporting and routing have nobody to point to.</div></details></td></tr><tr class="hs-fix-row" data-i="5"><td colspan="2"><details class="hs-fix" data-fix-type="lifecycle-ownership.companies_no_owner"><summary>How to fix</summary><div class="hs-fix-body"><p><strong>What is wrong:</strong> Companies with open deals have no owner.</p><p><strong>Why it matters:</strong> Account-level reporting and routing have nobody to point to.</p><ol class="hs-fix-steps"><li>Assign each company an owner, usually the owner of its open deal.</li><li>Add a workflow that copies the deal owner to the company when it is blank.</li></ol><div class="hs-fix-actions"><button type="button" class="hs-fix-copy" data-prompt="Help me fix an issue found by a read-only audit of a HubSpot account.
+
+HubSpot account: audit-test-pro (account id 248227279)
+Severity: Medium
+Flagged item: Companies with open deals and no owner
+Finding: 16 of 163 companies with open deals (10%): companies with open deals have no owner, so account-level reporting and routing have nobody to point to.
+
+Issue type: lifecycle-ownership.companies_no_owner (Companies with open deals and no owner)
+What is wrong: Companies with open deals have no owner.
+Why it matters: Account-level reporting and routing have nobody to point to.
+Suggested fix steps:
+1. Assign each company an owner, usually the owner of its open deal.
+2. Add a workflow that copies the deal owner to the company when it is blank.
+
+Affected records (16):
+- Slate Harbor: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511142615
+- Pinecrest Legal: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511142622
+- Driftwood Laboratories: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511142649
+- Riverbend Insurance LLC: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511143626
+- Goldleaf Fitness Partners: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511143646
+- Harbor Mechanical Inc: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511144684
+- Blackstone Pharmacy Corp: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511144687
+- Elmwood Insurance Corp: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376576626398
+- Orchard Catering Ltd: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376576627392
+- Ashford Brewing Co: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376576627395
+- Linden Logistics Partners: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376576627434
+- Clearview Mechanical Inc: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581116
+- Timber Brewing Corp: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581117
+- Ashford Fitness LLC: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581121
+- Midland Software Inc: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581132
+- Fernhill Studios Inc: https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581137
+
+How to work:
+- Start read-only: look up each record or setting above and confirm the issue still applies.
+- Propose the exact changes for my review before making any. Make no change until I approve.
+- Try the change in a sandbox or test account first, and in production only after I confirm.">Copy for Claude</button><span class="hs-fix-status" aria-live="polite"></span></div><textarea class="hs-fix-prompt" readonly aria-label="Prompt for Claude"></textarea></div></details></td></tr><tr class="tbl-mainstack" data-i="6"><td class="name">Lead status that contradicts the lifecycle stage</td><td>Lead status</td></tr><tr class="tbl-substack" data-i="6"><td colspan="2"><details class="tbl-stack-drill" open><summary><span class="tbl-stack-lbl">Finding</span></summary><div class="tbl-stack-val">7 of 270 customer, evangelist and opportunity contacts with a lead status (3%): contacts have a lead status that contradicts their lifecycle stage (for example a customer marked New or Open), so lead-status views and routing treat them wrongly.</div></details></td></tr><tr class="hs-fix-row" data-i="6"><td colspan="2"><details class="hs-fix" data-fix-type="lifecycle-ownership.status_clash"><summary>How to fix</summary><div class="hs-fix-body"><p><strong>What is wrong:</strong> Contacts have a lead status that contradicts their lifecycle stage.</p><p><strong>Why it matters:</strong> Lead-status views and routing treat them wrongly.</p><ol class="hs-fix-steps"><li>Review each contact&#x27;s stage and lead status.</li><li>Clear or correct the lead status.</li><li>Find the workflow or import that sets the clashing status.</li></ol><div class="hs-fix-actions"><button type="button" class="hs-fix-copy" data-prompt="Help me fix an issue found by a read-only audit of a HubSpot account.
+
+HubSpot account: audit-test-pro (account id 248227279)
+Severity: Medium
+Flagged item: Lead status that contradicts the lifecycle stage
+Finding: 7 of 270 customer, evangelist and opportunity contacts with a lead status (3%): contacts have a lead status that contradicts their lifecycle stage (for example a customer marked New or Open), so lead-status views and routing treat them wrongly.
+
+Issue type: lifecycle-ownership.status_clash (Lead status contradicts lifecycle stage)
+What is wrong: Contacts have a lead status that contradicts their lifecycle stage.
+Why it matters: Lead-status views and routing treat them wrongly.
+Suggested fix steps:
+1. Review each contact&#x27;s stage and lead status.
+2. Clear or correct the lead status.
+3. Find the workflow or import that sets the clashing status.
+
+Affected records (7):
+- Jasper Dunmore: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133292
+- Antonio Chaudhry: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134276
+- Andrea Andersson: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134278
+- Micah Nakamura: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134280
+- Yusuf Delacroix: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134283
+- Adrian Hargrove: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134302
+- Emeka Bellamy: https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135291
+
+How to work:
+- Start read-only: look up each record or setting above and confirm the issue still applies.
+- Propose the exact changes for my review before making any. Make no change until I approve.
+- Try the change in a sandbox or test account first, and in production only after I confirm.">Copy for Claude</button><span class="hs-fix-status" aria-live="polite"></span></div><textarea class="hs-fix-prompt" readonly aria-label="Prompt for Claude"></textarea></div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset2-2" role="tabpanel" aria-label="Low"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Item</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Area</th></tr></thead><tbody></tbody></table></div></section></div><style>#tabset2-0:checked ~ .tab-labels label[for="tabset2-0"], #tabset2-1:checked ~ .tab-labels label[for="tabset2-1"], #tabset2-2:checked ~ .tab-labels label[for="tabset2-2"]{color:var(--ink); background:var(--surface); border-color:var(--line); border-bottom:1px solid var(--surface);} #tabset2-0:checked ~ .panel-tabset2-0, #tabset2-1:checked ~ .panel-tabset2-1, #tabset2-2:checked ~ .panel-tabset2-2{display:block;}</style><p class="kicker-hd">Summary by check</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Check</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Records checked</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Records flagged</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Share</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Tier</th></tr></thead><tbody><tr data-i="0"><td class="name">Customers with no closed won deal</td><td class="mono">261</td><td class="mono">224</td><td class="mono">86%</td><td>Medium</td></tr><tr data-i="1"><td class="name">Contacts on a closed won deal still at an early stage</td><td class="mono">823</td><td class="mono">8</td><td class="mono">1%</td><td>High</td></tr><tr data-i="2"><td class="name">Open high and urgent priority tickets with no owner</td><td class="mono">26</td><td class="mono">4</td><td class="mono">15%</td><td>High</td></tr><tr data-i="3"><td class="name">Opportunity contacts with no deal</td><td class="mono">116</td><td class="mono">3</td><td class="mono">3%</td><td>Medium</td></tr><tr data-i="4"><td class="name">Contacts in a stage for over 180 days</td><td class="mono">n/a</td><td class="mono">n/a</td><td class="mono">n/a</td><td>Limited Data</td></tr><tr data-i="5"><td class="name">Contacts whose lifecycle stage moved backwards</td><td class="mono">1,200</td><td class="mono">46</td><td class="mono">4%</td><td>Medium</td></tr><tr data-i="6"><td class="name">Open deals with no owner</td><td class="mono">204</td><td class="mono">5</td><td class="mono">2%</td><td>Medium</td></tr><tr data-i="7"><td class="name">Lead, MQL, SQL and opportunity contacts with no owner</td><td class="mono">759</td><td class="mono">14</td><td class="mono">2%</td><td>Medium</td></tr><tr data-i="8"><td class="name">Companies with open deals and no owner</td><td class="mono">163</td><td class="mono">16</td><td class="mono">10%</td><td>Medium</td></tr><tr data-i="9"><td class="name">Lead status that contradicts the lifecycle stage</td><td class="mono">270</td><td class="mono">7</td><td class="mono">3%</td><td>Medium</td></tr><tr data-i="10"><td class="name">Lifecycle stage values that are not stage options</td><td class="mono">1,200</td><td class="mono">0</td><td class="mono">0%</td><td>Low</td></tr><tr data-i="11"><td class="name">Custom lifecycle stages with no contacts</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0%</td><td>Low</td></tr></tbody></table></div><p class="kicker-hd">Example records</p><div class="tabs"><input type="radio" name="tabset6" id="tabset6-0" checked><input type="radio" name="tabset6" id="tabset6-1"><input type="radio" name="tabset6" id="tabset6-2"><input type="radio" name="tabset6" id="tabset6-3"><input type="radio" name="tabset6" id="tabset6-4"><input type="radio" name="tabset6" id="tabset6-5"><input type="radio" name="tabset6" id="tabset6-6"><input type="radio" name="tabset6" id="tabset6-7"><input type="radio" name="tabset6" id="tabset6-8"><input type="radio" name="tabset6" id="tabset6-9"><input type="radio" name="tabset6" id="tabset6-10"><input type="radio" name="tabset6" id="tabset6-11"><div class="tab-labels"><label for="tabset6-0">Customers with no closed won deal<span class="tcount">25</span></label><label for="tabset6-1">Contacts on a closed won deal still at an early stage<span class="tcount">8</span></label><label for="tabset6-2">Open high and urgent priority tickets with no owner<span class="tcount">4</span></label><label for="tabset6-3">Opportunity contacts with no deal<span class="tcount">3</span></label><label for="tabset6-4">Contacts in a stage for over 180 days<span class="tcount">0</span></label><label for="tabset6-5">Contacts whose lifecycle stage moved backwards<span class="tcount">25</span></label><label for="tabset6-6">Open deals with no owner<span class="tcount">5</span></label><label for="tabset6-7">Lead, MQL, SQL and opportunity contacts with no owner<span class="tcount">14</span></label><label for="tabset6-8">Companies with open deals and no owner<span class="tcount">16</span></label><label for="tabset6-9">Lead status that contradicts the lifecycle stage<span class="tcount">7</span></label><label for="tabset6-10">Lifecycle stage values that are not stage options<span class="tcount">0</span></label><label for="tabset6-11">Custom lifecycle stages with no contacts<span class="tcount">0</span></label></div><section class="tab-panel panel-tabset6-0" role="tabpanel" aria-label="Customers with no closed won deal"><p class="prose">The first 25 of 224 records are shown.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Record</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196588" target="_blank" rel="noopener">Carlos Fairbanks</a></td></tr><tr class="tbl-substack" data-i="0"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196589" target="_blank" rel="noopener">Joaquin Halvorsen</a></td></tr><tr class="tbl-substack" data-i="1"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196596" target="_blank" rel="noopener">Adrian Jankowski</a></td></tr><tr class="tbl-substack" data-i="2"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="3"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197562" target="_blank" rel="noopener">Tomas Hargrove</a></td></tr><tr class="tbl-substack" data-i="3"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="4"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197572" target="_blank" rel="noopener">Nathan Eriksen</a></td></tr><tr class="tbl-substack" data-i="4"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="5"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197574" target="_blank" rel="noopener">Damon Farouk</a></td></tr><tr class="tbl-substack" data-i="5"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="6"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197584" target="_blank" rel="noopener">Keisha Eriksen</a></td></tr><tr class="tbl-substack" data-i="6"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 deals, none closed won</div></details></td></tr><tr class="tbl-mainstack" data-i="7"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197585" target="_blank" rel="noopener">Wen Rasmussen</a></td></tr><tr class="tbl-substack" data-i="7"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="8"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197586" target="_blank" rel="noopener">Alana Castellano</a></td></tr><tr class="tbl-substack" data-i="8"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="9"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197596" target="_blank" rel="noopener">Jamal Jankowski</a></td></tr><tr class="tbl-substack" data-i="9"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 deals, none closed won</div></details></td></tr><tr class="tbl-mainstack" data-i="10"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197597" target="_blank" rel="noopener">Chloe Novak</a></td></tr><tr class="tbl-substack" data-i="10"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="11"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197599" target="_blank" rel="noopener">Cedric Fontaine</a></td></tr><tr class="tbl-substack" data-i="11"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="12"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197601" target="_blank" rel="noopener">Paloma Novak</a></td></tr><tr class="tbl-substack" data-i="12"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="13"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197603" target="_blank" rel="noopener">Keisha Dlamini</a></td></tr><tr class="tbl-substack" data-i="13"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="14"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197609" target="_blank" rel="noopener">Lars Grimaldi</a></td></tr><tr class="tbl-substack" data-i="14"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="15"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197614" target="_blank" rel="noopener">Alec Zielinski</a></td></tr><tr class="tbl-substack" data-i="15"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="16"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197618" target="_blank" rel="noopener">Felix Salazar</a></td></tr><tr class="tbl-substack" data-i="16"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="17"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197620" target="_blank" rel="noopener">Fiona Figueroa</a></td></tr><tr class="tbl-substack" data-i="17"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="18"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198594" target="_blank" rel="noopener">Viktor Quintero</a></td></tr><tr class="tbl-substack" data-i="18"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="19"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198596" target="_blank" rel="noopener">Elijah Rasmussen</a></td></tr><tr class="tbl-substack" data-i="19"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="20"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198597" target="_blank" rel="noopener">Delia Hargrove</a></td></tr><tr class="tbl-substack" data-i="20"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="21"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198601" target="_blank" rel="noopener">Carlos Pellegrini</a></td></tr><tr class="tbl-substack" data-i="21"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 deals, none closed won</div></details></td></tr><tr class="tbl-mainstack" data-i="22"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121724643" target="_blank" rel="noopener">Zane Bakshi</a></td></tr><tr class="tbl-substack" data-i="22"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="23"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121724645" target="_blank" rel="noopener">Elena Yamamoto</a></td></tr><tr class="tbl-substack" data-i="23"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr><tr class="tbl-mainstack" data-i="24"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121724646" target="_blank" rel="noopener">Antonio Oyelaran</a></td></tr><tr class="tbl-substack" data-i="24"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deals</div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset6-1" role="tabpanel" aria-label="Contacts on a closed won deal still at an early stage"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Record</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196590" target="_blank" rel="noopener">Camila Zielinski</a></td></tr><tr class="tbl-substack" data-i="0"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Sales Qualified Lead; won deal <a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001938" target="_blank" rel="noopener">Bayfield Clinic - Onboarding</a></div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134295" target="_blank" rel="noopener">Maria Lopez</a></td></tr><tr class="tbl-substack" data-i="1"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead; won deal <a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001933" target="_blank" rel="noopener">Meridian Labs - Annual support</a></div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135330" target="_blank" rel="noopener">Rafael Andersson</a></td></tr><tr class="tbl-substack" data-i="2"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Sales Qualified Lead; won deal <a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001931" target="_blank" rel="noopener">Quillon Freight - Expansion</a></div></details></td></tr><tr class="tbl-mainstack" data-i="3"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164666085" target="_blank" rel="noopener">Giselle Whitlock</a></td></tr><tr class="tbl-substack" data-i="3"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead; won deal <a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001964" target="_blank" rel="noopener">Birchfield Dental - Setup</a></div></details></td></tr><tr class="tbl-mainstack" data-i="4"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164667088" target="_blank" rel="noopener">Aaron Desai</a></td></tr><tr class="tbl-substack" data-i="4"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead; won deal <a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001956" target="_blank" rel="noopener">Stonebridge Mechanical - Initial 2026</a></div></details></td></tr><tr class="tbl-mainstack" data-i="5"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164667093" target="_blank" rel="noopener">Selma Banerjee</a></td></tr><tr class="tbl-substack" data-i="5"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead; won deal <a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293002957" target="_blank" rel="noopener">Ridgeway Electric - Rollout</a></div></details></td></tr><tr class="tbl-mainstack" data-i="6"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164668094" target="_blank" rel="noopener">Dalia Adeyemi</a></td></tr><tr class="tbl-substack" data-i="6"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead; won deal <a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293002951" target="_blank" rel="noopener">Harbor Pointe - Annual</a></div></details></td></tr><tr class="tbl-mainstack" data-i="7"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612182250220" target="_blank" rel="noopener">Jamal Montague</a></td></tr><tr class="tbl-substack" data-i="7"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Sales Qualified Lead; won deal <a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001967" target="_blank" rel="noopener">Redcliff Metals - Services</a></div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset6-2" role="tabpanel" aria-label="Open high and urgent priority tickets with no owner"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Record</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-5/365325537986" target="_blank" rel="noopener">Password reset link not working</a></td></tr><tr class="tbl-substack" data-i="0"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">High priority, created 2026-12-03</div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-5/365325537990" target="_blank" rel="noopener">Product sample #3142 did not arrive</a></td></tr><tr class="tbl-substack" data-i="1"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">High priority, created 2026-12-03</div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-5/365325539014" target="_blank" rel="noopener">Integration sync stopped overnight</a></td></tr><tr class="tbl-substack" data-i="2"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">High priority, created 2026-12-03</div></details></td></tr><tr class="tbl-mainstack" data-i="3"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-5/365325539016" target="_blank" rel="noopener">Product sample #1261 did not arrive</a></td></tr><tr class="tbl-substack" data-i="3"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">High priority, created 2026-12-03</div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset6-3" role="tabpanel" aria-label="Opportunity contacts with no deal"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Record</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133295" target="_blank" rel="noopener">Tomas Takahashi</a></td></tr><tr class="tbl-substack" data-i="0"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deal on the contact or its companies</div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133298" target="_blank" rel="noopener">Ethan Madrigal</a></td></tr><tr class="tbl-substack" data-i="1"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deal on the contact or its companies</div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134279" target="_blank" rel="noopener">Aaliyah Kapoor</a></td></tr><tr class="tbl-substack" data-i="2"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">no deal on the contact or its companies</div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset6-4" role="tabpanel" aria-label="Contacts in a stage for over 180 days"><p class="prose">Not judged on this account. See the Limited Data notes.</p></section><section class="tab-panel panel-tabset6-5" role="tabpanel" aria-label="Contacts whose lifecycle stage moved backwards"><p class="prose">The first 25 of 46 records are shown.</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Record</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612100953829" target="_blank" rel="noopener">Soren Raghavan</a></td></tr><tr class="tbl-substack" data-i="0"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612100954835" target="_blank" rel="noopener">Jolene Tremblay</a></td></tr><tr class="tbl-substack" data-i="1"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196586" target="_blank" rel="noopener">Jamal Figueroa</a></td></tr><tr class="tbl-substack" data-i="2"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="3"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196590" target="_blank" rel="noopener">Camila Zielinski</a></td></tr><tr class="tbl-substack" data-i="3"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="4"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108196594" target="_blank" rel="noopener">Rhea Madrigal</a></td></tr><tr class="tbl-substack" data-i="4"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="5"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197573" target="_blank" rel="noopener">Alec Zielinski</a></td></tr><tr class="tbl-substack" data-i="5"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="6"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108197606" target="_blank" rel="noopener">Valeria Raghavan</a></td></tr><tr class="tbl-substack" data-i="6"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Marketing Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="7"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612108198595" target="_blank" rel="noopener">Gabriel Gallagher</a></td></tr><tr class="tbl-substack" data-i="7"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Marketing Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="8"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121725626" target="_blank" rel="noopener">Lucia Calloway</a></td></tr><tr class="tbl-substack" data-i="8"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="9"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121725627" target="_blank" rel="noopener">Keisha Gutierrez</a></td></tr><tr class="tbl-substack" data-i="9"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="10"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121725655" target="_blank" rel="noopener">Elena Iyer</a></td></tr><tr class="tbl-substack" data-i="10"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="11"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612121726656" target="_blank" rel="noopener">Nathan Barros</a></td></tr><tr class="tbl-substack" data-i="11"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer to Opportunity on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="12"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133304" target="_blank" rel="noopener">Rhea Montague</a></td></tr><tr class="tbl-substack" data-i="12"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="13"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134268" target="_blank" rel="noopener">Tariq Bellamy</a></td></tr><tr class="tbl-substack" data-i="13"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="14"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134285" target="_blank" rel="noopener">Jolene Kapoor</a></td></tr><tr class="tbl-substack" data-i="14"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="15"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134290" target="_blank" rel="noopener">Nadia Volkov</a></td></tr><tr class="tbl-substack" data-i="15"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="16"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134295" target="_blank" rel="noopener">Maria Lopez</a></td></tr><tr class="tbl-substack" data-i="16"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="17"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134304" target="_blank" rel="noopener">Gabriel Raghavan</a></td></tr><tr class="tbl-substack" data-i="17"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="18"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134312" target="_blank" rel="noopener">Elena Contestabile</a></td></tr><tr class="tbl-substack" data-i="18"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Marketing Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="19"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134325" target="_blank" rel="noopener">Wen Halvorsen</a></td></tr><tr class="tbl-substack" data-i="19"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="20"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135328" target="_blank" rel="noopener">Zelda Ibarra</a></td></tr><tr class="tbl-substack" data-i="20"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="21"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135330" target="_blank" rel="noopener">Rafael Andersson</a></td></tr><tr class="tbl-substack" data-i="21"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="22"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135343" target="_blank" rel="noopener">Dmitri Oyelaran</a></td></tr><tr class="tbl-substack" data-i="22"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Marketing Qualified Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="23"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164666085" target="_blank" rel="noopener">Giselle Whitlock</a></td></tr><tr class="tbl-substack" data-i="23"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer to Lead on 2026-12-03 by integration</div></details></td></tr><tr class="tbl-mainstack" data-i="24"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612164667067" target="_blank" rel="noopener">Esme Banerjee</a></td></tr><tr class="tbl-substack" data-i="24"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Opportunity to Sales Qualified Lead on 2026-12-03 by integration</div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset6-6" role="tabpanel" aria-label="Open deals with no owner"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Record</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293000947" target="_blank" rel="noopener">Orchard Catering - Equipment refresh 2027</a></td></tr><tr class="tbl-substack" data-i="0"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">created 2026-12-03</div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001935" target="_blank" rel="noopener">Kingsley Electric - Expansion order 2027</a></td></tr><tr class="tbl-substack" data-i="1"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">created 2026-12-03</div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001948" target="_blank" rel="noopener">Saltmarsh Electric - Software license 2028</a></td></tr><tr class="tbl-substack" data-i="2"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">created 2026-12-03</div></details></td></tr><tr class="tbl-mainstack" data-i="3"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293001972" target="_blank" rel="noopener">Palisade Marine - Pilot program 2027</a></td></tr><tr class="tbl-substack" data-i="3"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">created 2026-12-03</div></details></td></tr><tr class="tbl-mainstack" data-i="4"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-3/378293002955" target="_blank" rel="noopener">Glacier Veterinary - Supply agreement 2028</a></td></tr><tr class="tbl-substack" data-i="4"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">created 2026-12-03</div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset6-7" role="tabpanel" aria-label="Lead, MQL, SQL and opportunity contacts with no owner"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Record</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133285" target="_blank" rel="noopener">Carmen Figueroa</a></td></tr><tr class="tbl-substack" data-i="0"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133289" target="_blank" rel="noopener">Cedric Banerjee</a></td></tr><tr class="tbl-substack" data-i="1"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Marketing Qualified Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133294" target="_blank" rel="noopener">Giselle Underhill</a></td></tr><tr class="tbl-substack" data-i="2"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Marketing Qualified Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="3"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134266" target="_blank" rel="noopener">Leif Castellano</a></td></tr><tr class="tbl-substack" data-i="3"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Sales Qualified Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="4"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134273" target="_blank" rel="noopener">Santiago Gutierrez</a></td></tr><tr class="tbl-substack" data-i="4"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="5"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134284" target="_blank" rel="noopener">Fiona Adeyemi</a></td></tr><tr class="tbl-substack" data-i="5"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="6"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134287" target="_blank" rel="noopener">Caleb Quintero</a></td></tr><tr class="tbl-substack" data-i="6"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Sales Qualified Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="7"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134293" target="_blank" rel="noopener">Maya Figueroa</a></td></tr><tr class="tbl-substack" data-i="7"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Marketing Qualified Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="8"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134298" target="_blank" rel="noopener">Gabriel Adeyemi</a></td></tr><tr class="tbl-substack" data-i="8"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Sales Qualified Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="9"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134304" target="_blank" rel="noopener">Gabriel Raghavan</a></td></tr><tr class="tbl-substack" data-i="9"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Sales Qualified Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="10"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134317" target="_blank" rel="noopener">Camila Kowalczyk</a></td></tr><tr class="tbl-substack" data-i="10"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Marketing Qualified Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="11"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134318" target="_blank" rel="noopener">Pedro Banerjee</a></td></tr><tr class="tbl-substack" data-i="11"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Marketing Qualified Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="12"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134322" target="_blank" rel="noopener">Damon Fairbanks</a></td></tr><tr class="tbl-substack" data-i="12"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead</div></details></td></tr><tr class="tbl-mainstack" data-i="13"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134328" target="_blank" rel="noopener">Layla Mbeki</a></td></tr><tr class="tbl-substack" data-i="13"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Lead</div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset6-8" role="tabpanel" aria-label="Companies with open deals and no owner"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Record</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511142615" target="_blank" rel="noopener">Slate Harbor</a></td></tr><tr class="tbl-substack" data-i="0"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511142622" target="_blank" rel="noopener">Pinecrest Legal</a></td></tr><tr class="tbl-substack" data-i="1"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511142649" target="_blank" rel="noopener">Driftwood Laboratories</a></td></tr><tr class="tbl-substack" data-i="2"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">2 open deals</div></details></td></tr><tr class="tbl-mainstack" data-i="3"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511143626" target="_blank" rel="noopener">Riverbend Insurance LLC</a></td></tr><tr class="tbl-substack" data-i="3"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="4"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511143646" target="_blank" rel="noopener">Goldleaf Fitness Partners</a></td></tr><tr class="tbl-substack" data-i="4"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">2 open deals</div></details></td></tr><tr class="tbl-mainstack" data-i="5"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511144684" target="_blank" rel="noopener">Harbor Mechanical Inc</a></td></tr><tr class="tbl-substack" data-i="5"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">2 open deals</div></details></td></tr><tr class="tbl-mainstack" data-i="6"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376511144687" target="_blank" rel="noopener">Blackstone Pharmacy Corp</a></td></tr><tr class="tbl-substack" data-i="6"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="7"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376576626398" target="_blank" rel="noopener">Elmwood Insurance Corp</a></td></tr><tr class="tbl-substack" data-i="7"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="8"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376576627392" target="_blank" rel="noopener">Orchard Catering Ltd</a></td></tr><tr class="tbl-substack" data-i="8"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">2 open deals</div></details></td></tr><tr class="tbl-mainstack" data-i="9"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376576627395" target="_blank" rel="noopener">Ashford Brewing Co</a></td></tr><tr class="tbl-substack" data-i="9"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="10"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376576627434" target="_blank" rel="noopener">Linden Logistics Partners</a></td></tr><tr class="tbl-substack" data-i="10"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="11"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581116" target="_blank" rel="noopener">Clearview Mechanical Inc</a></td></tr><tr class="tbl-substack" data-i="11"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="12"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581117" target="_blank" rel="noopener">Timber Brewing Corp</a></td></tr><tr class="tbl-substack" data-i="12"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="13"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581121" target="_blank" rel="noopener">Ashford Fitness LLC</a></td></tr><tr class="tbl-substack" data-i="13"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="14"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581132" target="_blank" rel="noopener">Midland Software Inc</a></td></tr><tr class="tbl-substack" data-i="14"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr><tr class="tbl-mainstack" data-i="15"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-2/376587581137" target="_blank" rel="noopener">Fernhill Studios Inc</a></td></tr><tr class="tbl-substack" data-i="15"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">1 open deal</div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset6-9" role="tabpanel" aria-label="Lead status that contradicts the lifecycle stage"><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Record</th></tr></thead><tbody><tr class="tbl-mainstack" data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161133292" target="_blank" rel="noopener">Jasper Dunmore</a></td></tr><tr class="tbl-substack" data-i="0"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer with lead status Open</div></details></td></tr><tr class="tbl-mainstack" data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134276" target="_blank" rel="noopener">Antonio Chaudhry</a></td></tr><tr class="tbl-substack" data-i="1"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer with lead status New</div></details></td></tr><tr class="tbl-mainstack" data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134278" target="_blank" rel="noopener">Andrea Andersson</a></td></tr><tr class="tbl-substack" data-i="2"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer with lead status New</div></details></td></tr><tr class="tbl-mainstack" data-i="3"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134280" target="_blank" rel="noopener">Micah Nakamura</a></td></tr><tr class="tbl-substack" data-i="3"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer with lead status New</div></details></td></tr><tr class="tbl-mainstack" data-i="4"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134283" target="_blank" rel="noopener">Yusuf Delacroix</a></td></tr><tr class="tbl-substack" data-i="4"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer with lead status New</div></details></td></tr><tr class="tbl-mainstack" data-i="5"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161134302" target="_blank" rel="noopener">Adrian Hargrove</a></td></tr><tr class="tbl-substack" data-i="5"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer with lead status Open</div></details></td></tr><tr class="tbl-mainstack" data-i="6"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/contacts/248227279/record/0-1/612161135291" target="_blank" rel="noopener">Emeka Bellamy</a></td></tr><tr class="tbl-substack" data-i="6"><td colspan="1"><details class="tbl-stack-drill"><summary><span class="tbl-stack-lbl">Detail</span></summary><div class="tbl-stack-val">Customer with lead status Open</div></details></td></tr></tbody></table></div></section><section class="tab-panel panel-tabset6-10" role="tabpanel" aria-label="Lifecycle stage values that are not stage options"><p class="prose">No records found for this check.</p></section><section class="tab-panel panel-tabset6-11" role="tabpanel" aria-label="Custom lifecycle stages with no contacts"><p class="prose">No records found for this check.</p></section></div><style>#tabset6-0:checked ~ .tab-labels label[for="tabset6-0"], #tabset6-1:checked ~ .tab-labels label[for="tabset6-1"], #tabset6-2:checked ~ .tab-labels label[for="tabset6-2"], #tabset6-3:checked ~ .tab-labels label[for="tabset6-3"], #tabset6-4:checked ~ .tab-labels label[for="tabset6-4"], #tabset6-5:checked ~ .tab-labels label[for="tabset6-5"], #tabset6-6:checked ~ .tab-labels label[for="tabset6-6"], #tabset6-7:checked ~ .tab-labels label[for="tabset6-7"], #tabset6-8:checked ~ .tab-labels label[for="tabset6-8"], #tabset6-9:checked ~ .tab-labels label[for="tabset6-9"], #tabset6-10:checked ~ .tab-labels label[for="tabset6-10"], #tabset6-11:checked ~ .tab-labels label[for="tabset6-11"]{color:var(--ink); background:var(--surface); border-color:var(--line); border-bottom:1px solid var(--surface);} #tabset6-0:checked ~ .panel-tabset6-0, #tabset6-1:checked ~ .panel-tabset6-1, #tabset6-2:checked ~ .panel-tabset6-2, #tabset6-3:checked ~ .panel-tabset6-3, #tabset6-4:checked ~ .panel-tabset6-4, #tabset6-5:checked ~ .panel-tabset6-5, #tabset6-6:checked ~ .panel-tabset6-6, #tabset6-7:checked ~ .panel-tabset6-7, #tabset6-8:checked ~ .panel-tabset6-8, #tabset6-9:checked ~ .panel-tabset6-9, #tabset6-10:checked ~ .panel-tabset6-10, #tabset6-11:checked ~ .panel-tabset6-11{display:block;}</style><p class="kicker-hd">Lifecycle stages</p><div class="tbl-scroll"><table><thead><tr><th scope="col" class="sortable" aria-sort="none" tabindex="0">Stage</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Kind</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">Contacts</th><th scope="col" class="sortable" aria-sort="none" tabindex="0">With an owner</th></tr></thead><tbody><tr data-i="0"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/property-settings/248227279/properties?type=0-1&amp;search=lifecyclestage" target="_blank" rel="noopener">Subscriber</a></td><td>Standard</td><td class="mono">180</td><td class="mono">0%</td></tr><tr data-i="1"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/property-settings/248227279/properties?type=0-1&amp;search=lifecyclestage" target="_blank" rel="noopener">Lead</a></td><td>Standard</td><td class="mono">357</td><td class="mono">99%</td></tr><tr data-i="2"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/property-settings/248227279/properties?type=0-1&amp;search=lifecyclestage" target="_blank" rel="noopener">Marketing Qualified Lead</a></td><td>Standard</td><td class="mono">166</td><td class="mono">97%</td></tr><tr data-i="3"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/property-settings/248227279/properties?type=0-1&amp;search=lifecyclestage" target="_blank" rel="noopener">Sales Qualified Lead</a></td><td>Standard</td><td class="mono">120</td><td class="mono">97%</td></tr><tr data-i="4"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/property-settings/248227279/properties?type=0-1&amp;search=lifecyclestage" target="_blank" rel="noopener">Opportunity</a></td><td>Standard</td><td class="mono">116</td><td class="mono">100%</td></tr><tr data-i="5"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/property-settings/248227279/properties?type=0-1&amp;search=lifecyclestage" target="_blank" rel="noopener">Customer</a></td><td>Standard</td><td class="mono">261</td><td class="mono">100%</td></tr><tr data-i="6"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/property-settings/248227279/properties?type=0-1&amp;search=lifecyclestage" target="_blank" rel="noopener">Evangelist</a></td><td>Standard</td><td class="mono">0</td><td class="mono">n/a</td></tr><tr data-i="7"><td class="name"><a class="tbl-link" href="https://app-na2.hubspot.com/property-settings/248227279/properties?type=0-1&amp;search=lifecyclestage" target="_blank" rel="noopener">Other</a></td><td>Standard</td><td class="mono">0</td><td class="mono">n/a</td></tr></tbody></table></div><p class="kicker-hd">Set aside as expected</p><div class="tbl-scroll"><table><thead><tr><th scope="col">What</th><th scope="col">Records</th><th scope="col">Why it is not flagged</th></tr></thead><tbody><tr data-i="0"><td class="name">Subscribers and Other contacts with no owner</td><td class="mono">180</td><td>Owners are expected from lead onward. Subscribers and Other (churned customers, partners) need none.</td></tr><tr data-i="1"><td class="name">Opportunity contacts whose deal is on their company</td><td class="mono">3</td><td>A deal on the contact&#x27;s company is the opportunity, even when the contact is not on the deal.</td></tr><tr data-i="2"><td class="name">Open low and medium priority tickets with no owner</td><td class="mono">6</td><td>Only high and urgent priority tickets need an owner at once; the rest can wait in a team queue.</td></tr><tr data-i="3"><td class="name">Customers whose closed won deal is on their company</td><td class="mono">12</td><td>A company-level closed won deal makes every contact on that company a consistent customer.</td></tr><tr data-i="4"><td class="name">Contacts at Other</td><td class="mono">0</td><td>Other is used for churned customers and partners. It is never an early stage, and moving to or from it is never counted as moving backwards.</td></tr></tbody></table></div><div class="callout"><div class="lbl">Severity</div><p><strong>Risk.</strong> Severity scale: lifecycle stages that disagree with closed won deals rate Risk; contacts stuck or moved backwards, open deals, sales-stage contacts or companies with open deals and no owner, or a lead status that contradicts the stage rate Watch; otherwise Clean; no readable contacts rates Limited Data.</p></div>
+  <hr class="soft">
+  <footer>
+    <p class="fmono">Compiled 2026-12-03</p>
+  </footer>
+</main>
+<script>
+  (function(){
+    var btn=document.getElementById('themeToggle'), root=document.documentElement;
+    btn.addEventListener('click', function(){
+      var cur=root.getAttribute('data-theme');
+      if(!cur) cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+      var next=cur==='dark'?'light':'dark';
+      root.setAttribute('data-theme', next);
+      btn.textContent=next==='dark'?'Light':'Dark';
+    });
+  })();
+</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  function theme(){
+    return root.getAttribute('data-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function fileName(){
+    var t=(document.title||'report').replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim();
+    return (t||'report').replace(/ /g,'_')+'.html';
+  }
+  function snapshot(){
+    var clone=root.cloneNode(true);
+    clone.setAttribute('data-theme', theme());
+    var live=document.querySelectorAll('input'), copy=clone.querySelectorAll('input');
+    for(var i=0;i<live.length && i<copy.length;i++){
+      if(live[i].checked) copy[i].setAttribute('checked',''); else copy[i].removeAttribute('checked');
+    }
+    [].forEach.call(clone.querySelectorAll('.hs-fix-status'), function(x){ x.textContent=''; });
+    [].forEach.call(clone.querySelectorAll('textarea.hs-fix-prompt'), function(x){ x.classList.remove('show'); x.textContent=''; });
+    [].forEach.call(clone.querySelectorAll('.hs-fix-copy'), function(x){ x.removeAttribute('data-copied'); });
+    var tg=clone.querySelector('#themeToggle');
+    if(tg) tg.textContent=theme()==='dark'?'Light':'Dark';
+    return '<!doctype html>\n'+clone.outerHTML;
+  }
+  var btn=document.getElementById('hsDownload');
+  if(btn) btn.addEventListener('click', function(){
+    var blob=new Blob([snapshot()], {type:'text/html'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
+  var closed=[], prevTheme=null;
+  window.addEventListener('beforeprint', function(){
+    closed=[].slice.call(document.querySelectorAll('details:not([open])'));
+    closed.forEach(function(d){ d.setAttribute('open',''); });
+    prevTheme=root.getAttribute('data-theme');
+    root.setAttribute('data-theme','light');
+  });
+  window.addEventListener('afterprint', function(){
+    closed.forEach(function(d){ d.removeAttribute('open'); });
+    closed=[];
+    if(prevTheme===null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', prevTheme);
+  });
+  window.hsSnapshot=snapshot;
+})();
+</script>
+<script>
+(function(){
+  function show(st, msg){ if(st) st.textContent=msg; }
+  function fallback(btn, ta, st){
+    ta.classList.add('show'); ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(x){}
+    var ok=false;
+    try{ ok=document.execCommand('copy'); }catch(x){ ok=false; }
+    btn.setAttribute('data-copied', ok ? 'exec' : 'selected');
+    show(st, ok ? 'Copied' : 'Text selected: press Ctrl+C or Cmd+C to copy');
+  }
+  document.addEventListener('click', function(e){
+    var btn=e.target && e.target.closest ? e.target.closest('.hs-fix-copy') : null;
+    if(!btn) return;
+    e.preventDefault();
+    var box=btn.closest('.hs-fix-body'), ta=box.querySelector('textarea.hs-fix-prompt'),
+        st=box.querySelector('.hs-fix-status');
+    var text=btn.getAttribute('data-prompt')||'';
+    ta.value=text;
+    if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false){
+      navigator.clipboard.writeText(text).then(function(){
+        btn.setAttribute('data-copied','clipboard'); show(st, 'Copied');
+      }, function(){ fallback(btn, ta, st); });
+    } else { fallback(btn, ta, st); }
+  });
+})();
+</script>
+
+</body>
+</html>
