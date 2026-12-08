@@ -216,10 +216,11 @@
       <tr><td class="name">Preview Bill of Materials</td><td>Opens a draft Bill of Materials.</td><td>No</td></tr>
       <tr><td class="name">Preview Invoice</td><td>Opens a draft invoice.</td><td>No</td></tr>
       <tr><td class="name">Proposal</td><td>Builds the customer proposal PDF and saves it on the Quote.</td><td>Yes</td></tr>
-      <tr><td class="name">More documents ▾</td><td>Less-used documents: Bill of Materials (saved), Order, and the Bill of Materials as Excel.</td><td>Yes</td></tr>
+      <tr><td class="name">More documents ▾</td><td>Less-used documents: Order, Bill of Sale, and the Bill of Materials as Excel.</td><td>Yes</td></tr>
     </tbody>
   </table></div>
-  <div class="callout"><div class="lbl">Safe to click</div><p>Every Preview button is safe to click at any time. Only <strong>Send for Signature</strong> emails anyone.</p></div>
+  <div class="grid-2"><figure class="card flush" style="margin:18px 0"><img src="quote.jpg" alt="The Quote page, with the Documents card on the right." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">The Quote page, with the Documents card on the right.</figcaption></figure><figure class="card flush" style="margin:18px 0"><img src="card.jpg" alt="The Documents card, with More documents open." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">The Documents card, with More documents open.</figcaption></figure></div>
+<div class="callout"><div class="lbl">Safe to click</div><p>Every Preview button is safe to click at any time. Only <strong>Send for Signature</strong> emails anyone.</p></div>
 </section>
 
 <section class="stream" id="signing">
@@ -255,7 +256,8 @@
       <li>Open the second email as Elite's counter-signer. Sign and click Finish.</li>
     </ol></div>
   </div>
-  <div class="card"><h4>Part 3 · Results (refresh after about 30 seconds)</h4><ol class="tight" start="7">
+  <figure class="card flush" style="margin:18px 0"><img src="preview.jpg" alt="Preview Contract: a draft filled from the quote, marked DRAFT and never saved." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">Preview Contract: a draft filled from the quote, marked DRAFT and never saved.</figcaption></figure>
+<div class="card"><h4>Part 3 · Results (refresh after about 30 seconds)</h4><ol class="tight" start="7">
     <li><strong>Quote → Files:</strong> "…_completed.pdf", the signed copy.</li>
     <li><strong>Quote:</strong> the billing fields hold what the signer typed.</li>
     <li><strong>Account:</strong> Legal Entity Name, Entity Number and State of Incorporation.</li>
@@ -278,7 +280,8 @@
       <tr><td class="name">Void (status and reason)</td><td class="up">Pass</td></tr>
     </tbody>
   </table></div>
-  <div class="callout warn"><div class="lbl">Fixed during testing</div><p>The live tests found two problems, both now fixed and covered by tests. A typed state abbreviation stopped every typed value from saving, so state fields are now dropdowns. A voided envelope could show "Viewed" instead of "Cancelled".</p></div>
+  <figure class="card flush" style="margin:18px 0"><img src="signed.jpg" alt="The signed contract from the final test, saved on the Quote. The customer typed the legal name and entity number and picked the state from the dropdown. All three were saved to Salesforce." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">The signed contract from the final test, saved on the Quote. The customer typed the legal name and entity number and picked the state from the dropdown. All three were saved to Salesforce.</figcaption></figure>
+<div class="callout warn"><div class="lbl">Fixed during testing</div><p>The live tests found two problems, both now fixed and covered by tests. A typed state abbreviation stopped every typed value from saving, so state fields are now dropdowns. A voided envelope could show "Viewed" instead of "Cancelled".</p></div>
 </section>
 
 <section class="stream" id="next">
