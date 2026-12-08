@@ -197,6 +197,7 @@
 <nav class="toc"><div class="wrap toc-inner">
   <a href="#buttons"><span class="num">01</span>The buttons</a>
   <a href="#signing"><span class="num">02</span>How signing works</a>
+  <a href="#how"><span class="num">2b</span>Under the hood</a>
   <a href="#demo"><span class="num">03</span>Demo script</a>
   <a href="#proven"><span class="num">04</span>What was tested</a>
   <a href="#next"><span class="num">05</span>Next steps</a>
@@ -239,6 +240,22 @@
       </ul></li>
     <li><strong>If the customer declines,</strong> the status shows Declined with their reason. <strong>If Elite voids</strong> the envelope, it shows Cancelled.</li>
   </ol>
+</section>
+
+<section class="stream" id="how">
+  <div class="sec-head"><span class="sec-num">2b</span><h2 class="sec-title">Under the hood</h2></div>
+  <p class="sec-sub">Everything runs inside Salesforce, with no outside document service.</p>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td class="name">Which template is used?</td><td>Document Rules (the Rules grid) replace Conga's template formulas. Each rule matches on the quote's Type, Quote Type, Equipment Only Sale and Total Discounts. The first matching rule in order picks the templates: agreement, part 2, addendum and invoice.</td></tr>
+      <tr><td class="name">Who signs?</td><td>Signer 1 is the Quote's <strong>Primary Contact</strong>. Signer 2 is the Quote's <strong>Counter E-Signer</strong>, the same field Conga used.</td></tr>
+      <tr><td class="name">How is a document built?</td><td>Templates are Word files stored in Salesforce. In the browser, the engine fills the merge fields, tables and conditions with the quote's data, then lays the result out as a PDF with Elite's fonts.</td></tr>
+      <tr><td class="name">Preview vs save</td><td>A preview is marked DRAFT and opened in a pop-up, and nothing is saved. Send for Signature, Proposal and More documents save the PDF on the Quote.</td></tr>
+      <tr><td class="name">How does it reach DocuSign?</td><td>The saved contract and the two signers go to DocuSign's own Salesforce app, which sends the envelope from Elite's connected DocuSign account. Signing tags in the template become the signature, initial and fill-in boxes.</td></tr>
+      <tr><td class="name">How do results come back?</td><td>DocuSign reports each status change to Salesforce. Salesforce then attaches the signed PDF, saves the typed fields, and updates the Account and the Opportunity.</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <section class="stream" id="demo">
