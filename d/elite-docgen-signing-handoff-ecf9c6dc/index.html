@@ -212,16 +212,16 @@
   <div class="tbl-scroll"><table>
     <thead><tr><th>Button</th><th>What it does</th><th>Saved?</th></tr></thead>
     <tbody>
-      <tr><td class="name">Send for Signature</td><td>Builds the final contract, saves it on the Quote, and sends it through DocuSign to the customer, then to Elite's counter-signer.</td><td>Yes, plus the signed copy when done</td></tr>
+      <tr><td class="name">Send for Signature</td><td>Asks first, naming the file and both signers. On Yes, builds the final contract, saves it on the Quote, and sends it through DocuSign to the customer, then to Elite's counter-signer.</td><td>Yes, plus the signed copy when done</td></tr>
       <tr><td class="name">Preview Contract</td><td>Opens a draft of the contract in a window to check before sending.</td><td>No, nothing is sent or saved</td></tr>
       <tr><td class="name">Preview Bill of Materials</td><td>Opens a draft Bill of Materials.</td><td>No</td></tr>
       <tr><td class="name">Preview Invoice</td><td>Opens a draft invoice.</td><td>No</td></tr>
-      <tr><td class="name">Proposal</td><td>Builds the customer proposal PDF and saves it on the Quote.</td><td>Yes</td></tr>
-      <tr><td class="name">More documents ▾</td><td>Less-used documents: Order, Bill of Sale, and the Bill of Materials as Excel.</td><td>Yes</td></tr>
+      <tr><td class="name">Proposal</td><td>Builds the customer proposal PDF, downloads it to your computer and opens it, as the Conga button did.</td><td>No, download only</td></tr>
+      <tr><td class="name">More documents ▾</td><td>Less-used documents: Order, Bill of Sale, and the Bill of Materials as Excel. Each downloads, as in Conga.</td><td>No, download only</td></tr>
     </tbody>
   </table></div>
   <div class="grid-2"><figure class="card flush" style="margin:18px 0"><img src="quote.jpg" alt="The Quote page, with the Documents card on the right." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">The Quote page, with the Documents card on the right.</figcaption></figure><figure class="card flush" style="margin:18px 0"><img src="card.jpg" alt="The Documents card, with More documents open." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">The Documents card, with More documents open.</figcaption></figure></div>
-<div class="callout"><div class="lbl">Safe to click</div><p>Every Preview button is safe to click at any time. Only <strong>Send for Signature</strong> emails anyone.</p></div>
+<div class="callout"><div class="lbl">Safe to click</div><p>Every button except <strong>Send for Signature</strong> is safe to click at any time. The others only show or download a document; they save nothing and have no link to DocuSign. Only Send for Signature saves a file and emails anyone, and it asks first.</p></div>
 </section>
 
 <section class="stream" id="signing">
@@ -251,7 +251,8 @@
       <tr><td class="name">Which template is used?</td><td>Document Rules (the Rules grid) replace Conga's template formulas. Each rule matches on the quote's Type, Quote Type, Equipment Only Sale and Total Discounts. The first matching rule in order picks the templates: agreement, part 2, addendum and invoice.</td></tr>
       <tr><td class="name">Who signs?</td><td>Signer 1 is the Quote's <strong>Primary Contact</strong>. Signer 2 is the Quote's <strong>Counter E-Signer</strong>, the same field Conga used.</td></tr>
       <tr><td class="name">How is a document built?</td><td>Templates are Word files stored in Salesforce. In the browser, the engine fills the merge fields, tables and conditions with the quote's data, then lays the result out as a PDF with Elite's fonts.</td></tr>
-      <tr><td class="name">Preview vs save</td><td>A preview is marked DRAFT and opened in a pop-up, and nothing is saved. Send for Signature, Proposal and More documents save the PDF on the Quote.</td></tr>
+      <tr><td class="name">Preview vs save</td><td>A preview is marked DRAFT and opened in a pop-up. Proposal and More documents download the file. Neither saves anything. Only Send for Signature saves the contract on the Quote, because DocuSign sends it from there.</td></tr>
+      <tr><td class="name">Where do I see what happened?</td><td>Each click writes its steps and their times to <strong>Document Logs</strong>, so a slow or failed run shows the step where it stopped.</td></tr>
       <tr><td class="name">How does it reach DocuSign?</td><td>The saved contract and the two signers go to DocuSign's own Salesforce app, which sends the envelope from Elite's connected DocuSign account. Signing tags in the template become the signature, initial and fill-in boxes.</td></tr>
       <tr><td class="name">How do results come back?</td><td>DocuSign reports each status change to Salesforce. Salesforce then attaches the signed PDF, saves the typed fields, and updates the Account and the Opportunity.</td></tr>
     </tbody>
@@ -259,22 +260,21 @@
 </section>
 
 <section class="stream" id="demo">
-  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Demo script</h2><span class="pill sandbox">About 10 minutes</span></div>
-  <p class="sec-sub">On test quote Q-05929 in the sandbox. Both signers are set to our own test email, so no customer is ever emailed.</p>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Demo script</h2><span class="pill sandbox">About 5 minutes</span></div>
+  <p class="sec-sub">The main path, start to finish, on test quote Q-05929 in the sandbox. Both signers are set to our own test email, so no customer is ever emailed. The other buttons only download documents and are not part of signing.</p>
   <div class="grid-2">
-    <div class="card"><h4>Part 1 · Documents</h4><ol class="tight">
-      <li>Click <strong>Preview Contract</strong> and show that the customer, pricing and schedule are filled in. Close it.</li>
-      <li><strong>Preview Bill of Materials</strong>, then <strong>Proposal</strong>.</li>
-      <li>Open <strong>More documents ▾</strong> to show what else is there.</li>
+    <div class="card"><h4>Part 1 · Check and send</h4><ol class="tight">
+      <li>Open Q-05929. Click <strong>Preview Contract</strong> and check the customer, pricing and schedule. Close it. Nothing is saved.</li>
+      <li>Click <strong>Send for Signature</strong>. A box names the contract file and the two signers in order. Click OK.</li>
+      <li>The card says "Sent for signature to 2 signers". The contract is now in the Quote's Files, and the Opportunity is <strong>Contracting</strong>.</li>
     </ol></div>
-    <div class="card"><h4>Part 2 · Signing</h4><ol class="tight" start="4">
-      <li>Click <strong>Send for Signature</strong>. The card says "Sent for signature to 2 signers"; the Opportunity is now <strong>Contracting</strong>.</li>
-      <li>Open the DocuSign email and click Review Document. Initial, fill a few fields, sign, and click Finish.</li>
-      <li>Open the second email as Elite's counter-signer. Sign and click Finish.</li>
+    <div class="card"><h4>Part 2 · Sign</h4><ol class="tight" start="4">
+      <li>Open the DocuSign email to signer 1 and click Review Document. Initial page 1, fill a few fields, pick a state, sign, and click Finish.</li>
+      <li>Open the second email, to Elite's counter-signer. Sign and click Finish.</li>
     </ol></div>
   </div>
   <figure class="card flush" style="margin:18px 0"><img src="preview.jpg" alt="Preview Contract: a draft filled from the quote, marked DRAFT and never saved." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">Preview Contract: a draft filled from the quote, marked DRAFT and never saved.</figcaption></figure>
-<div class="card"><h4>Part 3 · Results (refresh after about 30 seconds)</h4><ol class="tight" start="7">
+<div class="card"><h4>Part 3 · Results (refresh after about 30 seconds)</h4><ol class="tight" start="6">
     <li><strong>Quote → Files:</strong> "…_completed.pdf", the signed copy.</li>
     <li><strong>Quote:</strong> the billing fields hold what the signer typed.</li>
     <li><strong>Account:</strong> Legal Entity Name, Entity Number and State of Incorporation.</li>
