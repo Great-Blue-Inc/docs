@@ -183,7 +183,7 @@
 </style>
 </head><body>
 <header class="mast"><div class="wrap mast-inner">
-  <p class="eyebrow"><span class="dot"></span>Elite Interactive Solutions · Handoff · December 8, 2026</p>
+  <p class="eyebrow"><span class="dot"></span>Elite Interactive Solutions · Handoff · December 10, 2026</p>
   <h1 class="title">Document generation &amp; <span>DocuSign signing</span></h1>
   <p class="lede">The Conga replacement on the Quote: what each button does, how signing flows end to end, what was tested, and what comes next.</p>
   <div class="meta-grid">
@@ -198,7 +198,7 @@
   <a href="#buttons"><span class="num">01</span>The buttons</a>
   <a href="#signing"><span class="num">02</span>How signing works</a>
   <a href="#how"><span class="num">2b</span>Under the hood</a>
-  <a href="#demo"><span class="num">03</span>Demo script</a>
+  <a href="#demo"><span class="num">03</span>Testing steps for a live send</a>
   <a href="#proven"><span class="num">04</span>What was tested</a>
   <a href="#next"><span class="num">05</span>Next steps</a>
   <span class="spacer"></span><button id="themeToggle" type="button">Theme</button>
@@ -212,7 +212,7 @@
   <div class="tbl-scroll"><table>
     <thead><tr><th>Button</th><th>What it does</th><th>Saved?</th></tr></thead>
     <tbody>
-      <tr><td class="name">Send for Signature</td><td>Asks first, naming the file and both signers. On Yes, builds the final contract, saves it on the Quote, and sends it through DocuSign to the customer, then to Elite's counter-signer.</td><td>Yes, plus the signed copy when done</td></tr>
+      <tr><td class="name">Send for Signature</td><td>Opens the final contract to review, with the signers listed in order. Clicking Send saves it on the Quote and sends it through DocuSign to the customer, then to Elite's counter-signer. Cancel sends and saves nothing.</td><td>Yes, plus the signed copy when done</td></tr>
       <tr><td class="name">Preview Contract</td><td>Opens a draft of the contract in a window to check before sending.</td><td>No, nothing is sent or saved</td></tr>
       <tr><td class="name">Preview Bill of Materials</td><td>Opens a draft Bill of Materials.</td><td>No</td></tr>
       <tr><td class="name">Preview Invoice</td><td>Opens a draft invoice.</td><td>No</td></tr>
@@ -221,15 +221,15 @@
     </tbody>
   </table></div>
   <div class="grid-2"><figure class="card flush" style="margin:18px 0"><img src="quote.jpg" alt="The Quote page, with the Documents card on the right." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">The Quote page, with the Documents card on the right.</figcaption></figure><figure class="card flush" style="margin:18px 0"><img src="card.jpg" alt="The Documents card, with More documents open." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">The Documents card, with More documents open.</figcaption></figure></div>
-<div class="callout"><div class="lbl">Safe to click</div><p>Every button except <strong>Send for Signature</strong> is safe to click at any time. The others only show or download a document; they save nothing and have no link to DocuSign. Only Send for Signature saves a file and emails anyone, and it asks first.</p></div>
+<div class="callout"><div class="lbl">Safe to click</div><p>Every button except <strong>Send for Signature</strong> is safe to click at any time. The others only show or download a document; they save nothing and have no link to DocuSign. Only Send for Signature saves a file and emails anyone, and only after you review the contract and click Send.</p></div>
 </section>
 
 <section class="stream" id="signing">
   <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">How signing works</h2><span class="pill live">Proven</span></div>
-  <p class="sec-sub">One click on the Quote; everything after that happens automatically.</p>
+  <p class="sec-sub">Review and send from the Quote; everything after that happens automatically.</p>
   <ol class="tight">
     <li><strong>Send.</strong> The contract is built from the quote and sent to the Quote's Primary Contact (signer 1), then the Counter E-Signer (signer 2). The Opportunity moves to <strong>Contracting</strong>.</li>
-    <li><strong>Customer signs.</strong> They initial page 1 and sign the signature pages. The billing contact, address and email fields are optional, as are the company's legal name, entity number and state of incorporation. State fields are dropdowns, so only valid values can be picked.</li>
+    <li><strong>Customer signs.</strong> They initial page 1, type their title, and sign the signature pages. The billing contact, address and email fields are optional, as are the company's legal name, entity number and state of incorporation. State fields are dropdowns, so only valid values can be picked.</li>
     <li><strong>Elite counter-signs.</strong> The counter-signer gets the email only after the customer finishes.</li>
     <li><strong>Back in Salesforce, automatically:</strong>
       <ul class="tight">
@@ -260,17 +260,17 @@
 </section>
 
 <section class="stream" id="demo">
-  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Demo script</h2><span class="pill sandbox">About 5 minutes</span></div>
-  <p class="sec-sub">The main path, start to finish, on test quote Q-05929 in the sandbox. Both signers are set to our own test email, so no customer is ever emailed. The other buttons only download documents and are not part of signing.</p>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Testing steps for a live send</h2><span class="pill sandbox">About 5 minutes</span></div>
+  <p class="sec-sub">The main path, start to finish, on test quote Q-05929 in the sandbox. Both signers are set to our own test email addresses, so no customer is ever emailed. The other buttons only download documents and are not part of signing.</p>
   <div class="grid-2">
     <div class="card"><h4>Part 1 · Check and send</h4><ol class="tight">
       <li>Open Q-05929. Click <strong>Preview Contract</strong> and check the customer, pricing and schedule. Close it. Nothing is saved.</li>
-      <li>Click <strong>Send for Signature</strong>. A box names the contract file and the two signers in order. Click OK.</li>
-      <li>The card says "Sent for signature to 2 signers". The contract is now in the Quote's Files, and the Opportunity is <strong>Contracting</strong>.</li>
+      <li>Click <strong>Send for Signature</strong>. The final contract opens with the file name and the two signers in order. Click <strong>Send</strong>.</li>
+      <li>A green message says "Sent for signature to 2 signers". The contract is now in the Quote's Files, and the Opportunity is <strong>Contracting</strong>.</li>
     </ol></div>
     <div class="card"><h4>Part 2 · Sign</h4><ol class="tight" start="4">
-      <li>Open the DocuSign email to signer 1 and click Review Document. Initial page 1, fill a few fields, pick a state, sign, and click Finish.</li>
-      <li>Open the second email, to Elite's counter-signer. Sign and click Finish.</li>
+      <li>Open the DocuSign email to signer 1 and click Review Document. Initial page 1, fill a few fields, pick a state, type a title, sign, and click Finish.</li>
+      <li>Open the second email, to Elite's counter-signer. Type a title, sign, and click Finish.</li>
     </ol></div>
   </div>
   <figure class="card flush" style="margin:18px 0"><img src="preview.jpg" alt="Preview Contract: a draft filled from the quote, marked DRAFT and never saved." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">Preview Contract: a draft filled from the quote, marked DRAFT and never saved.</figcaption></figure>
@@ -284,7 +284,7 @@
 
 <section class="stream" id="proven">
   <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">What was tested</h2><span class="pill live">Passed</span></div>
-  <p class="sec-sub">Live envelopes through DocuSign on December 8, plus automated tests on every part.</p>
+  <p class="sec-sub">Live envelopes through DocuSign on December 8 and 9, plus automated tests on every part.</p>
   <div class="tbl-scroll"><table>
     <thead><tr><th>Check</th><th>Result</th></tr></thead>
     <tbody>
@@ -298,16 +298,15 @@
     </tbody>
   </table></div>
   <figure class="card flush" style="margin:18px 0"><img src="signed.jpg" alt="The signed contract from the final test, saved on the Quote. The customer typed the legal name and entity number and picked the state from the dropdown. All three were saved to Salesforce." style="display:block;width:100%;height:auto"><figcaption style="padding:10px 16px;font-size:.85rem;color:var(--ink-faint)">The signed contract from the final test, saved on the Quote. The customer typed the legal name and entity number and picked the state from the dropdown. All three were saved to Salesforce.</figcaption></figure>
-<div class="callout warn"><div class="lbl">Fixed during testing</div><p>The live tests found two problems, both now fixed and covered by tests. A typed state abbreviation stopped every typed value from saving, so state fields are now dropdowns. A voided envelope could show "Viewed" instead of "Cancelled".</p></div>
+<div class="callout warn"><div class="lbl">Fixed during testing</div><p>The live tests found four problems, all now fixed and covered by tests. A typed state abbreviation stopped every typed value from saving, so state fields are now dropdowns. An invalid typed email also stopped every value from saving, so the email box now accepts only a valid address. A voided envelope could show "Viewed" instead of "Cancelled". Some signing boxes sat above or below their lines; all now sit on the line.</p></div>
 </section>
 
 <section class="stream" id="next">
   <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Next steps</h2><span class="pill pending">Open</span></div>
   <ul class="tight">
     <li><strong>Hands-on testing</strong> by Elite users in the sandbox, on test records only.</li>
-    <li><strong>Template setup screen</strong> (which template is used when) comes later; it does not affect today's flow.</li>
+    <li><strong>Templates and rules</strong> (which template is used when) are managed from the Document Templates tab; see the separate guide, <a href="../elite-docgen-managing-templates-60e8e8da/">Managing document templates</a>.</li>
     <li><strong>DocuSign paid plan:</strong> once Elite has it, an admin signs in once through DocuSign Setup in Salesforce. There are no code changes, and it takes about 30 minutes including one test send.</li>
-    <li><strong>Small layout item:</strong> the page 1 initials box sits slightly above its label; the fix is queued.</li>
     <li><strong>Production</strong> only after sign-off.</li>
   </ul>
 </section>
