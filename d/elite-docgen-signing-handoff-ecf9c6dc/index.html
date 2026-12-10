@@ -195,16 +195,41 @@
 </div></header>
 
 <nav class="toc"><div class="wrap toc-inner">
+  <a href="#links"><span class="num">00</span>Test links</a>
   <a href="#buttons"><span class="num">01</span>The buttons</a>
   <a href="#signing"><span class="num">02</span>How signing works</a>
   <a href="#how"><span class="num">2b</span>Under the hood</a>
   <a href="#demo"><span class="num">03</span>Testing steps for a live send</a>
   <a href="#proven"><span class="num">04</span>What was tested</a>
   <a href="#next"><span class="num">05</span>Next steps</a>
+  <a href="#reqs"><span class="num">06</span>Requirements</a>
   <span class="spacer"></span><button id="themeToggle" type="button">Theme</button>
 </div></nav>
 
 <main class="wrap">
+
+<section class="stream" id="links">
+  <div class="sec-head"><span class="sec-num">00</span><h2 class="sec-title">Links for live testing</h2><span class="pill sandbox">Sandbox</span></div>
+  <p class="sec-sub">Each test quote picks a different contract. On all four, both signers are set to our own test email addresses, so Send for Signature never emails a customer. Preview buttons can be clicked on any quote.</p>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Test quote</th><th>Kind of quote</th><th>Contract it builds</th></tr></thead>
+    <tbody>
+      <tr><td class="name"><a href="https://eliteisi--partial.sandbox.lightning.force.com/lightning/r/SBQQ__Quote__c/a0qRm00000QhZA1IAN/view">Q-05929 · Atlas - 12125 Day St</a></td><td>Elite Owned</td><td>Subscription MSA Program (Elite Owned)</td></tr>
+      <tr><td class="name"><a href="https://eliteisi--partial.sandbox.lightning.force.com/lightning/r/SBQQ__Quote__c/a0qVA00000Ia0NJYAZ/view">Q-06075 · TEST - Teams approval</a></td><td>Outright Sale</td><td>Outright Sale Program</td></tr>
+      <tr><td class="name"><a href="https://eliteisi--partial.sandbox.lightning.force.com/lightning/r/SBQQ__Quote__c/a0qRm00000R4Y8PIAV/view">Q-05945 · Tango Bay Apartments</a></td><td>Outright Sale, equipment only</td><td>Outright Sale Program Customer Installation</td></tr>
+      <tr><td class="name"><a href="https://eliteisi--partial.sandbox.lightning.force.com/lightning/r/SBQQ__Quote__c/a0qRm00000Ru5iEIAR/view">Q-05996 · First Street Apartments</a></td><td>Amendment, Outright Sale</td><td>Add On/Change Order</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Screen</th><th>What it is for</th></tr></thead>
+    <tbody>
+      <tr><td class="name"><a href="https://eliteisi--partial.sandbox.lightning.force.com/lightning/n/DocGen_Templates">Document Templates</a></td><td>Download, upload and version the Word and Excel templates (see the guide, <a href="../elite-docgen-managing-templates-60e8e8da/">Managing document templates</a>).</td></tr>
+      <tr><td class="name"><a href="https://eliteisi--partial.sandbox.lightning.force.com/lightning/n/DocGen_Rules">Document Rules</a></td><td>Which templates each kind of quote uses.</td></tr>
+      <tr><td class="name"><a href="https://eliteisi--partial.sandbox.lightning.force.com/lightning/o/DocGen_Log__c/list">Document Logs</a></td><td>Every step of every click and every DocuSign status change, with its time.</td></tr>
+      <tr><td class="name"><a href="https://eliteisi--partial.sandbox.lightning.force.com/lightning/o/dfsle__EnvelopeStatus__c/list">DocuSign Envelope Status</a></td><td>Each envelope sent, with its status and signers.</td></tr>
+    </tbody>
+  </table></div>
+</section>
 
 <section class="stream" id="buttons">
   <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">The buttons on the Quote</h2><span class="pill sandbox">Sandbox</span></div>
@@ -253,6 +278,8 @@
       <tr><td class="name">How is a document built?</td><td>Templates are Word files stored in Salesforce. In the browser, the engine fills the merge fields, tables and conditions with the quote's data, then lays the result out as a PDF with Elite's fonts.</td></tr>
       <tr><td class="name">Preview vs save</td><td>A preview is marked DRAFT and opened in a pop-up. Proposal and More documents download the file. Neither saves anything. Only Send for Signature saves the contract on the Quote, because DocuSign sends it from there.</td></tr>
       <tr><td class="name">Where do I see what happened?</td><td>Each click writes its steps and their times to <strong>Document Logs</strong>, so a slow or failed run shows the step where it stopped.</td></tr>
+      <tr><td class="name">Where do the fill-in boxes get their values?</td><td>Each fill-in box comes from a signing tag in the contract template that names a Quote field, for example Conga Contact First Name. These are the same tags and fields Conga used. When the contract is sent, DocuSign reads that field's current value on the Quote and shows it in the box. When everyone has signed, DocuSign writes what is in the box back to the same field. Name and Date signed come from DocuSign itself (the signer's name and the signing date). Title starts blank and the signer types it.</td></tr>
+      <tr><td class="name">How do we know the values land in the right fields?</td><td>The tags come unchanged from Elite's templates. Each live test typed a value into every box and checked the matching field on the Quote (and, for the company fields, the Account) afterwards. All matched.</td></tr>
       <tr><td class="name">How does it reach DocuSign?</td><td>The saved contract and the two signers go to DocuSign's own Salesforce app, which sends the envelope from Elite's connected DocuSign account. Signing tags in the template become the signature, initial and fill-in boxes.</td></tr>
       <tr><td class="name">How do results come back?</td><td>DocuSign reports each status change to Salesforce. Salesforce then attaches the signed PDF, saves the typed fields, and updates the Account and the Opportunity.</td></tr>
     </tbody>
@@ -284,7 +311,7 @@
 
 <section class="stream" id="proven">
   <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">What was tested</h2><span class="pill live">Passed</span></div>
-  <p class="sec-sub">Live envelopes through DocuSign on December 8 and 9, plus automated tests on every part.</p>
+  <p class="sec-sub">Live envelopes through DocuSign on December 8, 9 and 10, plus automated tests on every part.</p>
   <div class="tbl-scroll"><table>
     <thead><tr><th>Check</th><th>Result</th></tr></thead>
     <tbody>
@@ -310,6 +337,34 @@
     <li><strong>Production</strong> only after sign-off.</li>
   </ul>
 </section>
+<section class="stream" id="reqs">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Requirements</h2></div>
+  <p class="sec-sub">What was agreed, how it was met, and how it was checked.</p>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Requirement</th><th>From</th><th>How it is met</th><th>How it was checked</th></tr></thead>
+    <tbody>
+      <tr><td class="name">Replace Conga: documents built in Salesforce, signed through DocuSign</td><td>Kickoff call</td><td>Documents card on the Quote; DocuSign's own Salesforce app sends and tracks envelopes</td><td>Live envelopes sent and signed end to end on December 8, 9 and 10</td></tr>
+      <tr><td class="name">Documents look the same as today</td><td>Kickoff call</td><td>Same Word templates and merge fields, Elite's fonts</td><td>Side-by-side comparison of 19 templates against Conga output: 18 match, 1 difference explained</td></tr>
+      <tr><td class="name">Several templates in one contract, saved as one file</td><td>Kickoff call</td><td>Rules pick the parts; they are merged into one PDF on the Quote</td><td>Live sends: one file per send (for example 3 templates, 14 pages)</td></tr>
+      <tr><td class="name">Previews use the same template, marked DRAFT, nothing saved</td><td>Kickoff call</td><td>Preview Contract, Bill of Materials and Invoice buttons</td><td>Clicked live in the sandbox; automated tests</td></tr>
+      <tr><td class="name">Template chosen by rules, with a simple screen to change them</td><td>Kickoff call</td><td>Document Rules tab, first matching rule wins</td><td>Automated tests; the four test quotes above each pick a different contract</td></tr>
+      <tr><td class="name">Dan can change templates without code</td><td>Kickoff call</td><td>Document Templates tab: upload, automatic check, version history, undo</td><td>Uploads, checks and version switches run in the sandbox (including a 40 MB file) and automated tests. Not yet done: a template edited in Word by Elite</td></tr>
+      <tr><td class="name">Scope: contract templates, Bill of Materials, Proposal</td><td>Kickoff call</td><td>Buttons on the Documents card; other documents under More documents</td><td>Clicked live in the sandbox</td></tr>
+      <tr><td class="name">Same button names as today; downloads save nothing</td><td>Review, December 6 and 8</td><td>Buttons match production Conga; only Send saves a file</td><td>Compared with production; automated tests</td></tr>
+      <tr><td class="name">Review the contract before it is sent</td><td>Review, December 9</td><td>Send for Signature opens the final contract with the signers; nothing happens until Send</td><td>Live sends on December 9 and 10</td></tr>
+      <tr><td class="name">Contracts over DocuSign's 25 MB limit are stopped</td><td>Review, December 8</td><td>Checked only on Send, before anything is saved</td><td>Live test with a 40 MB template: stopped, nothing saved or sent</td></tr>
+      <tr><td class="name">Signing boxes sit on their lines and are readable</td><td>Review, December 7</td><td>Box positions measured from the template tags</td><td>Measured on the signed PDFs of live envelopes: all within 1 point except signer 2's date, about 1 point over (one pixel)</td></tr>
+      <tr><td class="name">What the signer types is saved to Salesforce</td><td>Kickoff call</td><td>Fill-in boxes write back to the Quote; company fields copied to the Account; states are dropdowns, email must be valid</td><td>Live envelopes: every typed value checked on the Quote and Account</td></tr>
+      <tr><td class="name">Conga Sign's automation carries over</td><td>Plan</td><td>Opportunity stage, Signed Date, signer status and signed PDF updated automatically</td><td>Live send, sign, decline and void tests</td></tr>
+      <tr><td class="name">Every step is logged</td><td>Review, December 8</td><td>Document Logs: one row per step, with its time</td><td>Checked on each live run</td></tr>
+      <tr><td class="name">Speed-ups never change a document's content</td><td>Review, December 8</td><td>Lossless picture storage and file caching only</td><td>Pages compared pixel by pixel: no difference</td></tr>
+      <tr><td class="name">Template quirks handled by the system, not by editing templates</td><td>Review, December 7</td><td>The engine handles wrapped and hidden tags</td><td>Run across all 31 templates</td></tr>
+      <tr><td class="name">DocuSign production plan with the Salesforce app</td><td>Plan</td><td>An admin connects it once in DocuSign Setup; no code change</td><td>Open: Elite</td></tr>
+      <tr><td class="name">Dan confirms it works before go-live</td><td>Kickoff call</td><td>Hands-on testing with the links above</td><td>Open: today's walkthrough</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
 <p style="color:var(--ink-faint);font-size:.82rem;padding:28px 0 48px">Prepared by Great Blue Consultants.</p>
 </main>
 <script>
