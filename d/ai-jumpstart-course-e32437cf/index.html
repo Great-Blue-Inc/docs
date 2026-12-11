@@ -1007,7 +1007,7 @@ launchctl unload ~/Library/LaunchAgents/com.greatblue.jumpstart.plist</pre></div
   document.getElementById("lb-close").addEventListener("click", function () { lb.close(); });
   lb.addEventListener("click", function (e) { if (e.target === lb) lb.close(); });
 
-  document.getElementById("print").addEventListener("click", function () { window.print(); });
+  var pb = document.getElementById("print"); if (pb) pb.addEventListener("click", function () { window.print(); });
 })();
 </script>
 </body>
