@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>AI Jumpstart: how it works</title>
+<style>
+body{font:16px/1.5 -apple-system,system-ui,sans-serif;background:#111;color:#e8e8e8;max-width:860px;margin:30px auto;padding:0 20px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px;color:#7fb8ff}
+.sub{color:#999;margin-bottom:20px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.b{background:#1e2733;border:1px solid #33475e;border-radius:8px;padding:6px 10px;font-size:14px}
+.a{color:#777}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#1a1a1a;border:1px solid #2c2c2c;border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:15px}
+ul{margin:4px 0;padding-left:20px}li{margin:2px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #2c2c2c;padding:6px;text-align:left;vertical-align:top}
+th{color:#999;font-weight:500}
+.tag{font-size:12px;padding:1px 6px;border-radius:4px;background:#2d3b2a;color:#9fd08f}.ro{background:#2a2f3b;color:#9fb6e0}
+code{background:#222;padding:1px 4px;border-radius:4px}
+</style></head><body>
+<h1>AI Jumpstart: how it works</h1>
+<div class="sub">Five-minute read. The full detail is in <code>docs/END-TO-END.md</code>.</div>
+
+<h2>1. The one idea: two halves</h2>
+<div class="two">
+<div class="card"><h3>Chat: the connector</h3>
+<div class="flow"><span class="b">Rep in Claude</span><span class="a">→</span><span class="b">HubSpot connector</span><span class="a">→</span><span class="b">HubSpot</span></div>
+<ul><li>Live, when a rep asks.</li><li>Each rep signs in with their own HubSpot login, so Claude can only do what that rep can.</li><li>Used for questions, updates, the daily brief and the pipeline note.</li></ul></div>
+<div class="card"><h3>Background: the agentic workflows</h3>
+<div class="flow"><span class="b">Script on their computer</span><span class="a">→</span><span class="b">Claude decides</span><span class="a">→</span><span class="b">Script writes to HubSpot</span></div>
+<ul><li>Runs hourly at most, while that computer is awake.</li><li>Uses their Claude plan (<code>claude -p</code>, no chat window) and a HubSpot key.</li><li>We host nothing. They own it.</li></ul></div>
+</div>
+
+<h2>2. The four workflows</h2>
+<table><tr><th>Workflow</th><th>Starts when</th><th>Result in HubSpot</th><th></th></tr>
+<tr><td>Call summaries</td><td>A transcript lands in the calls folder</td><td>Summary note on the deal, contact and company, plus follow-up tasks with dates</td><td><span class="tag">writes</span></td></tr>
+<tr><td>Enrichment</td><td>A company has blank fields</td><td>Industry, size, location, description and LinkedIn filled from the web, plus a note listing the sources</td><td><span class="tag">writes</span></td></tr>
+<tr><td>Daily brief</td><td>A rep asks "What should I work on today?"</td><td>Nothing. Deals to chase, tasks due, check-in email drafts</td><td><span class="tag ro">read only</span></td></tr>
+<tr><td>Weekly pipeline note</td><td>A manager asks</td><td>Nothing. What moved, slipped, closed, and pipeline by stage</td><td><span class="tag ro">read only</span></td></tr>
+</table>
+<p>Why "agentic": Claude makes the decisions (what the tasks are, which fields to fill). The script only does what Claude returned, in a fixed format.</p>
+
+<h2>3. The zip we send</h2>
+<table>
+<tr><td><b>Install</b></td><td>Installs Node and Claude Code if they're missing, then Claude sign-in. Asks for the HubSpot key (saved only on that computer) and creates the two HubSpot fields it needs. About 4 minutes.</td></tr>
+<tr><td><b>Open Jumpstart</b></td><td>The control page: Run now, schedule on or off, the calls folder, the unmatched calls count.</td></tr>
+<tr><td><b>Uninstall</b></td><td>Removes the schedule, the key and the settings.</td></tr>
+<tr><td>agents/</td><td>The workflow scripts.</td></tr>
+<tr><td>skills/</td><td>Five skills for Claude: daily brief, weekly pipeline, meeting prep, follow-up drafts, quote summary.</td></tr>
+<tr><td>inbox/calls</td><td>Drop transcripts here. Processed ones move to <code>done/</code>, and ones that match no contact move to <code>unmatched/</code>.</td></tr>
+</table>
+<p>Mac launchers end in <code>.command</code> and Windows launchers in <code>.cmd</code>. Windows is built but has not been run on a real PC yet.</p>
+
+<h2>4. Where transcripts come from</h2>
+<div class="flow"><span class="b">Zoom / Teams / Meet</span><span class="a">→</span><span class="b">Zapier or Power Automate</span><span class="a">→</span><span class="b">Shared folder synced to the computer</span><span class="a">→</span><span class="b">calls folder</span></div>
+
+<h2>5. Skills</h2>
+<ul><li>A skill is a short instruction file that teaches Claude one repeat job, so everyone gets the same result.</li>
+<li>We ship five. In training, reps build one: ask for a report, refine it, then "Turn what we just did into a skill."</li>
+<li>Salesforce also publishes free skills (flows, reports, Apex) that we install with them.</li></ul>
+
+<h2>6. Safety: what to say</h2>
+<ul><li>It only touches records ticked "Jumpstart demo record", and only in the account they approved.</li>
+<li>Enrichment fills blank fields only. It never overwrites what a person typed.</li>
+<li>Emails are drafts only and are never sent.</li>
+<li>Every note and task it creates is logged, and cleanup removes them. Fields it filled stay.</li>
+<li>Keys stay on their computer. A sandbox comes first; production is their call and their risk.</li></ul>
+
+<h2>7. The package, call by call</h2>
+<table>
+<tr><td><b>Call 1</b> (30 to 60 min)</td><td>What they need, connecting Claude to HubSpot, security (who can read and who can change), install.</td></tr>
+<tr><td><i>Between calls</i></td><td>We set up the workflows on their test records.</td></tr>
+<tr><td><b>Call 2</b></td><td>Show the results first, then rep training: manual, auto and plan-first modes, "Read only:", report then skill.</td></tr>
+<tr><td><b>Call 3</b> (optional)</td><td>Q and A about a week later.</td></tr>
+</table>
+
+<h2>8. What a real client brings</h2>
+<ul><li>A CRM admin who can approve the connector and create a HubSpot private app key.</li>
+<li>A sandbox or test CRM.</li>
+<li>Paid Claude seats with the desktop app, for everyone joining.</li>
+<li>One computer that's awake during work hours, for the background half.</li>
+<li>One real call transcript, and their reps' top questions and reports.</li></ul>
+<p>Tomorrow Josh and Dan bring nothing. We use our test HubSpot account, demo data, sample call and your Mac.</p>
+
+<h2>9. If they ask</h2>
+<ul><li><b>Do you see our data?</b> No. It runs on their computer, with their keys and their Claude plan.</li>
+<li><b>What does it cost to run?</b> Usage from their Claude seat, hourly at most.</li>
+<li><b>What if Claude gets it wrong?</b> Notes list their sources, people's fields aren't overwritten, and notes and tasks can be removed.</li>
+<li><b>Is this proprietary?</b> No. It's Claude plus scripts, and we have the diagram if they want it.</li>
+<li><b>Don't know?</b> "Good question, I'll take that one offline."</li></ul>
+</body></html>
