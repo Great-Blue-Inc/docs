@@ -675,6 +675,21 @@ footer img { width: 20px; height: 20px; }
       </div>
 
       <div class="card">
+        <h3>Keep Claude sharp</h3>
+        <p>Claude works best with a clean conversation and a short list of standing rules. Set this up once, then keep the habits.</p>
+        <ul>
+          <li><b>Start fresh:</b> type /clear between tasks and at the start of each work session. Use /compact when one long task gets slow.</li>
+          <li><b>Compact earlier:</b> type /autocompact 400k once. Claude then summarizes long conversations at 400k instead of letting them grow to the full window.</li>
+          <li><b>Your standing rules:</b> type /memory to open your CLAUDE.md, the file Claude reads at the start of every session. Add how you like answers, your team and your territory. Keep it short.</li>
+          <li><b>Memory:</b> Claude keeps notes between sessions in its own memory folder, indexed by a file called MEMORY.md. Say "remember that" to save something, and use /memory to see or turn it off.</li>
+          <li><b>For your admin:</b> a helper agent can have its own compact size. Set autoCompactWindow in that agent's file, for example 300000, so one long helper job never fills the window.</li>
+        </ul>
+        <div class="prompts">
+          <div class="prompt"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>Remember that I cover the Northeast territory and want answers as short tables.</div>
+        </div>
+      </div>
+
+      <div class="card">
         <h3>Tips for better answers</h3>
         <ul>
           <li>Name the record, for example "the Northwind deal" instead of "that deal from last week".</li>
