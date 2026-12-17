@@ -25,8 +25,9 @@ version instead. It finds it anywhere under your user folder:</li>
 </ol>
 <pre><code>Get-ChildItem -Path $env:USERPROFILE -Directory -Recurse -Filter Jumpstart -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem -Recurse $_.FullName | Unblock-File }</code></pre>
 <ol start="5" type="1">
-<li>Double-click <strong>Install</strong> again (Type: "Windows Command
-Script"). If it is still blocked, stop here and tell Blair's Claude. Do
+<li>Double-click <strong>Install for Windows</strong> again (older
+downloads call it just <strong>Install</strong>, Type: Windows Command
+Script). If it is still blocked, stop here and tell Blair's Claude. Do
 not turn off Smart App Control tonight.</li>
 </ol>
 <h2 id="full-steps">Full steps</h2>
@@ -39,11 +40,12 @@ anyway</strong>).</li>
 <strong>Extract All</strong> › <strong>Extract</strong>. If File
 Explorer's address bar ends in <code>Jumpstart.zip</code>, you are
 inside the zip: click <strong>Extract all</strong> in the toolbar.</li>
-<li>In the extracted <strong>Jumpstart</strong> folder, double-click the
-file named <strong>Install</strong> whose Type is <strong>Windows
-Command Script</strong>. Ignore <strong>Install.command</strong> (that
-one is for Mac). If a blue "Windows protected your PC" screen appears:
-<strong>More info</strong> › <strong>Run anyway</strong>.</li>
+<li>In the extracted <strong>Jumpstart</strong> folder, double-click
+<strong>Install for Windows</strong> (older downloads call it just
+<strong>Install</strong>, Type: Windows Command Script). Ignore anything
+that says <strong>for Mac</strong> or ends in <strong>.command</strong>.
+If a blue "Windows protected your PC" screen appears: <strong>More
+info</strong> › <strong>Run anyway</strong>.</li>
 <li>A window shows steps 1/4 to 4/4. Click <strong>Yes</strong> on each
 Windows permission prompt (Node.js, Git, Claude Code). This can take a
 few minutes.</li>
