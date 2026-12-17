@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Jumpstart: full reference</title>
+<style>
+body{font:16px/1.55 -apple-system,system-ui,sans-serif;background:#111;color:#e8e8e8;max-width:860px;margin:30px auto;padding:0 20px}
+h1{font-size:26px}h2{font-size:19px;margin:30px 0 8px;color:#7fb8ff}
+pre{background:#1a1a1a;border:1px solid #2c2c2c;border-radius:8px;padding:12px;overflow-x:auto;font-size:13px}
+code{background:#1e2733;border-radius:4px;padding:1px 5px;font-size:14px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid #2c2c2c;padding:7px 9px;text-align:left;vertical-align:top}th{background:#1e2733}
+li{margin:4px 0}strong{color:#fff}
+</style></head><body></head><body>
+<h1 id="ai-jumpstart-end-to-end">AI Jumpstart, end to end</h1>
+<p>For Blair, before the Wednesday 12-16 run-through with our team
+acting as the client. Goal: explain every part without Claude in the
+room. Every claim below was checked against the code in this repo (git
+HEAD), not against comments or older docs. Where a doc disagrees with
+the code, the code wins and the difference is listed at the end.</p>
+<p>Words used throughout:</p>
+<ul>
+<li><strong>Connector</strong>: the HubSpot (or Salesforce) app inside
+Claude that lets a rep chat with their CRM. Built on MCP (Model Context
+Protocol), the standard way Claude plugs into outside tools.</li>
+<li><strong>Agentic workflow</strong>: a script that asks Claude to make
+a decision, then writes the result to the CRM. Agreed rule from the
+12-11 call. If Claude makes a decision at any point, it is fair to call
+it agentic.</li>
+<li><strong>Headless</strong>: Claude run from a script with no chat
+window. The command is <code>claude -p</code>.</li>
+<li><strong>Skill</strong>: a short instruction file
+(<code>SKILL.md</code>) that teaches Claude one repeatable job.</li>
+<li><strong>Private app key</strong>: a HubSpot password-like token for
+one account, limited to the permissions picked when it is made.</li>
+</ul>
+<h2 id="1-the-whole-thing-in-one-picture">1. The whole thing in one
+picture</h2>
+<pre><code>HALF 1: the connector (live, on demand, as that rep)
+  Rep types in Claude desktop ──(HubSpot connector)──&gt; HubSpot
+  Uses the rep&#39;s own HubSpot login. Sees and changes only what that rep can.
+
+HALF 2: the agentic workflows (background, on one of the client&#39;s Macs)
+  launchd timer (hourly) or &quot;Run now&quot; button
+     └─&gt; Node.js script (agents/*.mjs)
+            ├─ reads HubSpot with the private app key
+            ├─ asks Claude:  claude -p &quot;&lt;prompt&gt;&quot; --json-schema &lt;fixed answer shape&gt;
+            └─ writes the answer to HubSpot itself (note, tasks, blank fields)</code></pre>
+<p>The one idea to land is that Claude does the thinking, the script
+does the writing. Claude never holds the HubSpot key and never writes to
+the CRM directly in the background half. The script only writes the
+records and fields it was built for.</p>
+<p>We host nothing. Half 2 runs on the client's own Mac, signed in to
+the client's own Claude seat, so the Claude usage comes out of their
+plan and no API key is involved. Half 1 is HubSpot's own connector,
+turned on in the client's own Claude.</p>
+<h2 id="2-the-package-call-by-call">2. The package, call by call</h2>
+<p>Agreed on the 12-11 call (top of
+<code>transcripts/2026-12-11_ai-jumpstart-review.md</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Length</th>
+<th>What happens</th>
+<th>Who must attend</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Call 1. Setup and security</td>
+<td>30 min, book up to an hour</td>
+<td>Check the prerequisites (section 3). Connect Claude to the CRM with
+the connector and test three questions. Agree who can read and who can
+change what. Run Install on the admin's Mac and save the key.</td>
+<td>CRM admin (must be a HubSpot Super Admin to approve the connector),
+the sales leader, and ideally each rep so they connect their own
+login</td>
+</tr>
+<tr>
+<td>Between calls (us)</td>
+<td></td>
+<td>Build the agentic workflows behind the scenes on their sandbox: tag
+test records, drop their sample transcript in, run each workflow once,
+check every record it touched, tune the wording</td>
+<td>Nobody from the client</td>
+</tr>
+<tr>
+<td>Call 2. Outputs, then training</td>
+<td>About an hour</td>
+<td>Show the results first (call note, dated tasks, enriched company, a
+daily brief). Then user-level training: asking the CRM questions,
+manual, auto and plan-first modes, starting with "Read only:", building
+a report and saving it as a skill</td>
+<td>Every rep, managers, the CRM admin</td>
+</tr>
+<tr>
+<td>Call 3. Q and A (optional)</td>
+<td>About a week later</td>
+<td>Questions after a week of real use</td>
+<td>Whoever has questions</td>
+</tr>
+</tbody>
+</table>
+<p>Ground rules from the call:</p>
+<ul>
+<li>Sandbox first. If a client insists on production, that is their risk
+and we say we don't suggest it.</li>
+<li>If asked something we don't know, say so and take it offline.</li>
+<li>"Under the hood" is not secret. Have the answer ready (this doc),
+don't volunteer it.</li>
+</ul>
+<h2 id="3-what-the-client-must-bring">3. What the client must bring</h2>
+<h3 id="a-a-real-client">(a) A real client</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Why</th>
+<th>Exact need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Admin access to the CRM</td>
+<td>Approve the connector once and make the key</td>
+<td>HubSpot Super Admin, or a Salesforce admin</td>
+</tr>
+<tr>
+<td>A sandbox or test CRM</td>
+<td>Everything runs there first</td>
+<td>HubSpot sandbox account or a separate test account; Salesforce
+sandbox or scratch org</td>
+</tr>
+<tr>
+<td>Paid Claude seats</td>
+<td>Connectors and Claude Code need a paid plan</td>
+<td>Pro, Max, Team or Enterprise for each person joining, with the
+Claude desktop app installed and signed in</td>
+</tr>
+<tr>
+<td>One Mac for the background half</td>
+<td>Runs the scripts and the schedule</td>
+<td>macOS, usually the CRM admin's. It must be awake and the person
+logged in during work hours, or runs wait until it wakes</td>
+</tr>
+<tr>
+<td>HubSpot private app key (HubSpot clients)</td>
+<td>The scripts read and write with it</td>
+<td>See the scope list below</td>
+</tr>
+<tr>
+<td>Salesforce user (Salesforce clients)</td>
+<td>The scripts sign in through the Salesforce CLI as this user</td>
+<td>See the permission list below</td>
+</tr>
+<tr>
+<td>One sample call transcript</td>
+<td>Proves the call workflow on their own data</td>
+<td>A <code>.txt</code>, <code>.vtt</code>, <code>.md</code> or
+<code>.docx</code> file from Zoom, Teams or Google Meet. The customer
+attendee's email must be in it and must match a contact in the test
+CRM</td>
+</tr>
+<tr>
+<td>Their top rep questions and manager reports</td>
+<td>Training uses their own words</td>
+<td>A short list</td>
+</tr>
+</tbody>
+</table>
+<p><strong>HubSpot private app scopes the code needs.</strong> Worked
+out from every API call in <code>agents/*.mjs</code>:</p>
+<ul>
+<li><code>crm.objects.contacts.read</code> (find the contact by email,
+read its company and deal links)</li>
+<li><code>crm.objects.companies.read</code> and
+<code>crm.objects.companies.write</code> (enrichment fills blank
+fields)</li>
+<li><code>crm.objects.deals.read</code> (find the deal, read deal
+pipelines and stages)</li>
+<li><code>crm.objects.owners.read</code> (assign tasks to the deal
+owner)</li>
+<li><code>crm.schemas.contacts.read</code> and <code>.write</code>,
+<code>crm.schemas.companies.read</code> and <code>.write</code>,
+<code>crm.schemas.deals.read</code> and <code>.write</code> (Install
+creates the "Jumpstart demo record" and "AI enriched at" fields; the
+agents read field definitions). Missing from this list until 12-17.</li>
+<li>Reading calls and meetings (call summaries, main route): like notes
+and tasks, these activities ride on the contact scopes in a private app
+(<code>crm.objects.contacts.read</code>). Untested with a minimal key;
+our test key reads them.</li>
+<li>Write access for notes and tasks. HubSpot has no separate notes or
+tasks scope for private apps. Creating and deleting them rides on the
+object scopes, so add <code>crm.objects.contacts.write</code> (and
+<code>crm.objects.deals.write</code> if HubSpot asks for it when linking
+to deals).</li>
+<li>Verify with <code>zsh scripts/test-minimal-key.sh</code>: it runs
+every workflow with a key that has only these scopes. Our everyday test
+key has 95 scopes, so it proves nothing about this list.</li>
+</ul>
+<p><strong>Salesforce permissions the code needs</strong> (from
+<code>agents/sf/*.mjs</code>):</p>
+<ul>
+<li>API Enabled, plus read and create on Account, Contact, Opportunity
+and Task; edit on Account (enrichment); delete on Task (cleanup).</li>
+<li>Read on OpportunityContactRole, OpportunityHistory (pipeline note),
+User and Organization (the sandbox check).</li>
+<li>The two custom fields <code>Jumpstart_Demo__c</code> (Account,
+Contact, Opportunity) and <code>AI_Enriched_At__c</code> (Account),
+granted by the <code>Jumpstart_Demo</code> permission set in
+<code>salesforce/force-app</code>.</li>
+<li>The Salesforce CLI (<code>sf</code>) installed and logged in on the
+Mac. Install does not do this.</li>
+</ul>
+<h3 id="b-the-mock-client-our-team">(b) The mock client (our team)</h3>
+<p>They bring nothing. We supply:</p>
+<ul>
+<li><strong>The CRM</strong>: our test HubSpot account
+<code>audit-test-ent</code> (portal 248227281), reset rather than a new
+account (per the BUILD-LOG next steps).</li>
+<li><strong>The data</strong>: our seeded demo records, created by
+<code>npm run seed</code> in this repo (Northwind Freight, Bluepeak
+Dental Group, Harbor and Pine Realty with deals and contacts, plus
+Gusto, Zapier and Calendly left with only a name and website so
+enrichment has something to fill). Every seeded record carries the
+"Jumpstart demo record" checkbox.</li>
+<li><strong>The transcript</strong>:
+<code>demo/sample-calls/northwind-discovery-call.txt</code> (fictional,
+marked as sample data).</li>
+<li><strong>The machine and seats</strong>: Blair's Mac, Blair's Claude
+seat, and our HubSpot key.</li>
+<li><strong>The zip</strong>: <code>dist/Jumpstart.zip</code>, rebuilt
+12-15 with <code>scripts/package-client.sh</code> (account name defaults
+to <code>hubspot-&lt;portal id&gt;</code>).</li>
+</ul>
+<h2 id="4-the-zip-file-by-file">4. The zip, file by file</h2>
+<p><code>scripts/package-client.sh</code> copies these from git HEAD
+into <code>dist/Jumpstart/</code>, removes the demo-only files, empties
+the record log, strips macOS hidden files, and zips it to
+<code>dist/Jumpstart.zip</code>. It fails if any macOS metadata file
+sneaks in, or if any Windows <code>.cmd</code> or <code>.ps1</code> file
+is missing or lacks Windows (CRLF) line endings. One zip holds both the
+Mac and the Windows launchers.</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Install.command</code></td>
+<td>Double-click installer. Node.js, Claude Code, Claude sign-in,
+HubSpot key, <code>settings.json</code>, then opens the control page
+(section 5)</td>
+</tr>
+<tr>
+<td><code>Open Jumpstart.command</code></td>
+<td>Starts the control page on this Mac at <a
+href="http://127.0.0.1:8791">http://127.0.0.1:8791</a> and opens it in
+the browser. Keep its Terminal window open while using the page</td>
+</tr>
+<tr>
+<td><code>Uninstall.command</code></td>
+<td>Removes the schedule, the key, settings, logs and the private
+Node.js (section 10)</td>
+</tr>
+<tr>
+<td><code>Install.cmd</code>, <code>Open Jumpstart.cmd</code>,
+<code>Uninstall.cmd</code></td>
+<td>The same three for Windows. Each starts its PowerShell script in
+<code>windows/</code> (section 5.1)</td>
+</tr>
+<tr>
+<td><code>windows/install.ps1</code>, <code>open-jumpstart.ps1</code>,
+<code>uninstall.ps1</code></td>
+<td>The Windows install, control page and uninstall steps</td>
+</tr>
+<tr>
+<td><code>windows/run-schedule.ps1</code></td>
+<td>Windows only. What the hourly Task Scheduler task runs: one pass of
+<code>agents/run-agents.mjs</code>, output to <code>logs/</code></td>
+</tr>
+<tr>
+<td><code>agents/docx.mjs</code></td>
+<td>Reads Teams .docx transcripts as text on Mac and Windows, with
+nothing extra installed</td>
+</tr>
+<tr>
+<td><code>package.json</code></td>
+<td>Short names for the scripts (<code>npm run calls</code>,
+<code>npm run cleanup</code>, and so on). Some names point at demo-only
+files that are not in the zip (<code>seed</code>, <code>backup</code>,
+<code>test</code>)</td>
+</tr>
+<tr>
+<td><code>app/control.mjs</code></td>
+<td>The control page's small local web server. Runs the workflows, turns
+the schedule on and off, saves the calls folder. Listens on this Mac
+only and refuses posts from other websites</td>
+</tr>
+<tr>
+<td><code>app/control.html</code></td>
+<td>The control page itself</td>
+</tr>
+<tr>
+<td><code>agents/lib.mjs</code></td>
+<td>Shared plumbing. Loads <code>settings.json</code>, the
+allowed-account check, HubSpot calls with the key,
+<code>askClaude</code> (the <code>claude -p</code> call), the record
+log</td>
+</tr>
+<tr>
+<td><code>agents/setup.mjs</code></td>
+<td>Run by Install: creates the custom HubSpot properties the agents
+need if they are missing (never deletes or changes existing ones)</td>
+</tr>
+<tr>
+<td><code>agents/run-agents.mjs</code></td>
+<td>One scheduled pass: call summaries, then enrichment</td>
+</tr>
+<tr>
+<td><code>agents/call-agent.mjs</code></td>
+<td>Call summaries and tasks (writes)</td>
+</tr>
+<tr>
+<td><code>agents/enrich-agent.mjs</code></td>
+<td>Company enrichment (writes)</td>
+</tr>
+<tr>
+<td><code>agents/daily-brief.mjs</code></td>
+<td>Backup script for the daily brief. Read only, writes a Markdown file
+to <code>out/</code></td>
+</tr>
+<tr>
+<td><code>agents/pipeline-note.mjs</code></td>
+<td>Backup script for the weekly pipeline note. Read only, writes to
+<code>out/</code></td>
+</tr>
+<tr>
+<td><code>agents/meeting-prep.mjs</code></td>
+<td>Backup script for meeting prep on one company. Read only, writes to
+<code>out/</code></td>
+</tr>
+<tr>
+<td><code>agents/sales-wins.mjs</code></td>
+<td>Shared logic for the brief and pipeline note: which deals are quiet
+(14+ days with no call, email, meeting or note), what moved this week,
+check-in email drafts</td>
+</tr>
+<tr>
+<td><code>agents/cleanup.mjs</code></td>
+<td>Deletes exactly the records listed in
+<code>state/created.jsonl</code> for this account</td>
+</tr>
+<tr>
+<td><code>agents/sf/</code></td>
+<td>The Salesforce versions of the same scripts (<code>lib.mjs</code>,
+<code>call-agent.mjs</code>, <code>enrich-agent.mjs</code>,
+<code>daily-brief.mjs</code>, <code>pipeline-note.mjs</code>,
+<code>meeting-prep.mjs</code>, <code>cleanup.mjs</code>). Command line
+only</td>
+</tr>
+<tr>
+<td><code>skills/daily-brief/SKILL.md</code></td>
+<td>Skill: morning brief with check-in drafts</td>
+</tr>
+<tr>
+<td><code>skills/weekly-pipeline/SKILL.md</code></td>
+<td>Skill: manager's weekly pipeline note</td>
+</tr>
+<tr>
+<td><code>skills/meeting-prep/SKILL.md</code></td>
+<td>Skill: one-page prep for a meeting</td>
+</tr>
+<tr>
+<td><code>skills/deal-follow-up/SKILL.md</code></td>
+<td>Skill: follow-up email draft for a deal</td>
+</tr>
+<tr>
+<td><code>skills/quote-summary/SKILL.md</code></td>
+<td>Skill: where a deal's proposal stands</td>
+</tr>
+<tr>
+<td><code>inbox/calls/</code></td>
+<td>Default calls folder. Transcripts dropped here get processed;
+finished ones move to <code>inbox/calls/done/</code></td>
+</tr>
+<tr>
+<td><code>state/created.jsonl</code></td>
+<td>Empty record log. Every note and task the workflows create is added
+here</td>
+</tr>
+</tbody>
+</table>
+<p>Left out of the zip on purpose are our seed script, our backup
+script, the old hand-edited schedule file
+<code>agents/com.greatblue.jumpstart.plist</code>, tests, docs,
+transcripts and our own record log (shipping it once meant a client
+cleanup could have deleted our demo data).</p>
+<p>Created later on the client's computer: <code>settings.json</code>,
+<code>logs/</code>, <code>out/</code>, and <code>~/.jumpstart/</code>
+(<code>%USERPROFILE%\.jumpstart\</code> on Windows).</p>
+<h2 id="5-install-step-by-step">5. Install, step by step</h2>
+<p>The person double-clicks <code>Install.command</code> in the unzipped
+Jumpstart folder. A Terminal window opens and shows four numbered steps.
+Questions appear as small macOS dialog boxes titled "Jumpstart
+setup".</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What the machine does</th>
+<th>What the person sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1/4 Checking Node.js</td>
+<td>If Node.js is missing, downloads the latest official Node 22 for
+this Mac's chip from nodejs.org, checks it against the published
+checksum, and unpacks it into <code>~/.jumpstart/node</code>. No admin
+password</td>
+<td>Nothing to answer. On failure, a dialog ("Could not reach
+nodejs.org", or checksum mismatch)</td>
+</tr>
+<tr>
+<td>2/4 Checking Claude Code</td>
+<td>If <code>claude</code> is missing, runs Anthropic's official
+installer (<code>curl https://claude.ai/install.sh | bash</code>). Then
+tries <code>claude -p "Reply with OK"</code>; if that fails, the person
+is not signed in</td>
+<td>A dialog says Claude will open to sign in. Claude opens in the
+Terminal; they sign in with the company's paid seat (browser), then type
+<code>/exit</code></td>
+</tr>
+<tr>
+<td>3/4 Saving the HubSpot connection</td>
+<td>If <code>~/.jumpstart/hubspot-key</code> does not exist yet, asks
+for the key in a hidden-text dialog and saves it there, readable only by
+this macOS user (permissions 600). Then asks HubSpot which portal the
+key belongs to and suggests the name
+<code>hubspot-&lt;portal number&gt;</code></td>
+<td>Two dialogs. Paste the key; confirm or type an account name
+(required, letters, numbers, dashes)</td>
+</tr>
+<tr>
+<td></td>
+<td>Writes <code>settings.json</code> in the Jumpstart folder with the
+account name, the allowed-account list (set to the same name the first
+time) and the key file path. Creates <code>logs/</code> and
+<code>inbox/calls/done/</code>. Then creates the custom HubSpot
+properties the agents need if they are missing ("Jumpstart demo record"
+on companies, contacts and deals; "AI enriched at" on companies), using
+the saved key; any that already exist are skipped</td>
+<td>Nothing. If the key cannot create properties, a dialog says so and
+Install stops</td>
+</tr>
+<tr>
+<td>4/4 Opening the control page</td>
+<td>Runs <code>Open Jumpstart.command</code></td>
+<td>The control page opens in the browser. The schedule is Off</td>
+</tr>
+</tbody>
+</table>
+<p>Where things end up:</p>
+<ul>
+<li>Key: <code>~/.jumpstart/hubspot-key</code> (one line, owner-only
+permissions). Never printed, never logged, never sent to Claude.</li>
+<li>Private Node.js (only if it was missing):
+<code>~/.jumpstart/node</code>.</li>
+<li>Settings: <code>settings.json</code> in the Jumpstart folder.</li>
+<li>Claude Code: <code>~/.local/bin/claude</code> (if installed by us).
+Claude's own sign-in is stored by Claude Code itself.</li>
+<li>Running Install again is safe. It skips the key if one is saved and
+keeps existing settings.</li>
+</ul>
+<p>How long it takes (from <code>docs/FRESH-INSTALL-RESULTS.md</code>,
+Blair's own Mac account, not a clean Mac):</p>
+<ul>
+<li>Unzip to first call summary on the deal: 2 min 21 s in the last
+round (3 min 36 s in the first), most of it the person at the key and
+name dialogs.</li>
+<li>Node.js download step alone: 9 s. Claude Code installer alone: 2 min
+25 s. Both proven in a throwaway home folder, not in one flow.</li>
+<li>One call summary run: 19 to 23 s. Enrichment with nothing to do: 1
+s. Full teardown: 6 s.</li>
+<li>Never tested are the Claude sign-in step, the macOS "unidentified
+developer" warning on a file downloaded from the internet, and a truly
+clean Mac.</li>
+</ul>
+<h3 id="51-install-on-windows-built-not-yet-run-on-a-windows-pc">5.1
+Install on Windows (built, not yet run on a Windows PC)</h3>
+<p>The person unzips Jumpstart (right-click, Extract All) and
+double-clicks <code>Install.cmd</code>. A console window opens with the
+same four numbered steps. Questions are typed in that window instead of
+dialog boxes. If Windows shows "Windows protected your PC", choose More
+info, then Run anyway.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What the machine does</th>
+<th>What the person sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1/4 Checking Node.js</td>
+<td>If Node.js is missing, installs Node.js LTS with
+<code>winget</code>. If winget is missing or fails, downloads the
+official Node 22 <code>.msi</code> from nodejs.org, checks it against
+the published checksum, and runs it</td>
+<td>Windows asks for permission (UAC) once, because Node.js installs for
+all users</td>
+</tr>
+<tr>
+<td>2/4 Checking Claude Code</td>
+<td>Installs Git for Windows with winget if missing (Claude Code on
+Windows uses it). If <code>claude</code> is missing, runs Anthropic's
+Windows installer
+(<code>irm https://claude.ai/install.ps1 | iex</code>). Then tries
+<code>claude -p "Reply with OK"</code></td>
+<td>If not signed in: a message, then Claude opens in the window; sign
+in with the company's paid seat, then type <code>/exit</code></td>
+</tr>
+<tr>
+<td>3/4 Saving the HubSpot connection</td>
+<td>Asks for the key (typing is hidden) and saves it to
+<code>%USERPROFILE%\.jumpstart\hubspot-key</code>. Inherited permissions
+are removed so only this Windows user can read it. Then suggests the
+name <code>hubspot-&lt;portal number&gt;</code></td>
+<td>Paste the key and press Enter; press Enter to accept the name or
+type another</td>
+</tr>
+<tr>
+<td></td>
+<td>Writes <code>settings.json</code>, creates <code>logs\</code> and
+<code>inbox\calls\done\</code>, then creates any missing custom HubSpot
+properties (<code>agents\setup.mjs</code>), as on the Mac</td>
+<td>Nothing. If the key cannot create properties, the window says so and
+Install stops</td>
+</tr>
+<tr>
+<td>4/4 Opening the control page</td>
+<td>Runs <code>windows\open-jumpstart.ps1</code></td>
+<td>The control page opens in the browser. The schedule is Off</td>
+</tr>
+</tbody>
+</table>
+<p><code>Open Jumpstart.cmd</code> opens the control page later; keep
+its window open while using it. <code>Uninstall.cmd</code> reverses the
+install (section 10). Running Install again is safe, as on the Mac.</p>
+<h2 id="6-the-control-page-and-the-schedule">6. The control page and the
+schedule</h2>
+<p>Open it with <code>Open Jumpstart.command</code> (Install does this
+the first time). It runs only on this Mac at <a
+href="http://127.0.0.1:8791">http://127.0.0.1:8791</a> and stops when
+its Terminal window closes. The schedule does not need it open.</p>
+<table>
+<thead>
+<tr>
+<th>Card</th>
+<th>What it shows or does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Schedule</td>
+<td>On or Off, and a Turn on / Turn off button</td>
+</tr>
+<tr>
+<td>Run now</td>
+<td>"Call summaries and tasks" and "Company enrichment", each run once
+right away. The output shows underneath</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>CRM account, the accounts it may write to, whether the key is saved,
+and the calls folder. Saving a calls folder creates it if it does not
+exist</td>
+</tr>
+<tr>
+<td>Recent activity</td>
+<td>The last 12 lines of <code>logs/agents.log</code></td>
+</tr>
+</tbody>
+</table>
+<p>Only the two workflows that write appear on the page. The daily brief
+and pipeline note are used from Claude as skills (section 7).</p>
+<p><strong>How the schedule works.</strong> Turning it on writes a macOS
+launch agent file,
+<code>~/Library/LaunchAgents/com.greatblue.jumpstart.plist</code>, and
+loads it. A launch agent is macOS's built-in way to run a job for one
+user on a timer. Ours does the following.</p>
+<ul>
+<li>runs <code>agents/run-agents.mjs</code> every 3600 seconds (once an
+hour, the most we allow, because every run with work in it uses the
+Claude seat);</li>
+<li>does not run right away when turned on; the first run is about an
+hour later (use Run now to test);</li>
+<li>runs only while the Mac is awake and that person is logged in; it
+stays on across restarts until turned off;</li>
+<li>after sleep, the next run picks up everything that waited, because
+transcripts stay in the calls folder and blank companies stay blank
+until a run handles them;</li>
+<li>writes its output to <code>logs/schedule.out</code> and
+<code>logs/schedule.err</code> in the Jumpstart folder.</li>
+</ul>
+<p>Turning it off unloads the launch agent and deletes the file.</p>
+<p><strong>On Windows</strong> turning it on creates a Task Scheduler
+task named <code>Jumpstart</code>
+(<code>schtasks /Create /SC HOURLY /MO 1</code>). It runs
+<code>windows\run-schedule.ps1</code> in a hidden PowerShell window,
+which runs <code>agents\run-agents.mjs</code> with the same Node.js as
+the control page and adds its output to <code>logs\schedule.out</code>
+and <code>logs\schedule.err</code>. Same limits as the Mac: once an hour
+at most, first run about an hour after turning it on, only while that
+person is logged on (no password is stored), and it also runs on
+battery. Turning it off deletes the task
+(<code>schtasks /Delete</code>). If the Jumpstart folder path is too
+long for Task Scheduler (over about 100 characters), the page says so in
+Recent activity; move the folder somewhere shorter, such as
+<code>C:\Jumpstart</code>.</p>
+<h2 id="7-the-workflows-end-to-end">7. The workflows end to end</h2>
+<p>Two run in the background and write to the CRM. Two are read only and
+run when someone asks in Claude. Every Claude call is
+<code>claude -p</code> with a fixed JSON answer shape and the Sonnet
+model (change with <code>JUMPSTART_MODEL</code> in
+<code>settings.json</code>).</p>
+<p><strong>How a client marks test records</strong>: open each company,
+contact or deal to use for testing in HubSpot and tick its "Jumpstart
+demo record" checkbox (Install creates the checkbox). The enrichment
+agent and the backup brief, pipeline and prep scripts only touch ticked
+records.</p>
+<h3 id="71-call-summaries-and-tasks-writes-agentscall-agentmjs">7.1 Call
+summaries and tasks (writes) <code>agents/call-agent.mjs</code></h3>
+<ul>
+<li><strong>Trigger</strong>: the hourly schedule or Run now. Each run
+checks HubSpot first, then the calls folder.</li>
+<li><strong>Input 1, calls already in HubSpot (main route)</strong>:
+calls and meetings created in the last 3 days
+(<code>JUMPSTART_HUBSPOT_LOOKBACK_DAYS</code>) whose text (call or
+meeting body, plus HubSpot's own summary) is 400+ characters. These are
+logged by the client's own tools: HubSpot's Zoom or Teams integration,
+Gong (call brief and action items), Fireflies, a dialer, or a rep's
+detailed notes. Each is processed once
+(<code>state/hubspot-calls.json</code>). Contacts HubSpot linked to the
+call are used first. Turn off with
+<code>JUMPSTART_HUBSPOT_CALLS=off</code>. HubSpot's full Zoom/Teams
+transcript needs a public HubSpot app (OAuth scope
+<code>crm.extensions_calling_transcripts.read</code>); a private key
+gets a 403, tested 12-17.</li>
+<li><strong>Input 2, folder (fallback)</strong>: every
+<code>.txt</code>, <code>.vtt</code>, <code>.md</code> or
+<code>.docx</code> file in the calls folder (default
+<code>inbox/calls/</code>, or the folder saved on the control page).
+Word files are converted with macOS's built-in
+<code>textutil</code>.</li>
+<li><strong>Getting files there</strong>: the meeting tool saves the
+transcript, a no-code copy step (Power Automate for Teams, Zapier for
+Zoom and Meet) puts it in a shared folder, and that folder syncs to the
+Mac. This piece is set up per client.</li>
+<li><strong>What Claude decides</strong>: the customer attendees'
+emails, a short call title, a 4 to 8 bullet summary (needs, objections,
+budget, timeline, decisions), and tasks only for things our rep
+committed to, each with a due date counted from the call date ("by
+Thursday" becomes the days to next Thursday, otherwise 1 to 3 days) and
+a priority. Told never to invent facts.</li>
+<li><strong>What the script does</strong>: finds the first attendee
+email that matches a HubSpot contact, then that contact's first company
+and first deal, and the contact's owner (or the first owner in the
+account). Creates one note linked to the contact, company and deal, and
+one task per follow-up, due at 5 PM local on its day, assigned to the
+owner. Logs every note and task in <code>state/created.jsonl</code>,
+then moves the transcript to <code>done/</code> so it never runs
+twice.</li>
+<li><strong>If no contact matches</strong>: nothing is written. The file
+moves to <code>unmatched/</code> inside the calls folder and the log
+says "no matching contact for <file>; moved to unmatched". It is never
+retried on its own; the control page shows how many are waiting. To log
+it, add the contact in HubSpot and move the file back into the calls
+folder.</li>
+<li><strong>Where to see it in HubSpot</strong>: the note on the deal,
+contact and company timelines, starting "(logged automatically by the AI
+call agent from <file name>)". The tasks on the deal and in the owner's
+task list, each ending "(Created by the AI call agent from <title>)".
+Task count can vary by run for the same call (3 to 5 in testing).</li>
+</ul>
+<h3 id="72-company-enrichment-writes-agentsenrich-agentmjs">7.2 Company
+enrichment (writes) <code>agents/enrich-agent.mjs</code></h3>
+<ul>
+<li><strong>Trigger</strong>: the hourly schedule or Run now.</li>
+<li><strong>Input</strong>: up to 5 companies per run that have a
+website, are missing industry or employee count, carry the "Jumpstart
+demo record" checkbox, and have never been tried before (no "AI enriched
+at" date).</li>
+<li><strong>What Claude decides</strong>: using web search and web
+pages, whether it is confidently the same company, and if so the
+industry (from HubSpot's picklist), employee count, city, state,
+country, a one or two sentence description, the LinkedIn page, and the
+source links.</li>
+<li><strong>What the script does</strong>: writes only the fields that
+are blank; anything a person typed is never overwritten. Stamps "AI
+enriched at" so the company is never retried. Adds a note on the company
+listing each filled field and the sources, or a note saying it could not
+identify the company and changed nothing. The note goes in
+<code>state/created.jsonl</code>; the field values do not.</li>
+<li><strong>Where to see it in HubSpot</strong>: the company record's
+fields, and the note "AI enrichment filled N blank fields" on its
+timeline.</li>
+<li><strong>Setup it needs</strong>: the two custom company properties
+"Jumpstart demo record" (<code>jumpstart_demo</code>) and "AI enriched
+at" (<code>ai_enriched_at</code>) must exist, and the test companies
+must be ticked. Install creates both if they are missing
+(<code>agents/setup.mjs</code>). Going live on all companies means
+removing the checkbox filter in the code.</li>
+<li>Companies only. Enriching people (contacts) is an add-on because of
+privacy rules.</li>
+</ul>
+<h3 id="73-daily-brief-read-only">7.3 Daily brief (read only)</h3>
+<ul>
+<li><strong>Main path</strong>: the <code>daily-brief</code> skill. A
+rep asks Claude "What should I work on today?" and Claude reads HubSpot
+live through the connector, as that rep.</li>
+<li><strong>What Claude decides</strong>: the 3 most important things
+today, tasks due or overdue, deals that need attention (quiet 14+ days
+since a call, email or meeting, close date passed, or closing within 7
+days), follow-ups from the last 3 days of notes, and a short check-in
+email draft for each quiet deal, labeled "Draft, not sent".</li>
+<li><strong>Writes</strong>: nothing. The skill forbids sending email or
+changing records.</li>
+<li><strong>Where to see it</strong>: in the Claude chat.</li>
+<li><strong>Backup script</strong> <code>agents/daily-brief.mjs</code>
+(<code>npm run brief</code>): same brief from live data, saved to
+<code>out/brief-&lt;date&gt;.md</code>. It only reads records with the
+demo checkbox and is not on the schedule or the control page.</li>
+</ul>
+<h3 id="74-weekly-pipeline-note-read-only">7.4 Weekly pipeline note
+(read only)</h3>
+<ul>
+<li><strong>Main path</strong>: the <code>weekly-pipeline</code> skill.
+A manager asks "How did the pipeline move this week?"</li>
+<li><strong>What Claude decides</strong>: sorts deals into new, moved
+forward, slipped, won, lost and amount changed over the last 7 days,
+writes a headline, and a pipeline-by-stage table. If the connector
+cannot show history, it says which groups it could not work out.</li>
+<li><strong>Writes</strong>: nothing. <strong>Where to see it</strong>:
+in the Claude chat.</li>
+<li><strong>Backup script</strong> <code>agents/pipeline-note.mjs</code>
+(<code>npm run pipeline</code>): works out the changes and totals in
+code from HubSpot's property history, and Claude only writes the
+sentences. Saved to <code>out/pipeline-&lt;date&gt;.md</code>.
+Demo-checkbox records only, not scheduled.</li>
+</ul>
+<h3 id="75-meeting-prep-and-follow-up-drafts-skills">7.5 Meeting prep
+and follow-up drafts (skills)</h3>
+<ul>
+<li><strong>Meeting prep</strong> (<code>meeting-prep</code>): "Prep me
+for Northwind." Reads the company fields, open deals, contacts, the
+latest notes and open tasks, searches the web for 1 to 3 news items from
+the last 6 months, and writes one page with suggested goals. Read only.
+Backup script <code>agents/meeting-prep.mjs</code>
+(<code>npm run prep -- Northwind</code>) saves to
+<code>out/</code>.</li>
+<li><strong>Follow-up drafts</strong> (<code>deal-follow-up</code>):
+"Draft the follow-up email for the Northwind deal." Reads the latest
+call note, open tasks and primary contact, and writes a short recap
+email with "What we heard" and "What happens next" (due dates as
+weekdays). Shows the draft and never sends it.</li>
+<li><strong>Quote summary</strong> (<code>quote-summary</code>): "Where
+are we on pricing with Northwind?" One screen on the proposal, open
+asks, risks and next step. Read only.</li>
+</ul>
+<h2 id="8-skills">8. Skills</h2>
+<ul>
+<li><strong>What they are</strong>: a folder with one
+<code>SKILL.md</code> file. The top has a name and a one-line
+description written the way a rep would ask; Claude reads the
+description to decide when to use it. The body lists where to look, what
+to produce, what never to do, and house style. About 30 lines each.</li>
+<li><strong>Why</strong>: everyone gets the same result every time,
+instead of each rep prompting differently.</li>
+<li><strong>The five we ship</strong>: daily brief, weekly pipeline,
+meeting prep, deal follow-up, quote summary. All work with either the
+HubSpot or Salesforce connector.</li>
+<li><strong>How they get into Claude</strong>: Install does not do this.
+Zip each skill folder and add it in Claude under Settings, Capabilities,
+Skills, or put it in the team's shared project.</li>
+<li><strong>How a client makes their own</strong> (course module 06,
+TRAINING part 3). When the same request has been typed three times with
+the same corrections, copy one of ours, write the description the way a
+rep asks, write the steps like briefing a new hire, try it on 3 real
+records adding one fixing line each time it goes wrong, stop when 3 runs
+in a row need no edits, then share it. The shortcut taught in training
+is to do the task once in chat, then say "Turn what we just did into a
+skill called weekly-deal-report."</li>
+<li><strong>Salesforce's published skills</strong>: Salesforce publishes
+free skills for building flows, reports, Apex and more with its best
+practices, at github.com/forcedotcom/sf-skills. For Salesforce clients
+we install them with the team and show what each does.</li>
+</ul>
+<h2 id="9-safety-and-security">9. Safety and security</h2>
+<ul>
+<li><strong>Allowed-account list</strong>: every script that writes
+first checks that the account name in <code>settings.json</code> is in
+the allowed list, and refuses otherwise. The list starts with only the
+sandbox. Be honest about what it is. It compares two names saved on that
+Mac. The real fence on HubSpot is which portal the key was made in, so
+make the first key in the sandbox. (The Salesforce version is stronger:
+it asks the org itself and refuses unless Salesforce reports it is a
+sandbox or scratch org.)</li>
+<li><strong>What can be written</strong>: notes and tasks (call
+summaries), and blank company fields plus the "AI enriched at" stamp
+(enrichment). Nothing else. The code decides this, not Claude; Claude
+only returns an answer in a fixed shape.</li>
+<li><strong>Logging</strong>: every note and task created goes in
+<code>state/created.jsonl</code> (account, object, id, label, time).
+Every run goes in <code>logs/agents.log</code>. Field values filled by
+enrichment are listed in the company note and the log, not in
+<code>created.jsonl</code>.</li>
+<li><strong>Cleanup</strong>: <code>npm run cleanup</code> (run
+<code>npm run cleanup -- --dry-run</code> first to see the list) deletes
+exactly the notes and tasks in <code>created.jsonl</code> for this
+account, nothing else. It does not undo enrichment field values. There
+is no button for it on the control page.</li>
+<li><strong>Drafts never sent</strong>: nothing in the code sends email.
+The skills write drafts in the chat labeled as drafts.</li>
+<li><strong>Keys never leave the Mac</strong>: the HubSpot key sits in
+<code>~/.jumpstart/hubspot-key</code>, readable only by that macOS user,
+read at call time, never printed, logged, or put in a prompt. It goes
+only to HubSpot.</li>
+<li><strong>What does go to Anthropic</strong>: the prompts, meaning
+call transcripts and CRM data needed for each job, through the client's
+own Claude seat, under their plan's terms.</li>
+<li><strong>Control page</strong>: listens on this Mac only (127.0.0.1)
+and refuses requests from other websites.</li>
+<li><strong>Who can read or write through the connector</strong>: the
+connector acts as the person who signed in, so Claude sees and changes
+only what that person's CRM permissions allow. By default Claude can
+make changes without asking; set the connector's change tools to "Always
+ask" in Settings, Connectors. The admin can disconnect anyone at any
+time. Agree in call 1 on a starting split, for example reps read their
+own records and add tasks and notes, managers change deals.</li>
+</ul>
+<h2 id="10-undo-and-uninstall">10. Undo and uninstall</h2>
+<p>Order matters. Clean up the CRM first, while the key and settings
+still exist.</p>
+<ol type="1">
+<li>Turn the schedule off on the control page.</li>
+<li>Undo CRM changes: in Terminal, in the Jumpstart folder,
+<code>npm run cleanup -- --dry-run</code>, then
+<code>npm run cleanup</code>. Enrichment field values must be cleared by
+hand if wanted (each company's note lists them).</li>
+<li>Double-click <code>Uninstall.command</code>. It removes the launch
+agent file, stops the control page, deletes <code>~/.jumpstart</code>
+(key and private Node.js), <code>settings.json</code> and
+<code>logs/</code>.</li>
+<li>Delete the Jumpstart folder by hand.</li>
+<li>Optional: <code>Uninstall.command --all</code> from Terminal also
+removes the Claude Code program in <code>~/.local/bin</code> and
+<code>~/.local/share/claude</code>. It never touches
+<code>~/.claude</code> (the person's own Claude settings and
+history).</li>
+<li>Revoke the private app key in HubSpot, and disconnect the connector
+if no longer wanted.</li>
+</ol>
+<p>On Windows, step 2 runs in a console (Command Prompt) in the
+Jumpstart folder, and step 3 is double-clicking
+<code>Uninstall.cmd</code>. It deletes the <code>Jumpstart</code>
+scheduled task, stops the control page, removes Node.js only if Install
+put it there, and deletes <code>%USERPROFILE%\.jumpstart</code>,
+<code>settings.json</code> and <code>logs\</code>.
+<code>Uninstall.cmd --all</code> from a console also removes the Claude
+Code program (<code>%USERPROFILE%\.local\bin\claude.exe</code> and
+<code>%USERPROFILE%\.local\share\claude</code>) and Git for Windows if
+Install added it. It never touches
+<code>%USERPROFILE%\.claude</code>.</p>
+<h2 id="11-salesforce-differences-short">11. Salesforce differences
+(short)</h2>
+<ul>
+<li>Same Claude prompts and answer shapes; only the CRM reads and writes
+differ (<code>agents/sf/</code>). Deal = Opportunity, Company = Account,
+call note = completed Call task, follow-up = open Task with a due
+date.</li>
+<li>No installer or control page support yet. It runs from Terminal
+(<code>npm run sf:calls</code>, <code>sf:enrich</code>,
+<code>sf:brief</code>, <code>sf:pipeline</code>,
+<code>sf:prep -- Northwind</code>, <code>sf:cleanup</code>) and needs
+the Salesforce CLI logged in.</li>
+<li>No key file. Every request goes through
+<code>sf api request rest</code>, which uses the CLI's saved login.</li>
+<li>Set <code>JUMPSTART_SF_ORG</code> and
+<code>JUMPSTART_SF_ALLOWED_ORGS</code> in <code>settings.json</code>
+(defaults point at our demo org <code>jumpstart-sf</code>). It refuses
+any org that is not a sandbox or scratch org, checked against Salesforce
+itself.</li>
+<li>The connector side is Salesforce's own MCP server (Headless360),
+added in Claude as a custom connector. Steps are in course module
+02.</li>
+</ul>
+<h2 id="12-limits-to-say-honestly">12. Limits to say honestly</h2>
+<ul>
+<li><strong>Windows support is built but untested on a Windows
+machine.</strong> The Windows installer, control page launcher, Task
+Scheduler schedule and uninstaller (section 5.1) were written and
+checked on a Mac only: the schedule command and the .docx reader have
+tests, but no step has run on Windows yet. Recommend one run on a real
+Windows PC before a Windows handover. The Salesforce scripts are not set
+up for Windows.</li>
+<li><strong>Not tested on a clean Mac.</strong> The Claude sign-in step
+and the macOS warning for downloaded files have never been run by a
+client-like person. Recommend one clean-Mac run before a real
+handover.</li>
+<li><strong>Enrichment needs setup</strong> on a real portal (two custom
+properties, and the demo-checkbox filter changed for live use). The
+backup brief, pipeline and prep scripts also read only checkbox-tagged
+records.</li>
+<li><strong>Contact enrichment</strong> (people, LinkedIn) is an add-on,
+not in the package.</li>
+<li><strong>The Mac must be awake</strong>, with that person logged in,
+for background runs.</li>
+<li><strong>Results vary a little by run</strong> (task count for the
+same call was 3 to 5).</li>
+<li><strong>Minimal HubSpot key scopes</strong> are worked out from the
+code but not yet tested alone.</li>
+<li><strong>Gong, email workflows and other call tools</strong> are
+add-ons.</li>
+</ul>
+<h2 id="13-questions-they-may-ask">13. Questions they may ask</h2>
+<ul>
+<li><strong>Do you host anything or hold our data?</strong> No. The
+workflows run on your Mac, with your key, on your Claude plan. We keep
+no copy.</li>
+<li><strong>Does it use an API key or cost extra?</strong> No separate
+API bill. It uses the Claude seat signed in on that Mac. At most one run
+an hour, and a run with nothing to do does not call Claude.</li>
+<li><strong>What does Claude see?</strong> The transcript and the CRM
+records needed for that one job. It never sees the HubSpot key.</li>
+<li><strong>Can Claude change anything it wants?</strong> Not in the
+background. The script writes only notes, tasks and blank company
+fields. In chat, only what the person's own CRM permissions allow, and
+you can make it ask before every change.</li>
+<li><strong>What if Claude gets it wrong?</strong> Enrichment never
+overwrites what a person typed and lists its sources. Every note and
+task is logged and can be removed with cleanup. Correct the record and
+tell the admin.</li>
+<li><strong>What if a transcript's attendee isn't in the CRM?</strong>
+Nothing is written; the file waits in the folder for a person.</li>
+<li><strong>Will the same call be logged twice?</strong> No. A processed
+transcript moves to <code>done/</code>.</li>
+<li><strong>What if the Mac is asleep or off?</strong> Runs wait. The
+next run after it wakes picks up everything waiting.</li>
+<li><strong>Does it send emails?</strong> Never. Drafts only.</li>
+<li><strong>Can we run it on Windows?</strong> Not today.</li>
+<li><strong>Can we point it at production?</strong> Yes, by adding the
+live account to the allowed list and using a live key, after the team
+approves the sandbox runs. We don't suggest skipping the sandbox; if you
+do, it is your risk.</li>
+<li><strong>How do we turn it off?</strong> Turn off the schedule on the
+control page; for good, run cleanup, then Uninstall.</li>
+<li><strong>Can we build our own workflows?</strong> Skills, yes, and we
+train on that. New background workflows follow the same pattern (read,
+<code>claude -p</code> with a fixed answer shape, script writes) and are
+an add-on.</li>
+<li><strong>Gong, email, contacts?</strong> Add-ons.</li>
+<li><strong>Something we don't know?</strong> "Good question, I'll take
+that one offline."</li>
+</ul>
+<h2 id="doc-mismatches-found">Doc mismatches found</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What the doc says</th>
+<th>What the code does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/SALESFORCE.md</code></td>
+<td>Lists <code>agents/sf/seed.mjs</code> as part of the setup</td>
+<td>True in the repo, but the seed scripts are removed from the client
+zip</td>
+</tr>
+</tbody>
+</table>
+</body></html>
