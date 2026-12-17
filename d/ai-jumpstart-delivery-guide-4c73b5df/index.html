@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Jumpstart delivery guide</title>
+<style>
+body{font:16px/1.55 -apple-system,system-ui,sans-serif;background:#111;color:#e8e8e8;max-width:860px;margin:30px auto;padding:0 20px}
+h1{font-size:26px}h2{font-size:19px;margin:30px 0 8px;color:#7fb8ff}
+pre{background:#1a1a1a;border:1px solid #2c2c2c;border-radius:8px;padding:12px;overflow-x:auto;font-size:13px}
+code{background:#1e2733;border-radius:4px;padding:1px 5px;font-size:14px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid #2c2c2c;padding:7px 9px;text-align:left;vertical-align:top}th{background:#1e2733}
+li{margin:4px 0}strong{color:#fff}
+</style></head><body>
+<h1 id="ai-jumpstart-delivery-guide-hubspot">AI Jumpstart delivery guide
+(HubSpot)</h1>
+<p>For the consultant who delivers the Jumpstart to a client. Follow it
+in order. Every fact here comes from the build itself
+(<code>docs/END-TO-END.md</code> has the full detail behind each
+step).</p>
+<h2 id="1-what-the-client-gets">1. What the client gets</h2>
+<p><strong>The connector (chat).</strong> HubSpot's own app inside
+Claude. Each rep signs in with their own HubSpot login, so Claude sees
+and changes only what that rep can. Used for questions, updates and the
+skills below.</p>
+<p><strong>Five skills.</strong> Short instruction files that give
+everyone the same result every time.</p>
+<ul>
+<li>Daily brief: "What should I work on today?"</li>
+<li>Weekly pipeline note: "How did the pipeline move this week?"</li>
+<li>Meeting prep: "Prep me for Northwind."</li>
+<li>Deal follow-up: a recap email draft, never sent.</li>
+<li>Quote summary: where a deal's proposal stands.</li>
+</ul>
+<p><strong>Four agentic workflows.</strong> Claude makes the decision, a
+script writes the result to HubSpot.</p>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Runs</th>
+<th>What it does</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Call summaries and tasks</td>
+<td>Hourly in the background, or Run now</td>
+<td>Finds calls and meetings the client's tools already log in HubSpot
+(HubSpot's Zoom or Teams integration, Gong, Fireflies, a dialer). Writes
+a summary note on the contact, company and deal, plus dated follow-up
+tasks for the deal owner. Transcript files in a folder also work</td>
+<td>Notes and tasks</td>
+</tr>
+<tr>
+<td>Company enrichment</td>
+<td>Hourly in the background, or Run now</td>
+<td>Fills blank company fields (industry, size, location, description,
+LinkedIn page) from the web and lists its sources. Never overwrites what
+a person typed</td>
+<td>Blank company fields and a sources note</td>
+</tr>
+<tr>
+<td>Daily brief</td>
+<td>When a rep asks in Claude</td>
+<td>The 3 most important things today, due tasks, quiet deals, check-in
+drafts</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Weekly pipeline note</td>
+<td>When a manager asks in Claude</td>
+<td>New, moved, slipped, won and lost deals, and pipeline by stage</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Training.</strong> User-level, in the client's own words.
+Asking the CRM questions, manual, auto and plan-first modes, starting a
+prompt with "Read only:", building a report, saving it as a skill,
+letting Claude use the browser, and keeping Claude sharp (/clear,
+/autocompact, standing rules, memory).</p>
+<h2 id="2-what-the-client-must-have-ready-before-session-1">2. What the
+client must have ready before Session 1</h2>
+<ul>
+<li><strong>Paid Claude seats</strong> (Pro, Max, Team or Enterprise)
+for everyone joining, with the Claude desktop app installed and signed
+in.</li>
+<li><strong>A HubSpot sandbox or test account</strong>, or test records
+in their account. Everything runs there first.</li>
+<li><strong>A HubSpot Super Admin</strong> to approve the connector and
+create the private app key. Key scopes: see the scope list in
+<code>docs/END-TO-END.md</code> section 3 (being verified 12-17).</li>
+<li><strong>One Mac that stays on</strong> for the background workflows,
+usually the CRM admin's. It must be awake with that person logged
+in.</li>
+<li><strong>A call tool that logs calls into HubSpot</strong>: HubSpot's
+Zoom or Teams integration, Gong, Fireflies or a dialer. One sample call
+logged on a test contact proves it.</li>
+<li><strong>Their top rep questions and manager reports</strong>, as a
+short list. Training uses their words.</li>
+</ul>
+<h2 id="3-delivery-timeline">3. Delivery timeline</h2>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>Length</th>
+<th>Who</th>
+<th>What happens</th>
+<th>How you know it worked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session 1. Setup and security</td>
+<td>30 min, book up to an hour</td>
+<td>CRM admin, sales leader, ideally each rep</td>
+<td>Check the list in section 2. Turn on the connector and have each rep
+sign in. Agree who may read and who may change records (for example reps
+read their own records and add notes and tasks, managers change deals).
+Ask one read-only question live</td>
+<td>A rep asks "Read only: which of my deals have had no activity in 14
+days?" and the answer matches HubSpot</td>
+</tr>
+<tr>
+<td>Between sessions</td>
+<td>Before Session 2</td>
+<td>You and the admin's Mac</td>
+<td>Install on the client's Mac (section 4). Tick the "Jumpstart demo
+record" box on test records. Run each workflow once and check every
+record it touched</td>
+<td>Note and tasks on the test deal, enriched test company, a daily
+brief that makes sense</td>
+</tr>
+<tr>
+<td>Session 2. Results, then training</td>
+<td>About an hour</td>
+<td>Every rep, managers, the CRM admin</td>
+<td>Show the results first (call note and tasks, enriched company, daily
+brief, pipeline note). Then the training in section 1 with their own
+questions. Load the five skills</td>
+<td>Each rep runs one prompt and one skill on their own</td>
+</tr>
+<tr>
+<td>Session 3. Q and A (optional)</td>
+<td>About a week later</td>
+<td>Whoever has questions</td>
+<td>Questions after a week of real use</td>
+<td>Open questions closed or taken offline</td>
+</tr>
+</tbody>
+</table>
+<p>Ground rules. Sandbox first. If you don't know an answer, say so and
+take it offline. "Under the hood" is not secret, but don't volunteer
+it.</p>
+<h2 id="4-install-on-the-clients-mac">4. Install on the client's
+Mac</h2>
+<p>Send the client <code>Jumpstart.zip</code> and the install guide: <a
+href="https://great-blue-inc.github.io/docs/d/ai-jumpstart-install-5d2a91c4/">https://great-blue-inc.github.io/docs/d/ai-jumpstart-install-5d2a91c4/</a></p>
+<ol type="1">
+<li><strong>Unzip</strong> <code>Jumpstart.zip</code> and open the
+Jumpstart folder.</li>
+<li><strong>Double-click Install.</strong> If macOS warns about a
+downloaded file, right-click Install and choose Open. A Terminal window
+shows four steps.</li>
+<li><strong>Step 1 of 4, Node.js.</strong> Installed automatically if
+missing. Nothing to answer.</li>
+<li><strong>Step 2 of 4, Claude Code.</strong> Installed automatically
+if missing. If Claude is not signed in, it opens. Sign in with the
+company's paid seat in the browser, then type <code>/exit</code>.</li>
+<li><strong>Step 3 of 4, HubSpot key.</strong> Paste the private app key
+in the hidden box. Confirm the account name (it suggests
+<code>hubspot-&lt;portal number&gt;</code>). The key is saved on this
+Mac only and never leaves it. Install then creates the custom HubSpot
+fields it needs ("Jumpstart demo record" and "AI enriched at").</li>
+<li><strong>Step 4 of 4, control page.</strong> It opens in the browser.
+The schedule is Off.</li>
+<li><strong>Load the skills.</strong> Install does not do this. Zip each
+folder in <code>skills/</code> and add it in Claude under Settings,
+Capabilities, Skills, or put it in the team's shared project.</li>
+</ol>
+<p>Check each workflow in HubSpot:</p>
+<ul>
+<li><strong>Call summaries.</strong> Log one sample call on a test
+contact with the client's call tool (or save a transcript in the calls
+folder). Click Run now. On the deal, contact and company timelines, look
+for a note starting "(logged automatically by the AI call agent from
+...)" and 3 to 5 tasks ending "(Created by the AI call agent from ...)".
+One run takes about 20 seconds.</li>
+<li><strong>Enrichment.</strong> Tick the demo box on a company that has
+only a name and website. Click Run now. Look for filled fields and the
+note "AI enrichment filled N blank fields". "Nothing new to do" means no
+ticked company is waiting.</li>
+<li><strong>Daily brief and pipeline note.</strong> In Claude, ask "What
+should I work on today?" and "How did the pipeline move this week?"
+Nothing is written.</li>
+</ul>
+<p>Timing from our own tests: unzip to the first call summary took 2 to
+4 minutes, most of it typing at the key and name boxes. The Claude Code
+download alone took about 2.5 minutes.</p>
+<h2 id="5-going-live">5. Going live</h2>
+<ol type="1">
+<li>Run on test records until the client's team is happy with the
+results.</li>
+<li>Get the client's <strong>written OK</strong> to move to production.
+Sandbox first is the rule. If they insist on skipping it, it is their
+risk and we say we don't suggest it.</li>
+<li>Make a key in the production account and add that account to the
+allowed list in <code>settings.json</code>. The scripts refuse any
+account not on that list.</li>
+<li>Enrichment only touches ticked test companies. Going live on all
+companies means removing that filter in the code.</li>
+<li><strong>Turn the schedule on</strong> in the control page. The first
+run is about an hour later. Use Run now to test right away.</li>
+</ol>
+<h2 id="6-limits-to-say-upfront">6. Limits to say upfront</h2>
+<ul>
+<li><strong>One Mac, only while awake.</strong> The background workflows
+run hourly at most, only while that Mac is awake and the person is
+logged in. After sleep, the next run picks up everything that
+waited.</li>
+<li><strong>One Claude seat.</strong> Every background run uses the
+Claude seat signed in on that Mac. Usage at high call volume has not
+been tested.</li>
+<li><strong>Full HubSpot transcripts.</strong> HubSpot's own full Zoom
+or Teams transcript sits behind an API that needs a public HubSpot app.
+Today the workflow reads the call text and HubSpot's own summary.</li>
+<li><strong>Gong.</strong> Gong sends its call brief and action items to
+HubSpot, not the full transcript. The full Gong transcript is an
+add-on.</li>
+<li><strong>Mac today.</strong> Windows is built but has not run on a
+Windows PC yet. Windows on request.</li>
+<li><strong>Results vary a little.</strong> The same call gave 3 to 5
+tasks across runs.</li>
+<li><strong>Contact enrichment, email workflows and other call
+tools</strong> are add-ons.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What it means</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Call skipped, "no matching contact"</td>
+<td>The call or transcript has no attendee that matches a HubSpot
+contact</td>
+<td>Add the contact in HubSpot. For a file, move it from
+<code>unmatched/</code> back into the calls folder</td>
+</tr>
+<tr>
+<td>Call not picked up</td>
+<td>Its text is under 400 characters, or it was logged more than 3 days
+ago</td>
+<td>Check the call has a real summary or transcript in HubSpot</td>
+</tr>
+<tr>
+<td>"Nothing new to do"</td>
+<td>No ticked company is waiting for enrichment</td>
+<td>Tick the "Jumpstart demo record" box on a company with blank
+fields</td>
+</tr>
+<tr>
+<td>Schedule seems not to run</td>
+<td>The Mac was asleep, or it was turned on less than an hour ago</td>
+<td>Keep the Mac awake. Check <code>logs/schedule.err</code> in the
+Jumpstart folder</td>
+</tr>
+<tr>
+<td>"Refusing to write to HubSpot account"</td>
+<td>The account name is not on the allowed list</td>
+<td>Fix the allowed list in <code>settings.json</code></td>
+</tr>
+<tr>
+<td>Install stops at the key</td>
+<td>The key cannot create the custom fields</td>
+<td>Make a new key with the scopes in section 2</td>
+</tr>
+<tr>
+<td>Claude does not answer</td>
+<td>Not signed in, or the seat hit its usage limit</td>
+<td>Run Install again to sign in, or wait for usage to reset</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Removing what it created.</strong> Order matters.</p>
+<ol type="1">
+<li>Turn the schedule off.</li>
+<li>In Terminal in the Jumpstart folder, run
+<code>npm run cleanup -- --dry-run</code>, then
+<code>npm run cleanup</code>. This removes exactly the notes and tasks
+the workflows created. Enriched field values stay (each company's note
+lists them).</li>
+<li>Double-click Uninstall. It removes the schedule, the key, settings
+and logs.</li>
+<li>Delete the Jumpstart folder, then revoke the key in HubSpot.</li>
+</ol>
+<h2 id="8-handover-checklist">8. Handover checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Every rep is signed in to the
+connector, and the read and write split is agreed and written
+down</label></li>
+<li><label><input type="checkbox" />Install finished on the client's Mac
+and the control page opens</label></li>
+<li><label><input type="checkbox" />A call logged in HubSpot became a
+note and tasks on the right deal</label></li>
+<li><label><input type="checkbox" />A test company was enriched, with
+sources in its note</label></li>
+<li><label><input type="checkbox" />Daily brief and pipeline note run in
+Claude</label></li>
+<li><label><input type="checkbox" />The five skills are loaded for the
+team</label></li>
+<li><label><input type="checkbox" />Session 2 training is done, and each
+rep ran one prompt and one skill</label></li>
+<li><label><input type="checkbox" />Written OK to go live, or a date to
+decide</label></li>
+<li><label><input type="checkbox" />Schedule on, and the Mac stays awake
+during work hours</label></li>
+<li><label><input type="checkbox" />The client knows how to turn it off,
+run cleanup and uninstall</label></li>
+<li><label><input type="checkbox" />Session 3 Q and A booked
+(optional)</label></li>
+</ul>
+
+</body></html>
