@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI training: slides</title><style>
-.bds{position:fixed;top:24px;right:28px;display:flex;gap:10px} .bd{font-size:18px;font-weight:700;padding:8px 14px;border-radius:999px;letter-spacing:.03em} .live{background:#16a34a;color:#fff} .show{background:#f59e0b;color:#111}
+.out{background:#f7f8fa;color:#1d2330;border-radius:14px;padding:18px 26px;font-size:clamp(14px,1.25vw,19px);line-height:1.45;max-height:68vh;overflow:auto} .out h1,.out h2{font-size:1.15em;margin:.2em 0} .out p{margin:.35em 0} .out ul,.out ol{margin:.3em 0 .3em 1.2em;padding:0;list-style:disc} .out ol{list-style:decimal} .out li{font-size:1em;color:#1d2330;margin:.15em 0;padding:0} .out li:before{display:none} .out table{border-collapse:collapse;width:100%} .out td,.out th{border-bottom:1px solid #dde2ea;padding:4px 10px;text-align:left} .o h1{font-size:clamp(26px,2.6vw,40px);margin:0 0 2.5vh} .o{padding-top:5vh;padding-bottom:5vh} .two{display:grid;grid-template-columns:1fr 1fr;gap:22px} .lab{font-weight:700;color:#1e5fb3;margin-bottom:6px} .bds{position:fixed;top:24px;right:28px;display:flex;gap:10px} .bd{font-size:18px;font-weight:700;padding:8px 14px;border-radius:999px;letter-spacing:.03em} .live{background:#16a34a;color:#fff} .show{background:#f59e0b;color:#111}
 html,body{margin:0;height:100%;background:#0f1216;color:#f2f4f7;font-family:-apple-system,system-ui,sans-serif}
 .s{display:none;height:100vh;box-sizing:border-box;padding:9vh 10vw;flex-direction:column;justify-content:center}
 .s.on{display:flex} h1{font-size:clamp(40px,6vw,84px);margin:0 0 5vh;letter-spacing:-.02em}
@@ -7,7 +7,145 @@ ul{margin:0;padding:0;list-style:none} li{font-size:clamp(24px,3.1vw,44px);margi
 li:before{content:"";position:absolute;left:0;top:.5em;width:.45em;height:.45em;border-radius:50%;background:#4aa3ff}
 .sub{font-size:clamp(24px,3vw,40px);color:#9fb3c8;margin:0} .n{position:fixed;right:28px;bottom:20px;color:#55606d;font-size:16px}
 .hint{position:fixed;left:28px;bottom:20px;color:#55606d;font-size:14px}
-</style></head><body><section class="s"><div class="n">1 / 19</div><h1>AI training</h1><ul><li>Getting better answers</li><li>Putting Claude to work in HubSpot</li><li>Setting it up to stay sharp</li><li>Making your own skills</li></ul></section><section class="s"><div class="n">2 / 19</div><h1>Context in, quality out</h1><ul><li>Claude only knows what you give it in the chat</li><li>Vague ask = generic answer</li><li>Who it&#x27;s for · the goal · the constraints · the format</li></ul></section><section class="s"><div class="n">3 / 19</div><h1>Point it at the real source</h1><ul><li>Before: “How&#x27;s the Northwind deal going?”</li><li>After: “Read only: using the last call note and open tasks on the Northwind deal, tell my manager where it stands, what&#x27;s blocking it, and what I need from them.”</li><li>Name the record, the source and the reader</li></ul></section><section class="s"><div class="n">4 / 19</div><h1>Make it ask first</h1><ul><li>“Ask me 3 questions before you start”</li><li>It finds the gaps you didn&#x27;t know you left</li><li>Best for anything longer than a paragraph</li></ul></section><section class="s"><div class="n">5 / 19</div><h1>First answer is a draft</h1><ul><li>Refine in the same chat</li><li>Say exactly what to change</li><li>“Shorter” · “only open deals” · “as a table”</li></ul></section><section class="s"><div class="n">6 / 19</div><h1>Trust, but verify</h1><ul><li>It can be wrong and sound certain</li><li>Ask “where did that come from?”</li><li>Check numbers, names and dates before you use them</li></ul></section><section class="s"><div class="n">7 / 19</div><h1>It acts as you</h1><ul><li>Connected to HubSpot, Claude uses your login</li><li>It can only see and change what you can</li><li>Read only until you trust it</li></ul></section><section class="s"><div class="n">8 / 19</div><h1>Choose how much it does alone</h1><ul><li>Claude app + HubSpot: approve each action, or “always allow”</li><li>Claude Code: Shift+Tab switches modes</li><li>Ask before changes · Auto · Plan mode</li><li>Plan mode: nothing changes until you approve the plan</li></ul></section><section class="s"><div class="n">9 / 19</div><h1>Plan first</h1><ul><li>“Plan first: move every Northwind task due this week to Monday. Show me the list before changing anything.”</li><li>Review the plan → approve → it runs</li></ul></section><section class="s"><div class="n">10 / 19</div><h1>Report into a skill</h1><ul><li>1. “Read only: average new deals per week this quarter, as a table”</li><li>2. “Add a column with the total amount”</li><li>3. “Turn this into a skill called weekly-deal-report”</li><li>Then anyone: “run my weekly deal report”</li></ul></section><section class="s"><div class="n">11 / 19</div><h1>Meeting prep</h1><ul><li>“Prep me for my Northwind call: deal stage, open tasks, last conversation, and 3 questions to ask.”</li></ul></section><section class="s"><div class="n">12 / 19</div><h1>Claude in Chrome</h1><ul><li>For tools with no connector</li><li>Clicks and types in your tabs while you watch</li><li>Asks before a new site · stop any time</li></ul></section><section class="s"><div class="n">13 / 19</div><h1>The context window</h1><ul><li>Claude remembers the conversation up to a limit</li><li>Long chats get slower and less sharp</li><li>/clear starts fresh between tasks</li><li>/compact summarizes one long task</li></ul></section><section class="s"><div class="n">14 / 19</div><h1>Autocompact</h1><ul><li>/autocompact 400k — set once</li><li>Summarizes earlier, before quality drops</li><li>Saved to your settings</li></ul></section><section class="s"><div class="n">15 / 19</div><h1>CLAUDE.md</h1><ul><li>Standing rules Claude reads every session</li><li>Open with /memory</li><li>Example: “I cover the Northeast. Answers as short tables. Never change closed deals.”</li><li>Keep it short</li></ul></section><section class="s"><div class="n">16 / 19</div><h1>Memory</h1><ul><li>“Remember that…” saves a note</li><li>Notes indexed in MEMORY.md</li><li>/memory to see, edit or turn off</li></ul></section><section class="s"><div class="n">17 / 19</div><h1>Helper agents</h1><ul><li>Claude can hand work to helper agents</li><li>Each has its own context</li><li>Cap a helper&#x27;s context in its file (autoCompactWindow 300000)</li><li>Keeps one big job from filling the window</li></ul></section><section class="s"><div class="n">18 / 19</div><h1>Build your own skills</h1><ul><li>Any task you repeat weekly</li><li>Write it once, the team reuses it</li><li>Start from a prompt that already works</li></ul></section><section class="s"><div class="n">19 / 19</div><h1>Headless, for admins</h1><ul><li>Claude run from a script</li><li>No chat window, runs on a schedule</li><li>Powers the background workflows</li></ul></section><div class="hint">→ next · ← back · F full screen</div><script>
+</style></head><body><section class="s"><div class="n">1 / 22</div><h1>AI training</h1><ul><li>Getting better answers</li><li>Putting Claude to work in HubSpot</li><li>Setting it up to stay sharp</li><li>Making your own skills</li></ul></section><section class="s"><div class="n">2 / 22</div><h1>Context in, quality out</h1><ul><li>Claude only knows what you give it in the chat</li><li>Vague ask = generic answer</li><li>Who it&#x27;s for · the goal · the constraints · the format</li></ul></section><section class="s"><div class="n">3 / 22</div><h1>Point it at the real source</h1><ul><li>Before: “How&#x27;s the Northwind deal going?”</li><li>After: “Read only: using the last call note and open tasks on the Northwind deal, tell my manager where it stands, what&#x27;s blocking it, and what I need from them.”</li><li>Name the record, the source and the reader</li></ul></section><section class="s o"><div class="n">4 / 22</div><h1>Claude&#x27;s answer, from our test HubSpot</h1><div class="two"><div class="out"><div class="lab">Before: “How’s the Northwind deal going?”</div><p><strong>Northwind Freight (Fleet dispatch rollout)</strong> is still
+early for its close date.</p>
+<ul>
+<li><strong>Stage:</strong> Qualified to buy</li>
+<li><strong>Amount:</strong> $48,000</li>
+<li><strong>Close date:</strong> January 7, 2027, three weeks from
+today</li>
+<li><strong>Age:</strong> opened December 8; record last updated
+today</li>
+</ul>
+<p>The January 7 date looks tight from this stage, especially with the
+holidays in between. I only checked the deal fields, so I can look at
+the notes and recent activity to see whether that date is realistic.</p>
+</div><div class="out"><div class="lab">After: pointed at the call note and tasks</div><p><strong>Northwind Freight ($48K, Qualified to Buy, close date Jan
+7)</strong></p>
+<p><strong>Status:</strong> Northwind wants to start with Columbus
+(about 90 of 240 drivers), with the other two yards in Q2 if it goes
+well. Phased quote on Net 45 is due Dec 24, for their Dec 29 board
+meeting. CFO Renee needs to see it.</p>
+<p><strong>Blockers</strong></p>
+<ul>
+<li><strong>SOC 2:</strong> Marcus won't sign without it. Sending the
+Type II report under NDA is due today, not started.</li>
+<li><strong>US-only data:</strong> confirmed verbally; written
+confirmation is due today, not started.</li>
+<li><strong>Phasing:</strong> $48K works for them if phased; finance
+hasn't been checked.</li>
+</ul>
+<p><strong>Also open:</strong> Send times for next week's admin
+walkthrough (due tomorrow).</p>
+<p><strong>Need from you:</strong> Help getting finance's approval for
+phased billing by early next week, so the quote goes out on time.</p>
+</div></div></section><section class="s"><div class="n">5 / 22</div><h1>Make it ask first</h1><ul><li>“Ask me 3 questions before you start”</li><li>It finds the gaps you didn&#x27;t know you left</li><li>Best for anything longer than a paragraph</li></ul></section><section class="s"><div class="n">6 / 22</div><h1>First answer is a draft</h1><ul><li>Refine in the same chat</li><li>Say exactly what to change</li><li>“Shorter” · “only open deals” · “as a table”</li></ul></section><section class="s"><div class="n">7 / 22</div><h1>Trust, but verify</h1><ul><li>It can be wrong and sound certain</li><li>Ask “where did that come from?”</li><li>Check numbers, names and dates before you use them</li></ul></section><section class="s"><div class="n">8 / 22</div><h1>It acts as you</h1><ul><li>Connected to HubSpot, Claude uses your login</li><li>It can only see and change what you can</li><li>Read only until you trust it</li></ul></section><section class="s"><div class="n">9 / 22</div><h1>Choose how much it does alone</h1><ul><li>Claude app + HubSpot: approve each action, or “always allow”</li><li>Claude Code: Shift+Tab switches modes</li><li>Ask before changes · Auto · Plan mode</li><li>Plan mode: nothing changes until you approve the plan</li></ul></section><section class="s"><div class="n">10 / 22</div><h1>Plan first</h1><ul><li>“Plan first: move every Northwind task due this week to Monday. Show me the list before changing anything.”</li><li>Review the plan → approve → it runs</li></ul></section><section class="s"><div class="n">11 / 22</div><h1>Report into a skill</h1><ul><li>1. “Read only: average new deals per week this quarter, as a table”</li><li>2. “Add a column with the total amount”</li><li>3. “Turn this into a skill called weekly-deal-report”</li><li>Then anyone: “run my weekly deal report”</li><li>Or schedule it: an export that runs on its own (keep track of it)</li></ul></section><section class="s o"><div class="n">12 / 22</div><h1>Claude&#x27;s answer, from our test HubSpot</h1><div class="out"><table>
+<thead>
+<tr>
+<th>Week starting</th>
+<th style="text-align: right;">New deals</th>
+<th style="text-align: right;">Total amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sep 28 (from Oct 1)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Oct 5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Oct 12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Oct 19</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Oct 26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Nov 2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Nov 9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Nov 16</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Nov 23</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Nov 30</td>
+<td style="text-align: right;">520</td>
+<td style="text-align: right;">$75,001,500</td>
+</tr>
+<tr>
+<td>Dec 7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">$75,700</td>
+</tr>
+<tr>
+<td>Dec 14 (through Dec 17)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Weekly average: 43.6 new deals</strong> (523 over 12 weeks,
+including partial ones), but 520 were created on Dec 3, apparently a
+bulk load, and two deals (Harlan Foods $48M, Dunmore Textile $9.5M) make
+up $57.5M of the total, so check those before relying on these
+figures.</p>
+</div></section><section class="s"><div class="n">13 / 22</div><h1>Meeting prep</h1><ul><li>“Prep me for my Northwind call: deal stage, open tasks, last conversation, and 3 questions to ask.”</li></ul></section><section class="s o"><div class="n">14 / 22</div><h1>Claude&#x27;s answer, from our test HubSpot</h1><div class="out"><p><strong>Northwind Freight: Fleet dispatch rollout</strong> $48,000 ·
+Qualified to Buy · closes Jan 7</p>
+<p><strong>Open tasks</strong> (none started)</p>
+<ul>
+<li><strong>Today</strong> (high): SOC 2 Type II under NDA</li>
+<li><strong>Today</strong> (high): written US-only data residency
+confirmation</li>
+<li><strong>Dec 18</strong> (medium): times for 30-minute admin
+walkthrough</li>
+<li><strong>Dec 24</strong> (high): phased quote, Net 45</li>
+</ul>
+<p><strong>Last conversation</strong> (follow-up, logged today by AI
+call agent)</p>
+<ul>
+<li>Start with Columbus (about 90 of 240 drivers); other yards in Q2 if
+it goes well.</li>
+<li>Marcus won't sign without SOC 2 and needs US-only storage.</li>
+<li>Dana says $48K works if phased. <strong>Alex still needs finance
+approval.</strong></li>
+<li>CFO Renee needs phased numbers and payment terms.</li>
+<li>Dana wants a signed-ready quote for the Dec 29 board meeting.</li>
+</ul>
+<p><strong>Ask</strong></p>
+<ol type="1">
+<li>Marcus, once you have the SOC 2, what else do you or your insurer
+need to sign off, and how long will review take?</li>
+<li>Dana, what results in Columbus would trigger the Q2 yards?</li>
+<li>What does Renee need to see before the 29th, and can they review a
+draft early?</li>
+</ol>
+</div></section><section class="s"><div class="n">15 / 22</div><h1>Claude in Chrome</h1><ul><li>For tools with no connector</li><li>Clicks and types in your tabs while you watch</li><li>Asks before a new site · stop any time</li></ul></section><section class="s"><div class="n">16 / 22</div><h1>The context window</h1><ul><li>Claude remembers the conversation up to a limit</li><li>Long chats get slower and less sharp</li><li>/clear starts fresh between tasks</li><li>/compact summarizes one long task</li></ul></section><section class="s"><div class="n">17 / 22</div><h1>Autocompact</h1><ul><li>/autocompact 400k — set once</li><li>Summarizes earlier, before quality drops</li><li>Saved to your settings</li></ul></section><section class="s"><div class="n">18 / 22</div><h1>CLAUDE.md</h1><ul><li>Standing rules Claude reads every session</li><li>Open with /memory</li><li>Example: “I cover the Northeast. Answers as short tables. Never change closed deals.”</li><li>Keep it short</li></ul></section><section class="s"><div class="n">19 / 22</div><h1>Memory</h1><ul><li>“Remember that…” saves a note</li><li>Notes indexed in MEMORY.md</li><li>/memory to see, edit or turn off</li></ul></section><section class="s"><div class="n">20 / 22</div><h1>Helper agents</h1><ul><li>Claude can hand work to helper agents</li><li>Each has its own context</li><li>Cap a helper&#x27;s context in its file (autoCompactWindow 300000)</li><li>Keeps one big job from filling the window</li></ul></section><section class="s"><div class="n">21 / 22</div><h1>Build your own skills</h1><ul><li>Any task you repeat weekly</li><li>Start from a prompt that already works</li><li>Review skills: your documented anti-patterns, checked every time</li><li>Share them: one source the whole team pulls from</li></ul></section><section class="s"><div class="n">22 / 22</div><h1>Headless, for admins</h1><ul><li>Claude run from a script</li><li>No chat window, runs on a schedule</li><li>Powers the background workflows</li></ul></section><div class="hint">→ next · ← back · F full screen</div><script>
 const s=[...document.querySelectorAll('.s')];let i=0;const show=()=>s.forEach((e,k)=>e.classList.toggle('on',k===i));show();
 addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key))i=Math.min(i+1,s.length-1);else if(['ArrowLeft','PageUp'].includes(e.key))i=Math.max(i-1,0);else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}else return;show()});
 addEventListener('click',e=>{i=e.clientX>innerWidth/3?Math.min(i+1,s.length-1):Math.max(i-1,0);show()});
