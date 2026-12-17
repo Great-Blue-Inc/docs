@@ -128,5 +128,69 @@ creates can be removed.</li>
 <li><strong>Something we don't know?</strong> "Good question, I'll take
 that one offline."</li>
 </ul>
+<h2 id="your-questions-answered-12-17">Your questions, answered
+(12-17)</h2>
+<ul>
+<li><strong>Whose Claude does the work?</strong> Whoever signs in to
+Claude on that Mac during Install. Each run sends the call or company to
+Claude under that account and counts toward its usage limits, like
+typing it in a chat. No separate bill.</li>
+<li><strong>How do Zoom, Teams, Gong or Fireflies come in?</strong> We
+never connect to them. The client turns on that tool's own HubSpot
+integration, which saves each call into HubSpot on the contact. Our
+workflow only reads HubSpot. Not yet proven with a real recorded Zoom or
+Teams meeting: exactly what text HubSpot's own integration puts on the
+call. Gong saves its brief and action items, not the full
+transcript.</li>
+<li><strong>What is the calls folder?</strong> A backup for calls that
+never reach HubSpot: <code>Jumpstart/inbox/calls</code> on that Mac
+(changeable on the control page). Any .txt, .vtt or .docx saved there is
+summarized on the next run, then moved to <code>done</code>.</li>
+<li><strong>How does it pick the right contact and deal?</strong>
+Contact: the one the call tool linked to the call; otherwise attendee
+emails from the transcript, looked up in HubSpot. No match = nothing
+written, file set aside as unmatched. Deal: the deal linked to the call;
+otherwise the contact's open deal updated most recently. Closed deals
+are never picked.</li>
+<li><strong>How are the 4 fields created?</strong> Install asks HubSpot
+to add them with the client's key, only if missing (safe to rerun):
+"Jumpstart demo record" on companies, contacts and deals, and "AI
+enriched at" on companies. The key needs the <code>crm.schemas</code>
+permissions, or Install stops and says so.</li>
+<li><strong>Where does the key come from?</strong> The client's HubSpot
+admin creates it: Settings › Integrations › Private apps (or Development
+› Keys › Service keys), ticking only the permissions in the full
+reference. Install asks for it before the control page opens.</li>
+<li><strong>How does access work?</strong> Two kinds. The workflows can
+do only what the key's permissions allow, and only in the account named
+at install. Reps in chat use the connector with their own HubSpot login,
+so Claude can do only what that rep can.</li>
+<li><strong>Run now vs the setup check?</strong> Run now runs for real
+and writes to HubSpot. The setup check's call and enrichment steps are
+test runs that write nothing.</li>
+<li><strong>What does Run now, Call summaries do?</strong> Finds calls
+and meetings saved in HubSpot in the last 3 days with enough text, plus
+files in the calls folder. For each new one: summary note on contact,
+company and deal, and follow-up tasks for the owner. Each call is
+handled once.</li>
+<li><strong>What does Run now, Company enrichment do?</strong> Up to 5
+companies with a website and blank fields: Claude looks each up on the
+web; only blank fields are filled, plus a note listing sources.</li>
+<li><strong>What is the hourly schedule?</strong> A macOS background job
+that runs both workflows once an hour while the Mac is awake. Off until
+the client turns it on.</li>
+<li><strong>Where is everything saved and logged?</strong> Writes go to
+HubSpot. On the Mac, in the Jumpstart folder:
+<code>logs/agents.log</code> (every action; shown in Recent activity),
+<code>state/created.jsonl</code> (every record created; Uninstall
+removes these), <code>settings.json</code>. The key is in
+<code>~/.jumpstart/hubspot-key</code>. To have Claude explain the logs:
+open Claude in that folder and ask "read logs/agents.log and tell me
+what happened today".</li>
+<li><strong>What if it's a brand new HubSpot or Claude isn't signed
+in?</strong> Install creates the fields, and opens Claude to sign in.
+The setup check shows a red row with the fix if anything is
+missing.</li>
+</ul>
 
 </body></html>
