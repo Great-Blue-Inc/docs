@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI for admins and consultants: training plan</title>
+<style>
+body{font:16px/1.55 -apple-system,system-ui,sans-serif;background:#111;color:#e8e8e8;max-width:860px;margin:30px auto;padding:0 20px}
+h1{font-size:26px}h2{font-size:19px;margin:30px 0 8px;color:#7fb8ff}
+pre{background:#1a1a1a;border:1px solid #2c2c2c;border-radius:8px;padding:12px;overflow-x:auto;font-size:13px}
+code{background:#1e2733;border-radius:4px;padding:1px 5px;font-size:14px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid #2c2c2c;padding:7px 9px;text-align:left;vertical-align:top}th{background:#1e2733}
+li{margin:4px 0}strong{color:#fff}
+</style></head><body></head><body>
+<h1
+id="ai-for-admins-and-consultants-claude-code-with-salesforce-and-hubspot">AI
+for admins and consultants: Claude Code with Salesforce and HubSpot</h1>
+<p><strong>Draft plan to agree on (12-17).</strong> This is separate
+from the AI Jumpstart product. Nothing below is built yet. It turns what
+was asked on the 12-08 and 12-11 calls into a plan.</p>
+<h2 id="what-was-asked">What was asked</h2>
+<ul>
+<li>Show admins how to use Claude Code from the command line, and what
+it can do in Salesforce. Keep it basic.</li>
+<li>Use AI to build and check work in Salesforce, with HubSpot included
+(through its API, the same way Claude uses the Salesforce CLI).</li>
+<li>A one-person version for an individual buyer: only the basics, not
+stretched out.</li>
+<li>Plan and build it together in 2 or 3 working meetings.</li>
+</ul>
+<h2 id="who-it-is-for">Who it is for</h2>
+<p>Salesforce and HubSpot admins and consultants who know their CRM but
+have not used Claude Code.</p>
+<h2 id="proposed-shape-to-decide">Proposed shape (to decide)</h2>
+<p>Two hands-on sessions of 60 minutes. Each person works on their own
+laptop against their own sandbox.</p>
+<h3 id="session-a-get-set-up-and-work-safely">Session A: get set up and
+work safely</h3>
+<ol type="1">
+<li><strong>Set up (15 min).</strong> Install Claude Code and sign in.
+Open a terminal in a project folder. Log the Salesforce CLI in to a
+sandbox (<code>sf org login web</code>). For HubSpot, save a private app
+key for a test account.</li>
+<li><strong>Work safely (10 min).</strong> Manual, auto and plan modes.
+Say "read only" when nothing should change. Read each change before you
+approve it. Sandbox first, never production without sign-off.</li>
+<li><strong>Read your org (20 min).</strong> Ask Claude to explain
+objects, fields, flows and permission sets. Run a query in plain
+English. HubSpot: properties, pipelines and workflows through the
+API.</li>
+<li><strong>Keep Claude sharp (10 min).</strong> CLAUDE.md for standing
+rules, memory, /clear between tasks, /autocompact.</li>
+<li><strong>Questions (5 min).</strong></li>
+</ol>
+<h3 id="session-b-build-and-check-work">Session B: build and check
+work</h3>
+<ol type="1">
+<li><strong>Build in a sandbox (25 min).</strong> A field, a validation
+rule and a small flow. Claude retrieves the metadata, makes the change
+and deploys it to the sandbox. Then it checks its own work by running
+tests and explaining what changed.</li>
+<li><strong>Check and document (15 min).</strong> A before and after
+summary of a flow change (our <code>document-changes</code> skill). A
+quick org health check.</li>
+<li><strong>Skills (15 min).</strong> Turn a repeat task into a skill.
+Use the skills Salesforce publishes, and share skills across the
+team.</li>
+<li><strong>Questions (5 min).</strong></li>
+</ol>
+<h2 id="what-exists-already-that-we-can-reuse">What exists already that
+we can reuse</h2>
+<ul>
+<li>Our skills: <code>document-changes</code>, the HubSpot audit skills,
+and the Jumpstart skills.</li>
+<li>The Keep Claude sharp and skills cards from the Jumpstart
+course.</li>
+<li>The HubSpot test account and our Salesforce sandboxes for live
+examples.</li>
+</ul>
+<h2 id="decide-tonight">Decide tonight</h2>
+<ol type="1">
+<li>One or two sessions, and how long each one is.</li>
+<li>A team version and a one-person version. Same content, different
+pace?</li>
+<li>Who delivers it, and when the 2 or 3 working meetings happen.</li>
+<li>Price (no number has been set on any call).</li>
+</ol>
+</body></html>

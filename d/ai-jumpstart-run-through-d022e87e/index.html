@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Jumpstart: run-through for the hour</title>
+<style>
+body{font:16px/1.55 -apple-system,system-ui,sans-serif;background:#111;color:#e8e8e8;max-width:860px;margin:30px auto;padding:0 20px}
+h1{font-size:26px}h2{font-size:19px;margin:30px 0 8px;color:#7fb8ff}
+pre{background:#1a1a1a;border:1px solid #2c2c2c;border-radius:8px;padding:12px;overflow-x:auto;font-size:13px}
+code{background:#1e2733;border-radius:4px;padding:1px 5px;font-size:14px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid #2c2c2c;padding:7px 9px;text-align:left;vertical-align:top}th{background:#1e2733}
+li{margin:4px 0}strong{color:#fff}
+</style></head><body></head><body>
+<h1 id="wednesday-12-16-run-through-practice-script">Wednesday 12-16
+run-through: practice script</h1>
+<p>Our team plays the client. They bring nothing; we supply the test
+HubSpot account, the demo data, the sample call and the Mac. Practice
+this end to end today, once, out loud. Background reading:
+<code>docs/END-TO-END.md</code> (how everything works),
+<code>docs/HOW-IT-WORKS.md</code> (one page).</p>
+<h2 id="before-practice-and-before-the-meeting-15-min">Before practice
+and before the meeting (15 min)</h2>
+<ol start="0" type="1">
+<li>Claude usage: the weekly limit was at 96% on 12-15. Live steps and
+the workflows both use it. Get more usage, or present from a teammate's
+Claude seat.</li>
+<li><code>cd ~/dev/ai-jumpstart &amp;&amp; git pull &amp;&amp; npm install</code></li>
+<li>Check Claude Code works: <code>claude -p "Reply OK"</code> prints
+OK.</li>
+<li>In claude.ai: <strong>+</strong> › <strong>Connectors</strong> ›
+HubSpot is on, signed in to the test account.</li>
+<li><code>npm run demo</code>, keep that terminal open, open
+http://localhost:8790/course-live.</li>
+<li>Press <strong>P</strong>, then <strong>Esc</strong>. P puts the demo
+back to "before the call": it removes the call notes and tasks from
+earlier runs (HubSpot recycle bin) and the sample lead. Demo deals
+stay.</li>
+<li>Have <code>dist/Jumpstart.zip</code> on the Desktop for the install
+part.</li>
+</ol>
+<h2 id="the-one-hour-call-session-1-then-session-2-back-to-back">The
+one-hour call: Session 1 then Session 2, back to back</h2>
+<p>Open http://localhost:8790/course-live. Press <strong>1</strong> for
+Session 1. At its end press <strong>Esc</strong>, then
+<strong>2</strong> for Session 2. Each session shows only its own part
+of the page. Step numbers below are per session.</p>
+<h3 id="session-1-setup-and-security-20-min-minutes-0-to-20">Session 1:
+setup and security (20 min, minutes 0 to 20)</h3>
+<table>
+<thead>
+<tr>
+<th>Min</th>
+<th>Do</th>
+<th>Say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-3</td>
+<td>Steps 1 to 4</td>
+<td>What they get, and what they bring</td>
+</tr>
+<tr>
+<td>3-8</td>
+<td>Steps 5 to 9</td>
+<td>Claude connects to HubSpot. Each rep signs in with their own login,
+so Claude can only do what that person can do. Agree who may read and
+who may change records</td>
+</tr>
+<tr>
+<td>8-11</td>
+<td>Ask the client</td>
+<td>Who may change records? Test records only at first? (Sandbox
+required; production is their risk)</td>
+</tr>
+<tr>
+<td>11-14</td>
+<td>Live in Claude: "Read only: in HubSpot, which of my demo deals
+(Jumpstart demo record) have had no activity in 14 days?"</td>
+<td>The first question every rep asks. Check one answer in HubSpot</td>
+</tr>
+<tr>
+<td>14-20</td>
+<td>Unzip <code>Jumpstart.zip</code>, double-click
+<strong>Install</strong>, then <strong>Open Jumpstart</strong>. Then add
+the Claude extension in Chrome and sign in</td>
+<td>Installs what is missing, Claude sign-in, the HubSpot key stays on
+this Mac. Control page: run now, schedule off until approved. The Chrome
+extension is used in Session 2</td>
+</tr>
+</tbody>
+</table>
+<p>Close: "Between sessions we set up the workflows on your test
+records." Press <strong>Esc</strong>, then <strong>2</strong>.</p>
+<h3
+id="session-2-results-first-then-training-40-min-minutes-20-to-60">Session
+2: results first, then training (40 min, minutes 20 to 60)</h3>
+<table>
+<thead>
+<tr>
+<th>Min</th>
+<th>Do</th>
+<th>Say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20-25</td>
+<td>Steps 1 to 7</td>
+<td>The four agentic workflows: call summaries and enrichment run in the
+background; the brief and pipeline note run when asked</td>
+</tr>
+<tr>
+<td>25-35</td>
+<td>Steps 8 to 14 (live)</td>
+<td>A call ends and Zoom logs it in HubSpot; nobody copies anything. The
+workflow finds it, and the note and tasks land on the contact, company
+and deal; a new lead gets its blank fields filled, with sources; "What
+should I work on today?" gives the daily brief</td>
+</tr>
+<tr>
+<td>35-47</td>
+<td>Steps 15 to 18, then three prompts live in Claude</td>
+<td>Manual, auto, plan first. 1) "Read only: show the average number of
+new deals created per week this quarter, as a table by week." 2) "Add a
+column with the total amount for each week." 3) "Turn what we just did
+into a skill called weekly-deal-report."</td>
+</tr>
+<tr>
+<td>47-51</td>
+<td>Step 19, then live in the Chrome side panel on the Northwind deal:
+1) "Read only: on this HubSpot page, list every field on the Northwind
+deal that is still blank." 2) "In HubSpot, open my deals, show only
+deals closing this month, and save that as a view called Closing this
+month."</td>
+<td>Claude drives your own browser for manual work with no connector. It
+asks before acting on a new site; you can stop it any time. Delete the
+saved view after</td>
+</tr>
+<tr>
+<td>51-53</td>
+<td>Step 20, Keep Claude sharp</td>
+<td>Show /clear and /memory, set /autocompact 400k, and say the remember
+prompt</td>
+</tr>
+<tr>
+<td>53-55</td>
+<td>Steps 21 to 23</td>
+<td>Quick wins, their own skills, headless for the admin</td>
+</tr>
+<tr>
+<td>55-60</td>
+<td>Questions</td>
+<td>Session 3 is the optional follow-up a week later; we skip it
+tomorrow</td>
+</tr>
+</tbody>
+</table>
+<p>If you run long: skip Session 2 steps 21 to 23 (they are in the
+guide), never the live steps or the training prompts.</p>
+<h2
+id="questions-to-be-ready-for-answers-in-end-to-end-section-13">Questions
+to be ready for (answers in END-TO-END section 13)</h2>
+<ul>
+<li>Where does it run, and who pays for it? (Their Mac, their Claude
+plan. We host nothing.)</li>
+<li>What if Claude gets it wrong? (Fields people typed are never
+overwritten; notes list sources; call notes and tasks can be
+removed.)</li>
+<li>Windows? (Mac today. Windows on request.)</li>
+<li>Can we build our own? (Yes. Module 5, skills.)</li>
+</ul>
+<h2 id="after-practice">After practice</h2>
+<p>Uninstall from the Jumpstart folder (double-click
+<strong>Uninstall</strong>), then press <strong>P</strong> again so the
+demo is clean for the meeting.</p>
+</body></html>
