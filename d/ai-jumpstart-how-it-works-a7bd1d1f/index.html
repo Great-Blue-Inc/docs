@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Jumpstart: how it works (study guide)</title>
+<style>
+body{font:16px/1.55 -apple-system,system-ui,sans-serif;background:#111;color:#e8e8e8;max-width:860px;margin:30px auto;padding:0 20px}
+h1{font-size:26px}h2{font-size:19px;margin:30px 0 8px;color:#7fb8ff}
+pre{background:#1a1a1a;border:1px solid #2c2c2c;border-radius:8px;padding:12px;overflow-x:auto;font-size:13px}
+code{background:#1e2733;border-radius:4px;padding:1px 5px;font-size:14px}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid #2c2c2c;padding:7px 9px;text-align:left;vertical-align:top}th{background:#1e2733}
+li{margin:4px 0}strong{color:#fff}
+</style></head><body>
+<h1 id="how-the-ai-jumpstart-works-study-guide">How the AI Jumpstart
+works (study guide)</h1>
+<h2 id="the-two-halves">The two halves</h2>
+<pre><code>Rep in Claude ──(HubSpot connector)──&gt; HubSpot        live, on demand, as that rep
+Script on a Mac ──(claude -p)──&gt; Claude ──&gt; script ──(API key)──&gt; HubSpot   hourly, in the background</code></pre>
+<h2 id="1-the-connector-chat">1. The connector (chat)</h2>
+<ul>
+<li>HubSpot's own connector for Claude, built on MCP.</li>
+<li>The admin approves it once. Each rep signs in with their own HubSpot
+login.</li>
+<li>Claude sees and changes only what that rep can in HubSpot.</li>
+<li>Used for: questions, updates, meeting prep, the daily brief, the
+pipeline note.</li>
+</ul>
+<h2 id="2-skills">2. Skills</h2>
+<ul>
+<li>A skill is a short instruction file: when to use it, what to read,
+what to write, what never to do.</li>
+<li>Claude loads it when a request matches, so everyone gets the same
+result.</li>
+<li>We ship five: daily brief, weekly pipeline note, meeting prep,
+follow-up drafts, quote summary.</li>
+</ul>
+<h2 id="3-the-agentic-workflows-background">3. The agentic workflows
+(background)</h2>
+<ul>
+<li>A folder of Node.js scripts on one of the client's Macs.</li>
+<li>Each script calls <code>claude -p</code> (Claude Code with no chat
+window). It uses the Mac owner's Claude sign-in, so it runs on their
+Claude plan. No API key.</li>
+<li>Claude returns a fixed JSON shape. The script writes to HubSpot with
+a private app key.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Trigger</th>
+<th>Claude decides</th>
+<th>Script writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Call summaries</td>
+<td>New transcript in the calls folder</td>
+<td>Summary, attendee emails, dated tasks</td>
+<td>Note on deal, contact, company + tasks</td>
+</tr>
+<tr>
+<td>Enrichment</td>
+<td>Company with a website and blank fields</td>
+<td>Industry, size, location, description, sources (web search)</td>
+<td>Blank fields only + a sources note</td>
+</tr>
+<tr>
+<td>Daily brief</td>
+<td>Rep asks in Claude</td>
+<td>What needs attention today, check-in drafts</td>
+<td>Nothing (read only)</td>
+</tr>
+<tr>
+<td>Pipeline note</td>
+<td>Manager asks in Claude</td>
+<td>What moved this week, pipeline by stage</td>
+<td>Nothing (read only)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-where-transcripts-come-from">4. Where transcripts come
+from</h2>
+<ul>
+<li>Meeting tool saves it (Zoom, Teams, Meet) → a no-code copy step
+(Zapier, or Power Automate for Teams) → a shared folder → synced to the
+Mac → the calls folder.</li>
+<li>Processed files move to <code>done/</code>, so nothing runs
+twice.</li>
+</ul>
+<h2 id="5-install-and-control">5. Install and control</h2>
+<ul>
+<li><code>Jumpstart.zip</code> → unzip → double-click
+<strong>Install</strong>: Node.js, Claude Code, Claude sign-in, HubSpot
+key (saved on that Mac only), <code>settings.json</code>.</li>
+<li><strong>Open Jumpstart</strong> → control page: Run now, schedule
+on/off, calls folder.</li>
+<li>Schedule = a macOS launch agent, hourly at most, only while the Mac
+is awake.</li>
+</ul>
+<h2 id="6-safety">6. Safety</h2>
+<ul>
+<li>Starts on test records; refuses any CRM account not in its allowed
+list.</li>
+<li>Writes only the fields it was built for. Notes and tasks it creates
+are logged, and cleanup removes them. Fields enrichment fills stay.</li>
+<li>Emails are drafts only. Keys stay on the client's Mac.</li>
+</ul>
+<h2 id="likely-questions">Likely questions</h2>
+<ul>
+<li><strong>Does it use our data or logins?</strong> No. Everything runs
+on their Mac with their keys and their Claude plan.</li>
+<li><strong>What does it cost to run?</strong> Usage from their Claude
+seat. The schedule is at most hourly.</li>
+<li><strong>What if Claude gets it wrong?</strong> Notes list sources;
+fields typed by people are never overwritten; every note and task it
+creates can be removed.</li>
+<li><strong>Gong, email, contacts?</strong> Add-ons.</li>
+<li><strong>Something we don't know?</strong> "Good question, I'll take
+that one offline."</li>
+</ul>
+</body></html>
