@@ -53,7 +53,8 @@ a private app key.</li>
 <tbody>
 <tr>
 <td>Call summaries</td>
-<td>New transcript in the calls folder</td>
+<td>New call or meeting logged in HubSpot, or a transcript in the calls
+folder</td>
 <td>Summary, attendee emails, dated tasks</td>
 <td>Note on deal, contact, company + tasks</td>
 </tr>
@@ -80,11 +81,21 @@ a private app key.</li>
 <h2 id="4-where-transcripts-come-from">4. Where transcripts come
 from</h2>
 <ul>
-<li>Meeting tool saves it (Zoom, Teams, Meet) → a no-code copy step
-(Zapier, or Power Automate for Teams) → a shared folder → synced to the
-Mac → the calls folder.</li>
-<li>Processed files move to <code>done/</code>, so nothing runs
-twice.</li>
+<li><strong>Main route, nothing to copy:</strong> the client's meeting
+tool or call recorder already logs calls in HubSpot (HubSpot's Zoom or
+Teams integration, Gong, Fireflies, a dialer). Each run, the workflow
+finds calls and meetings created in the last 3 days with enough text to
+summarize (400+ characters), and processes each one once (ids kept in
+<code>state/hubspot-calls.json</code>).</li>
+<li>It reads the call or meeting text and HubSpot's own summary if there
+is one. HubSpot's full Zoom/Teams transcript sits behind an API that
+needs a public HubSpot app (not a private key); that is the next build
+if a client needs the full transcript.</li>
+<li>Gong syncs its call brief and action items to HubSpot, not the full
+transcript; the full transcript is the Gong add-on.</li>
+<li><strong>Fallback:</strong> a transcript file in the calls folder (a
+no-code copy step, Zapier or Power Automate, can fill it). Processed
+files move to <code>done/</code>.</li>
 </ul>
 <h2 id="5-install-and-control">5. Install and control</h2>
 <ul>
@@ -117,4 +128,5 @@ creates can be removed.</li>
 <li><strong>Something we don't know?</strong> "Good question, I'll take
 that one offline."</li>
 </ul>
+
 </body></html>
