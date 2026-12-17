@@ -14,8 +14,24 @@ b{color:#fff}.k{background:#1e2733;border:1px solid #33475e;border-radius:5px;pa
 <h2>Have these ready</h2>
 <ol>
 <li>Your company's paid Claude login.</li>
-<li>The HubSpot key we made together in Session 1 (it starts with <span class="k">pat-</span>).</li>
+<li>The HubSpot key (it starts with <span class="k">pat-</span>). How to create it is in <b>Set up HubSpot</b> below.</li>
 <li><b>Jumpstart.zip</b> from our email.</li>
+</ol>
+
+<h2>Set up HubSpot (admin, once, about 10 minutes)</h2>
+<p><b>A. Connect Claude to HubSpot</b> (for everyone who chats with Claude)</p>
+<ol>
+<li>In Claude (desktop app or claude.ai), open a chat, click <b>+</b> › <b>Connectors</b> › <b>HubSpot</b>.</li>
+<li>Sign in with your own HubSpot login and click <b>Allow</b>. A HubSpot admin may need to approve the app the first time.</li>
+<li>Test it: ask Claude <span class="k">Read only: list 3 of my open deals.</span></li>
+<li>Each rep repeats steps 1 and 2 with their own login. Claude can only see and change what that person can in HubSpot.</li>
+</ol>
+<p><b>B. Create the key for the background workflows</b> (only the computer that runs Jumpstart needs it)</p>
+<ol>
+<li>In HubSpot: <b>Settings</b> (gear) › <b>Integrations</b> › <b>Private Apps</b> › <b>Create a private app</b>. (Some accounts show this as <b>Development</b> › <b>Keys</b> › <b>Service keys</b>.)</li>
+<li>Name it <span class="k">Jumpstart</span>.</li>
+<li>On <b>Scopes</b>, tick only: <span class="k">crm.objects.contacts.read</span> and <span class="k">.write</span>, <span class="k">crm.objects.companies.read</span> and <span class="k">.write</span>, <span class="k">crm.objects.deals.read</span>, <span class="k">crm.objects.owners.read</span>, <span class="k">crm.schemas.contacts.read</span> and <span class="k">.write</span>, <span class="k">crm.schemas.companies.read</span> and <span class="k">.write</span>, <span class="k">crm.schemas.deals.read</span> and <span class="k">.write</span>.</li>
+<li>Click <b>Create app</b>, then <b>Show token</b> › <b>Copy</b>. It starts with <span class="k">pat-</span>. Keep it for the install below. Never email it.</li>
 </ol>
 
 <h2>Mac</h2>
