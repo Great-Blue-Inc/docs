@@ -121,6 +121,10 @@
   .callout p{margin:0; font-size:.92rem; color:var(--ink-soft);}
 
   /* code block */
+  .codewrap{position:relative}
+  .codewrap pre{padding-top:44px}
+  .copybtn{position:absolute; top:10px; right:10px; font:600 13px/1 system-ui,sans-serif; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--bg,#fff); color:inherit; cursor:pointer}
+  .copybtn:hover{border-color:currentColor}
   pre{background:var(--code-bg); border:1px solid var(--line); border-radius:10px; padding:16px 18px; overflow-x:auto; margin:16px 0;}
   pre code{background:none; border:none; padding:0; font-size:.82rem; line-height:1.7; color:var(--ink);}
   .cm{color:var(--ink-faint);} .kw{color:var(--accent-2); font-weight:600;}
@@ -281,7 +285,7 @@
       <li><strong>To see the result</strong>, open the log at the bottom of the Developer Console and tick Debug Only. Each flow shows as OFF or ON, with a DONE line at the end.</li>
     </ul>
     <h4>Script 1. Turn scheduled flows off</h4>
-    <pre><code>// TURN OFF SCHEDULED FLOWS (sandbox only)
+    <div class="codewrap"><button class="copybtn" type="button">Copy script</button><pre><code>// TURN OFF SCHEDULED FLOWS (sandbox only)
 // Developer Console &gt; Debug &gt; Open Execute Anonymous Window. Paste all of this. Click Execute.
 // It saves each flow&#x27;s active version in a File named &quot;Scheduled flows saved ...&quot;, then turns the flows off.
 // It stops and changes nothing in production.
@@ -323,9 +327,9 @@ for (Map&lt;String, Object&gt; s : saved) {
 String stamp = Datetime.now().format(&#x27;yyyy-MM-dd HH:mm&#x27;);
 insert new ContentVersion(Title = &#x27;Scheduled flows saved &#x27; + stamp, PathOnClient = &#x27;scheduled-flows-saved.json&#x27;, VersionData = Blob.valueOf(JSON.serializePretty(saved)));
 for (String r : results) { System.debug(LoggingLevel.ERROR, r); }
-System.debug(LoggingLevel.ERROR, &#x27;DONE. Turned off &#x27; + (saved.size() - failed) + &#x27; of &#x27; + saved.size() + &#x27; flows. Saved in File &quot;Scheduled flows saved &#x27; + stamp + &#x27;&quot;. Run script 2 to turn them back on.&#x27;);</code></pre>
+System.debug(LoggingLevel.ERROR, &#x27;DONE. Turned off &#x27; + (saved.size() - failed) + &#x27; of &#x27; + saved.size() + &#x27; flows. Saved in File &quot;Scheduled flows saved &#x27; + stamp + &#x27;&quot;. Run script 2 to turn them back on.&#x27;);</code></pre></div>
     <h4>Script 2. Turn scheduled flows back on</h4>
-    <pre><code>// TURN SCHEDULED FLOWS BACK ON (sandbox only)
+    <div class="codewrap"><button class="copybtn" type="button">Copy script</button><pre><code>// TURN SCHEDULED FLOWS BACK ON (sandbox only)
 // Developer Console &gt; Debug &gt; Open Execute Anonymous Window. Paste all of this. Click Execute.
 // It reads the newest File named &quot;Scheduled flows saved ...&quot; and turns each flow back on at its saved version.
 if (![SELECT IsSandbox FROM Organization LIMIT 1].IsSandbox) { throw new HandledException(&#x27;STOPPED: this is production. Nothing was changed.&#x27;); }
@@ -346,7 +350,7 @@ for (Object o : (List&lt;Object&gt;) JSON.deserializeUntyped(files[0].VersionDat
         else { System.debug(LoggingLevel.ERROR, &#x27;ON &#x27; + s.get(&#x27;name&#x27;) + &#x27; (version &#x27; + s.get(&#x27;version&#x27;) + &#x27;)&#x27;); }
     } catch (Exception e) { failed++; System.debug(LoggingLevel.ERROR, &#x27;FAILED &#x27; + s.get(&#x27;name&#x27;) + &#x27;: &#x27; + e.getMessage()); }
 }
-System.debug(LoggingLevel.ERROR, &#x27;DONE. Turned on &#x27; + (total - failed) + &#x27; of &#x27; + total + &#x27; flows from &quot;&#x27; + files[0].Title + &#x27;&quot;.&#x27;);</code></pre>
+System.debug(LoggingLevel.ERROR, &#x27;DONE. Turned on &#x27; + (total - failed) + &#x27; of &#x27; + total + &#x27; flows from &quot;&#x27; + files[0].Title + &#x27;&quot;.&#x27;);</code></pre></div>
   </section>
 
   <section class="stream" id="s3" style="border-bottom:none">
@@ -391,6 +395,12 @@ System.debug(LoggingLevel.ERROR, &#x27;DONE. Turned on &#x27; + (total - failed)
       btn.textContent=next==='dark'?'Light':'Dark';
     });
   })();
+</script>
+<script>
+document.querySelectorAll('.copybtn').forEach(function(b){b.addEventListener('click',function(){
+  var c=b.parentNode.querySelector('code').innerText;
+  navigator.clipboard.writeText(c).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy script'},2000)});
+});});
 </script>
 </body>
 </html>
