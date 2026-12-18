@@ -35,7 +35,9 @@ pre.ok:after{content:"Copied";position:absolute;top:6px;right:10px;font:600 12px
 <pre>Using only deal-notes.md, tell my manager where the Northwind deal stands, what is blocking it, and what I need from them. Five lines max.</pre></div>
 
 <div class="c"><div class="s">Slide 5 <span>· Make it ask first</span></div>
-<pre>I need a QBR summary for Northwind Freight. Ask me 3 questions before you start.</pre></div>
+<pre>I need a QBR summary for Northwind Freight. Ask me 3 questions before you start.</pre>
+<pre>1. Northwind's executives, to support the renewal. 2. This quarter, using deal-notes.md. 3. One page.</pre>
+<div class="n">Answer its questions with the second box before slide 6.</div></div>
 
 <div class="c"><div class="s">Slide 6 <span>· First answer is a draft</span></div>
 <pre>Shorter, and as a table.</pre></div>
@@ -75,7 +77,8 @@ pre.ok:after{content:"Copied";position:absolute;top:6px;right:10px;font:600 12px
 <pre>Use two subagents in parallel: one lists the risks in deal-notes.md, the other drafts 3 questions for my next Northwind call. Then combine their answers.</pre></div>
 
 <div class="c"><div class="s">Slide 22 <span>· Report into a skill</span></div>
-<pre>Turn what we did with deal-notes.md into a skill called deal-summary that summarizes any deal notes file as status, blockers and next steps.</pre>
+<pre>Turn what we did with deal-notes.md into a skill in this project called deal-summary that summarizes any deal notes file as status, blockers and next steps.</pre>
+<div class="n">It asks permission to save the skill file. Click Allow.</div>
 <pre>Run my deal-summary skill on deal-notes.md.</pre></div>
 
 <div class="c"><div class="s">Slide 25 <span>· Hooks</span></div>
@@ -83,6 +86,29 @@ pre.ok:after{content:"Copied";position:absolute;top:6px;right:10px;font:600 12px
 
 <div class="c"><div class="s">Slide 26 <span>· Headless · new terminal tab, in ~/ai-demo</span></div>
 <pre>claude -p "Summarize deal-notes.md in one sentence."</pre></div>
+
+<h1 style="margin-top:34px">With HubSpot connected (test portal)</h1>
+
+<div class="c"><div class="s">Slide 3 <span>· Point it at the real source</span></div>
+<pre>How's the Northwind deal going?</pre>
+<pre>Read only: using the last call note and open tasks on the Northwind deal, tell my manager where it stands, what's blocking it, and what I need from them.</pre></div>
+
+<div class="c"><div class="s">Slide 7 <span>· Trust, but verify</span></div>
+<pre>Where did each number in that answer come from?</pre></div>
+
+<div class="c"><div class="s">Slide 9 <span>· Meeting prep</span></div>
+<pre>Prep me for my Northwind call: deal stage, open tasks, last conversation, and 3 questions to ask.</pre></div>
+
+<div class="c"><div class="s">Slide 14 <span>· Plan first</span></div>
+<pre>Move every Northwind task due this week to Monday. Show me the list before changing anything.</pre>
+<div class="n">Shift+Tab into plan mode first. Stop at the plan. Don't approve it.</div></div>
+
+<div class="c"><div class="s">Slide 22 <span>· Report into a skill</span></div>
+<pre>Read only: average new deals per week this quarter, as a table</pre>
+<pre>Add a column with the total amount</pre>
+<pre>Turn this into a skill in this project called weekly-deal-report</pre>
+<div class="n">It asks permission to save the skill file. Click Allow.</div>
+<pre>Run my weekly deal report</pre></div>
 
 <div class="c"><div class="s">After the session <span>· normal terminal</span></div>
 <pre>rm -rf ~/ai-demo</pre></div>
