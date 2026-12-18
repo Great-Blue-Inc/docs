@@ -210,7 +210,7 @@
     <div class="meta-cell"><div class="k">Applies to</div><div class="v">Every sandbox created or refreshed from production</div></div>
     <div class="meta-cell"><div class="k">Setting</div><div class="v">Sandbox Settings, Allow Google Writes</div></div>
     <div class="meta-cell"><div class="k">Default</div><div class="v">Unticked (calendar sends blocked)</div></div>
-    <div class="meta-cell"><div class="k">Compiled</div><div class="v mono">2026-12-16</div></div>
+    <div class="meta-cell"><div class="k">Compiled</div><div class="v mono">2026-12-18</div></div>
   </div>
 </div></header>
 
@@ -245,7 +245,7 @@
     <h3>After any sandbox create or refresh</h3>
     <ol class="steps">
       <li><strong>Google switch.</strong> Nothing to do. It arrives unticked, so calendar sends are already blocked.</li>
-      <li><strong>Scheduled flows.</strong> They can stay on. If a test needs them off, ask Great Blue to run the flow script (below).</li>
+      <li><strong>Scheduled flows.</strong> They can stay on. If a test needs them off, run the flow script (below) or ask Great Blue to run it.</li>
       <li><strong>Email deliverability.</strong> Confirm it is set to System email only.</li>
       <li><strong>Concord.</strong> Open each Concord setup page that still exists (eSign, Documents, Payments) and click Revoke Access if it shows connected. eSign is at <code>/apex/esign__Configuration</code>. A refresh does not reliably disconnect Concord, and Concord sends its own email, so the email setting does not stop it.</li>
     </ol>
@@ -262,14 +262,27 @@
     </div>
 
     <h3>The flow script</h3>
-    <p>Great Blue runs this from the Salesforce command line when a test needs scheduled flows off. It refuses to run against production.</p>
-    <pre><code>scripts/sandbox-flows/sandbox-flows.sh -o &lt;sandbox alias&gt; --dry-run
-scripts/sandbox-flows/sandbox-flows.sh -o &lt;sandbox alias&gt; --yes
-scripts/sandbox-flows/sandbox-flows.sh -o &lt;sandbox alias&gt; --restore scripts/sandbox-flows/saved/&lt;file&gt;.json</code></pre>
+    <p>The script turns off all active scheduled flows in a sandbox in one step. It saves the active version of each flow first. Later it turns each flow back on at that same version. It stops and changes nothing if the org is production.</p>
+    <p><a href="sandbox-flows.sh" download>Download sandbox-flows.sh</a></p>
+    <h4>Set up once (Mac)</h4>
+    <ol class="steps">
+      <li>Install the Salesforce CLI. Open Terminal and run <code>brew install sf</code>. Or use the installer at developer.salesforce.com/tools/salesforcecli.</li>
+      <li>Install jq. Run <code>brew install jq</code>.</li>
+      <li>Make a folder for the script, for example <code>~/sandbox-flows</code>. Move the downloaded file into it.</li>
+      <li>In Terminal, run <code>cd ~/sandbox-flows</code>, then <code>chmod +x sandbox-flows.sh</code>.</li>
+      <li>Log in to the sandbox. Run <code>sf org login web -r https://test.salesforce.com -a WTASandbox</code>. Log in on the page that opens. <code>WTASandbox</code> is the short name (alias) the script uses.</li>
+    </ol>
+    <h4>Each time a test needs scheduled flows off</h4>
+    <ol class="steps">
+      <li>Check first. Run <code>./sandbox-flows.sh -o WTASandbox --dry-run</code>. It lists the flows it will turn off. It changes nothing.</li>
+      <li>Turn them off. Run <code>./sandbox-flows.sh -o WTASandbox</code>. Type <code>y</code> to confirm. The script saves a file in the <code>saved</code> folder and prints the restore command.</li>
+      <li>Run your test.</li>
+      <li>Turn them back on. Copy the restore command the script printed and run it. It looks like <code>./sandbox-flows.sh -o WTASandbox --restore saved/&lt;file&gt;.json</code>.</li>
+    </ol>
     <ul class="tight">
-      <li><strong>Dry run.</strong> Lists the active scheduled flows and saves that list to a file. Changes nothing in the org.</li>
-      <li><strong>Off.</strong> Saves each flow with the version that is active, then turns them all off in one step. Scheduled Delete Talent History Records After 30 Days always stays on, and flows from installed packages are not touched.</li>
-      <li><strong>Restore.</strong> Turns each saved flow back on at the exact version that was active before, even when that is not the newest version.</li>
+      <li><strong>Always on.</strong> Scheduled Delete Talent History Records After 30 Days stays on. The script does not touch flows from installed packages.</li>
+      <li><strong>Keep the saved file.</strong> The restore needs it. A saved file works only for the sandbox it came from.</li>
+      <li><strong>Tested.</strong> Real runs on two new sandboxes copied from production turned all scheduled flows off and back on at the same versions.</li>
     </ul>
   </section>
 
@@ -299,7 +312,7 @@ scripts/sandbox-flows/sandbox-flows.sh -o &lt;sandbox alias&gt; --restore script
   </section>
 
   <footer>
-    <p class="fmono">Compiled 2026-12-16 · WTA Salesforce · sandbox Google Calendar switch and flow script</p>
+    <p class="fmono">Compiled 2026-12-18 · WTA Salesforce · sandbox Google Calendar switch and flow script</p>
     <p>The switch is live in production and arrives unticked in every new or refreshed sandbox.</p>
   </footer>
 </main>
