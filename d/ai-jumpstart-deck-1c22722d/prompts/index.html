@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI training: terminal prompts</title>
+<style>
+html,body{margin:0;background:#0f1216;color:#e8ecf1;font:17px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 22px 80px}
+h1{font-size:24px;margin:0 0 18px}
+.c{border-top:1px solid #262c35;padding:14px 0}
+.s{font-weight:700;color:#8fc3ff;margin-bottom:6px}
+.s span{color:#9aa6b4;font-weight:500}
+.n{color:#9aa6b4;font-size:15px;margin:6px 0 0}
+pre{margin:6px 0 0;padding:12px 14px;background:#1a2029;border:1px solid #2c3440;border-radius:8px;white-space:pre-wrap;word-break:break-word;font:15px/1.45 ui-monospace,"SF Mono",Menlo,monospace;cursor:pointer;position:relative}
+pre:hover{border-color:#4a90e2}
+pre.ok{border-color:#22c55e}
+pre.ok:after{content:"Copied";position:absolute;top:6px;right:10px;font:600 12px -apple-system,system-ui,sans-serif;color:#22c55e}
+</style>
+</head>
+<body>
+<main>
+<h1>Terminal prompts, by slide</h1>
+
+<div class="c"><div class="s">Before you start <span>· normal terminal</span></div>
+<pre>mkdir -p ~/ai-demo && cd ~/ai-demo && claude</pre></div>
+
+<div class="c"><div class="s">Slide 2 <span>· Context in, quality out</span></div>
+<pre>Write a follow-up email.</pre>
+<pre>Write a 4-sentence follow-up email to Dana, operations director at Northwind Freight, after yesterday's product demo. Goal: book a technical call next week. She is worried about data security. Plain, friendly tone, no buzzwords.</pre>
+<div class="n">Run both and compare.</div></div>
+
+<div class="c"><div class="s">Slide 3 <span>· Point it at the real source</span></div>
+<pre>Create a file called deal-notes.md with a short, made-up call note for a deal: Northwind Freight, $48,000, close date January 7. Include two blockers (security review, data residency) and two open tasks.</pre>
+<pre>Using only deal-notes.md, tell my manager where the Northwind deal stands, what is blocking it, and what I need from them. Five lines max.</pre></div>
+
+<div class="c"><div class="s">Slide 5 <span>· Make it ask first</span></div>
+<pre>I need a QBR summary for Northwind Freight. Ask me 3 questions before you start.</pre></div>
+
+<div class="c"><div class="s">Slide 6 <span>· First answer is a draft</span></div>
+<pre>Shorter, and as a table.</pre></div>
+
+<div class="c"><div class="s">Slide 7 <span>· Trust, but verify</span></div>
+<pre>Where did each fact in that answer come from? Mark anything you assumed or made up.</pre></div>
+
+<div class="c"><div class="s">Slide 12 <span>· Claude Code habits</span></div>
+<pre>Write a short CHANGES.md describing what you did in this folder and why, so a teammate could pick it up tomorrow.</pre></div>
+
+<div class="c"><div class="s">Slide 13 <span>· Choose how much it does alone</span></div>
+<pre>Shift+Tab</pre>
+<div class="n">Press it a few times and point at the mode shown under the input box.</div></div>
+
+<div class="c"><div class="s">Slide 14 <span>· Plan first</span></div>
+<pre>Reorganize deal-notes.md into three sections: status, blockers, next steps. Show me the plan before changing anything.</pre>
+<div class="n">Shift+Tab into plan mode first. Stop at the plan, or approve it to show it running.</div></div>
+
+<div class="c"><div class="s">Slide 16 <span>· Pick the model and effort</span></div>
+<pre>/model</pre></div>
+
+<div class="c"><div class="s">Slide 17 <span>· It can be out of date</span></div>
+<pre>Search the web: is /autocompact a real Claude Code command, and what does it do?</pre></div>
+
+<div class="c"><div class="s">Slide 18 <span>· Context size</span></div>
+<pre>/context</pre></div>
+
+<div class="c"><div class="s">Slide 19 <span>· CLAUDE.md</span></div>
+<pre>Create a CLAUDE.md in this folder with these rules: I cover the Northeast. Answers as short tables. Never change closed deals.</pre>
+<pre>/memory</pre></div>
+
+<div class="c"><div class="s">Slide 20 <span>· Memory</span></div>
+<pre>Remember that I prefer answers under 5 lines.</pre>
+<pre>/memory</pre></div>
+
+<div class="c"><div class="s">Slide 21 <span>· Subagents</span></div>
+<pre>Use two subagents in parallel: one lists the risks in deal-notes.md, the other drafts 3 questions for my next Northwind call. Then combine their answers.</pre></div>
+
+<div class="c"><div class="s">Slide 22 <span>· Report into a skill</span></div>
+<pre>Turn what we did with deal-notes.md into a skill called deal-summary that summarizes any deal notes file as status, blockers and next steps.</pre>
+<pre>Run my deal-summary skill on deal-notes.md.</pre></div>
+
+<div class="c"><div class="s">Slide 25 <span>· Hooks</span></div>
+<pre>Add a hook to this project that runs after every file edit and prints "edit logged". Show me the settings change before you save it.</pre></div>
+
+<div class="c"><div class="s">Slide 26 <span>· Headless · new terminal tab, in ~/ai-demo</span></div>
+<pre>claude -p "Summarize deal-notes.md in one sentence."</pre></div>
+
+<div class="c"><div class="s">After the session <span>· normal terminal</span></div>
+<pre>rm -rf ~/ai-demo</pre></div>
+
+</main>
+<script>
+document.querySelectorAll('pre').forEach(p=>p.addEventListener('click',()=>{
+  if(getSelection().toString())return;
+  navigator.clipboard.writeText(p.textContent).then(()=>{p.classList.add('ok');setTimeout(()=>p.classList.remove('ok'),1200)});
+}));
+</script>
+</body>
+</html>
