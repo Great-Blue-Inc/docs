@@ -249,9 +249,12 @@
     <h3>After any sandbox create or refresh</h3>
     <ol class="steps">
       <li><strong>Google switch.</strong> Nothing to do. It arrives unticked, so calendar sends are already blocked.</li>
-      <li><strong>Scheduled flows.</strong> They can stay on. If a test needs them off, run flow script 1 (below). Run script 2 to turn them back on.</li>
+      <li><strong>Scheduled flows.</strong> They can stay on for most tests. Turn them off only when a scheduled flow could change the records you are testing, or when you test a change to a scheduled flow and want only your own run. Use flow script 1 (below) and script 2 to turn them back on.</li>
       <li><strong>Email deliverability.</strong> Confirm it is set to System email only.</li>
-      <li><strong>Concord.</strong> Open each Concord setup page that still exists (eSign, Documents, Payments) and click Revoke Access if it shows connected. eSign is at <code>/apex/esign__Configuration</code>. A refresh does not reliably disconnect Concord, and Concord sends its own email, so the email setting does not stop it.</li>
+      <li><strong>Sign in.</strong> A new or refreshed sandbox adds <code>.invalid</code> to most user emails, so login codes do not arrive. Log in at test.salesforce.com with your username plus the sandbox name (for example <code>jeff@washingtontalent.com.sandbox</code>) and your production password from the day of the copy. If a code is needed, ask Great Blue to fix your email in the sandbox first.</li>
+      <li><strong>Concord Documents.</strong> Open <a href="https://wtaevents--sandbox.sandbox.lightning.force.com/lightning/n/rsdoc__Document_Configuration?rsdoc__selectedTab=documentGoogleDriveAuthorizationTab">Document Configuration, Google Drive Authorization</a>. If it shows connected, revoke access.</li>
+      <li><strong>Concord Signature.</strong> Open <a href="https://wtaevents--sandbox.sandbox.lightning.force.com/lightning/n/esign__eSign_Configuration">eSign Configuration</a>. If it shows connected, click Revoke Access. Concord sends its own email, so the email setting does not stop it.</li>
+      <li><strong>Kulturra payments.</strong> A sandbox with copied data (like the current one) has the three Authorize.Net payment processors (WTA, BME, AKE) set to Live. Open each Payment Processor record and untick Live, so a test payment cannot charge a real card. A Developer sandbox copies no records, so it has nothing to change.</li>
     </ol>
 
     <h3>Turn Google writes on for a test</h3>
