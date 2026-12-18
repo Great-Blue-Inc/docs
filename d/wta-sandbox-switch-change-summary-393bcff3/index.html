@@ -210,7 +210,7 @@
     <div class="meta-cell"><div class="k">Org</div><div class="v mono">WTAProd</div></div>
     <div class="meta-cell"><div class="k">Prod deploy</div><div class="v mono">0AfUN00000D1pH70AJ (12/16)</div></div>
     <div class="meta-cell"><div class="k">New sandbox proof</div><div class="v mono">GCalSwitch</div></div>
-    <div class="meta-cell"><div class="k">Repo commit</div><div class="v mono">94839d9</div></div>
+    <div class="meta-cell"><div class="k">Repo commit</div><div class="v mono">9fbf6f5</div></div>
     <div class="meta-cell"><div class="k">Compiled</div><div class="v mono">2026-12-16</div></div>
   </div>
 </div></header>
@@ -371,7 +371,7 @@ scripts/sandbox-flows/sandbox-flows.sh -o &lt;sandbox alias&gt; --restore script
     <p>The first call checks <code>Organization.IsSandbox</code> and stops with no change if it is false, for <code>--restore</code> too. Scheduled Delete Talent History Records After 30 Days always stays on, and flows from installed packages are never touched. The restore file must come from the same org. The test suite (<code>test_sandbox_flows.sh</code>, 26 of 26 passing) refuses to start while Allow Google Writes is ticked, because it briefly turns on two calendar flows.</p>
 
     <div class="callout warn"><div class="lbl">Test-data fix found on the prod validate</div>
-      <p>Root cause. Jeff's 11/7 prod change to the <code>Product_On_Create</code> flow (step <code>Create_Standard_PBE</code>) auto-creates a $0 standard price book entry on every product insert. Test setup in <code>TestDataFactory</code> and 7 test classes inserted a second entry, so the first prod validate failed with 130 test failures, all <code>DUPLICATE_VALUE</code>. WTASandbox was copied on 11/6 with the older flow, which is why the sandbox runs passed. Fix (commit 871b6d8). New <code>TestPricebook.standardEntry()</code> helper reuses the existing entry or inserts one if missing. Used by <code>TestDataFactory</code> and 7 test classes. Test code only, no change to how prod behaves.</p>
+      <p>Root cause. The 11/7 prod change to the <code>Product_On_Create</code> flow (step <code>Create_Standard_PBE</code>) auto-creates a $0 standard price book entry on every product insert. Test setup in <code>TestDataFactory</code> and 7 test classes inserted a second entry, so the first prod validate failed with 130 test failures, all <code>DUPLICATE_VALUE</code>. WTASandbox was copied on 11/6 with the older flow, which is why the sandbox runs passed. Fix (commit 871b6d8). New <code>TestPricebook.standardEntry()</code> helper reuses the existing entry or inserts one if missing. Used by <code>TestDataFactory</code> and 7 test classes. Test code only, no change to how prod behaves.</p>
     </div>
 
     <div class="callout"><div class="lbl">Manual steps taken</div>
@@ -416,7 +416,7 @@ scripts/sandbox-flows/sandbox-flows.sh -o &lt;sandbox alias&gt; --restore script
   </section>
 
   <footer>
-    <p class="fmono">Compiled 2026-12-16 · repo commit 94839d9 · build log docs/2026-12-15_SANDBOX-SWITCH-BUILD-PLAN.md · checklist docs/2026-11-06_SANDBOX-REFRESH-TURN-OFF-LIST.md</p>
+    <p class="fmono">Compiled 2026-12-16 · repo commit 9fbf6f5 · build log docs/2026-12-15_SANDBOX-SWITCH-BUILD-PLAN.md · checklist docs/2026-11-06_SANDBOX-REFRESH-TURN-OFF-LIST.md</p>
     <p>The switch and the flow script are live in prod and proven on a fresh copy of prod. Concord and email deliverability remain manual checklist steps.</p>
   </footer>
 </main>
